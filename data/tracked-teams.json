@@ -1,29 +1,29 @@
 {
+  "players": [
+    {
+      "name": "Harvey Atkinson",
+      "aliases": ["H Atkinson"]
+    },
+    {
+      "name": "Roman Edwards",
+      "aliases": ["R Edwards"]
+    },
+    {
+      "name": "Stirling Elliott",
+      "aliases": ["Stirling Elliot", "S Elliott"]
+    },
+    {
+      "name": "Thomas Brownie",
+      "aliases": ["Tom Brownie", "T Brownie"]
+    }
+  ],
   "teams": [
     {
       "org": "North Shore Junior Cricket Association - Rep Teams",
       "season": "Summer 2026/27",
       "grade": "North Shore U13/1",
       "librarySeason": "2026-27",
-      "libraryTeam": "North Shore U13/1",
-      "players": [
-        {
-          "name": "Harvey Atkinson",
-          "aliases": ["H Atkinson"]
-        },
-        {
-          "name": "Roman Edwards",
-          "aliases": ["R Edwards"]
-        },
-        {
-          "name": "Stirling Elliott",
-          "aliases": ["Stirling Elliot", "S Elliott"]
-        },
-        {
-          "name": "Thomas Brownie",
-          "aliases": ["Tom Brownie", "T Brownie"]
-        }
-      ]
+      "libraryTeam": "North Shore U13/1"
     }
   ]
 }

@@ -234,7 +234,7 @@ function teamNameMatches(candidate, targetTeam) {
   return words.length > 0 && words.every(w => c.includes(w));
 }
 
-function extractTeamData(teamCfg) {
+function extractTeamData(teamCfg, defaultPlayers) {
   const seasonSlug = slugify(teamCfg.librarySeason);
   const teamSlug = slugify(teamCfg.libraryTeam);
   const dir = path.join(repoRoot, 'data', 'seasons', seasonSlug, teamSlug);
@@ -244,7 +244,8 @@ function extractTeamData(teamCfg) {
     return { matches: [], stats: [] };
   }
 
-  const resolvePlayer = buildPlayerMatcher(teamCfg.players);
+  const effectivePlayers = Array.isArray(teamCfg.players) ? teamCfg.players : defaultPlayers;
+  const resolvePlayer = buildPlayerMatcher(effectivePlayers);
   const files = fs.readdirSync(dir).filter(f => f.endsWith('.json')).sort();
   const matches = [];
   const stats = [];
@@ -457,8 +458,9 @@ async function main() {
   const allMatches = [];
   const allStats = [];
 
+  const defaultPlayers = Array.isArray(cfg.players) ? cfg.players : [];
   for (const teamCfg of (cfg.teams || [])) {
-    const { matches, stats } = extractTeamData(teamCfg);
+    const { matches, stats } = extractTeamData(teamCfg, defaultPlayers);
     console.log(`Extracted ${teamCfg.librarySeason} / ${teamCfg.libraryTeam}: ${matches.length} matches, ${stats.length} player-match rows`);
     allMatches.push(...matches);
     allStats.push(...stats);
