@@ -18,6 +18,16 @@ on:
         required: false
         default: false
         type: boolean
+      sync_all_library:
+        description: 'Bulk-sync ALL games in data/seasons/ (matches, innings, player stats & ball-by-ball deliveries) to Supabase'
+        required: false
+        default: false
+        type: boolean
+      season_filter:
+        description: 'Optional season folder when sync_all_library is checked (e.g. 2026-27; blank = all seasons)'
+        required: false
+        default: ''
+        type: string
 
 permissions:
   contents: write
@@ -89,4 +99,15 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-        run: node scripts/sync-to-supabase.mjs
+          SYNC_ALL: ${{ inputs.sync_all_library }}
+          SEASON_FILTER: ${{ inputs.season_filter }}
+        run: |
+          if [ "$SYNC_ALL" = "true" ]; then
+            if [ -n "$SEASON_FILTER" ]; then
+              node scripts/sync-to-supabase.mjs --all --season "$SEASON_FILTER"
+            else
+              node scripts/sync-to-supabase.mjs --all
+            fi
+          else
+            node scripts/sync-to-supabase.mjs
+          fi
