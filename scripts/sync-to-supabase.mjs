@@ -416,19 +416,26 @@ function extractTeamData(teamCfg) {
 
 async function supabaseUpsert(baseUrl, serviceKey, table, onConflict, rows) {
   if (rows.length === 0) return;
-  const cleanUrl = baseUrl.replace(/\/+$/, '');
-  const endpoint = `${cleanUrl}/rest/v1/${table}?on_conflict=${encodeURIComponent(onConflict)}`;
+  let cleanBase = baseUrl.replace(/\/+$/, '');
+  try {
+    cleanBase = new URL(cleanBase).origin;
+  } catch {}
+  const endpoint = `${cleanBase}/rest/v1/${table}?on_conflict=${encodeURIComponent(onConflict)}`;
+  const headers = {
+    'Content-Type': 'application/json',
+    'apikey': serviceKey,
+    'Prefer': 'resolution=merge-duplicates,return=minimal'
+  };
+  // Legacy JWT service_role keys (eyJ...) require Authorization: Bearer; new sb_secret_ keys must NOT be sent as Bearer JWT
+  if (!serviceKey.startsWith('sb_secret_')) {
+    headers['Authorization'] = `Bearer ${serviceKey}`;
+  }
   const batchSize = 200;
   for (let i = 0; i < rows.length; i += batchSize) {
     const batch = rows.slice(i, i + batchSize);
     const res = await fetch(endpoint, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'apikey': serviceKey,
-        'Authorization': `Bearer ${serviceKey}`,
-        'Prefer': 'resolution=merge-duplicates,return=minimal'
-      },
+      headers,
       body: JSON.stringify(batch)
     });
     if (!res.ok) {

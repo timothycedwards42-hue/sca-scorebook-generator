@@ -10,6 +10,7 @@ on:
     paths:
       - 'data/tracked-teams.json'
       - 'data/seasons/**'
+      - 'scripts/sync-to-supabase.mjs'
   workflow_dispatch:
     inputs:
       skip_playcricket_download:
