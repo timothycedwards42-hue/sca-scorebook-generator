@@ -516,7 +516,11 @@ async function main() {
   }
 
   const browser = await playwright.chromium.launch({ headless: !args.headed });
-  const context = await browser.newContext({ acceptDownloads: true, viewport: { width: 1280, height: 1000 } });
+  const context = await browser.newContext({
+    acceptDownloads: true,
+    viewport: { width: 1280, height: 1000 },
+    timezoneId: 'Australia/Sydney'
+  });
   const page = await context.newPage();
   const matchPage = await context.newPage();
 

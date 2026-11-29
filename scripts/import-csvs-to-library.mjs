@@ -335,7 +335,19 @@ function main() {
 
   const writeOrEnrichGame = (targetDir, targetFileName, payloadObj, sidecarObj, hasSc) => {
     fs.mkdirSync(targetDir, { recursive: true });
-    const destPath = path.join(targetDir, targetFileName);
+    let destPath = path.join(targetDir, targetFileName);
+    // Also deduplicate by PlayCricket matchId inside targetDir so round-number or date shifts never create duplicates
+    if (!fs.existsSync(destPath) && payloadObj.matchId) {
+      for (const existingFile of fs.readdirSync(targetDir).filter(f => f.endsWith('.json'))) {
+        try {
+          const ex = JSON.parse(fs.readFileSync(path.join(targetDir, existingFile), 'utf8'));
+          if (ex.matchId && ex.matchId === payloadObj.matchId) {
+            destPath = path.join(targetDir, existingFile);
+            break;
+          }
+        } catch {}
+      }
+    }
     if (!args.overwrite && fs.existsSync(destPath)) {
       if (sidecarObj && hasSc) {
         try {

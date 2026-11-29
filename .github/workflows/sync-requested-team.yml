@@ -48,6 +48,8 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'approved'
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    env:
+      TZ: Australia/Sydney
 
     steps:
       - name: Checkout repository

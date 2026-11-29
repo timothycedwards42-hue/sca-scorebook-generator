@@ -544,22 +544,32 @@ function extractTeamData(teamCfg, defaultPlayers) {
   return { matches, stats };
 }
 
-async function supabaseUpsert(baseUrl, serviceKey, table, onConflict, rows) {
-  if (rows.length === 0) return;
-  let cleanBase = baseUrl.replace(/\/+$/, '');
-  try {
-    cleanBase = new URL(cleanBase).origin;
-  } catch {}
-  const endpoint = `${cleanBase}/rest/v1/${table}?on_conflict=${encodeURIComponent(onConflict)}`;
+function buildSupabaseHeaders(serviceKey, prefer) {
   const headers = {
     'Content-Type': 'application/json',
-    'apikey': serviceKey,
-    'Prefer': 'resolution=merge-duplicates,return=minimal'
+    'apikey': serviceKey
   };
+  if (prefer) headers['Prefer'] = prefer;
   // Legacy JWT service_role keys (eyJ...) require Authorization: Bearer; new sb_secret_ keys must NOT be sent as Bearer JWT
   if (!serviceKey.startsWith('sb_secret_')) {
     headers['Authorization'] = `Bearer ${serviceKey}`;
   }
+  return headers;
+}
+
+function getSupabaseOrigin(baseUrl) {
+  let cleanBase = baseUrl.replace(/\/+$/, '');
+  try {
+    cleanBase = new URL(cleanBase).origin;
+  } catch {}
+  return cleanBase;
+}
+
+async function supabaseUpsert(baseUrl, serviceKey, table, onConflict, rows) {
+  if (rows.length === 0) return;
+  const cleanBase = getSupabaseOrigin(baseUrl);
+  const endpoint = `${cleanBase}/rest/v1/${table}?on_conflict=${encodeURIComponent(onConflict)}`;
+  const headers = buildSupabaseHeaders(serviceKey, 'resolution=merge-duplicates,return=minimal');
   const batchSize = 200;
   for (let i = 0; i < rows.length; i += batchSize) {
     const batch = rows.slice(i, i + batchSize);
@@ -571,6 +581,26 @@ async function supabaseUpsert(baseUrl, serviceKey, table, onConflict, rows) {
     if (!res.ok) {
       const txt = await res.text();
       throw new Error(`Supabase upsert into ${table} failed (${res.status}): ${txt}`);
+    }
+  }
+}
+
+async function supabasePruneStaleMatches(baseUrl, serviceKey, season, team, validIds) {
+  if (!validIds || validIds.length === 0) return;
+  const cleanBase = getSupabaseOrigin(baseUrl);
+  const headers = buildSupabaseHeaders(serviceKey, 'return=minimal');
+  // Fetch existing match ids for this (season, team) and delete any no longer in the local library
+  const listUrl = `${cleanBase}/rest/v1/matches?select=id&season=eq.${encodeURIComponent(season)}&team=eq.${encodeURIComponent(team)}`;
+  const listRes = await fetch(listUrl, { headers });
+  if (!listRes.ok) return;
+  const existing = await listRes.json();
+  const validSet = new Set(validIds);
+  const staleIds = existing.map(r => r.id).filter(id => !validSet.has(id));
+  for (const staleId of staleIds) {
+    const delUrl = `${cleanBase}/rest/v1/matches?id=eq.${encodeURIComponent(staleId)}`;
+    const delRes = await fetch(delUrl, { method: 'DELETE', headers });
+    if (delRes.ok) {
+      console.log(`Pruned stale match from Supabase: ${staleId}`);
     }
   }
 }
@@ -659,6 +689,12 @@ async function main() {
 
   await supabaseUpsert(supabaseUrl, serviceKey, 'matches', 'id', allMatches);
   await supabaseUpsert(supabaseUrl, serviceKey, 'player_match_stats', 'match_key,team,player_name', allStats);
+  for (const teamCfg of (cfg.teams || [])) {
+    const validIds = allMatches
+      .filter(m => m.season === teamCfg.librarySeason && m.team === teamCfg.libraryTeam)
+      .map(m => m.id);
+    await supabasePruneStaleMatches(supabaseUrl, serviceKey, teamCfg.librarySeason, teamCfg.libraryTeam, validIds);
+  }
   console.log(`Synced ${allMatches.length} matches and ${allStats.length} player-match rows to Supabase!`);
 }
 
