@@ -1,0 +1,154 @@
+-- SCA Digital Scorebook -> Supabase Player Stats Schema
+-- Paste and run this once in your Supabase Dashboard -> SQL Editor.
+
+-- 1. Matches table
+create table if not exists public.matches (
+  id text primary key,
+  match_id text,
+  season text not null,
+  team text not null,
+  opponent text not null,
+  grade text,
+  round integer,
+  match_date date,
+  date_display text,
+  result text,
+  venue text,
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists idx_matches_season_team
+  on public.matches (season, team);
+
+-- 2. Per-player, per-match stats table
+create table if not exists public.player_match_stats (
+  match_key text not null references public.matches(id) on delete cascade,
+  match_id text,
+  season text not null,
+  team text not null,
+  opponent text not null,
+  round integer,
+  match_date date,
+  player_name text not null,
+
+  -- Batting
+  batted boolean not null default false,
+  batting_order integer,
+  runs integer not null default 0,
+  balls integer not null default 0,
+  fours integer not null default 0,
+  sixes integer not null default 0,
+  dismissal text not null default '',
+  not_out boolean not null default false,
+
+  -- Bowling
+  bowled boolean not null default false,
+  overs text not null default '0',
+  balls_bowled integer not null default 0,
+  maidens integer not null default 0,
+  runs_conceded integer not null default 0,
+  wickets integer not null default 0,
+  wides integer not null default 0,
+  no_balls integer not null default 0,
+
+  -- Fielding
+  catches integer not null default 0,
+  catches_wk integer not null default 0,
+  run_outs integer not null default 0,
+  run_outs_unassisted integer not null default 0,
+  run_outs_assisted integer not null default 0,
+  stumpings integer not null default 0,
+
+  updated_at timestamptz not null default now(),
+  primary key (match_key, team, player_name)
+);
+
+create index if not exists idx_player_match_stats_player
+  on public.player_match_stats (player_name, season);
+
+create index if not exists idx_player_match_stats_season_team
+  on public.player_match_stats (season, team);
+
+-- 3. Live season-aggregated view per player
+create or replace view public.player_season_stats as
+select
+  season,
+  team,
+  player_name,
+  count(*)::integer as matches_played,
+
+  -- Batting aggregates
+  count(*) filter (where batted)::integer as innings_batted,
+  count(*) filter (where batted and not_out)::integer as not_outs,
+  coalesce(sum(runs) filter (where batted), 0)::integer as runs,
+  coalesce(sum(balls) filter (where batted), 0)::integer as balls_faced,
+  coalesce(max(runs) filter (where batted), 0)::integer as high_score,
+  coalesce(sum(fours) filter (where batted), 0)::integer as fours,
+  coalesce(sum(sixes) filter (where batted), 0)::integer as sixes,
+  case
+    when count(*) filter (where batted and not not_out) > 0
+      then round(
+        (sum(runs) filter (where batted))::numeric
+        / (count(*) filter (where batted and not not_out))::numeric,
+        2
+      )
+    else null
+  end as batting_average,
+  case
+    when coalesce(sum(balls) filter (where batted), 0) > 0
+      then round(
+        (sum(runs) filter (where batted))::numeric * 100.0
+        / (sum(balls) filter (where batted))::numeric,
+        2
+      )
+    else null
+  end as strike_rate,
+
+  -- Bowling aggregates
+  count(*) filter (where bowled)::integer as innings_bowled,
+  coalesce(sum(balls_bowled), 0)::integer as balls_bowled,
+  ((coalesce(sum(balls_bowled), 0) / 6)::text || '.' || (coalesce(sum(balls_bowled), 0) % 6)::text) as overs_bowled,
+  coalesce(sum(maidens), 0)::integer as maidens,
+  coalesce(sum(runs_conceded), 0)::integer as runs_conceded,
+  coalesce(sum(wickets), 0)::integer as wickets,
+  coalesce(sum(wides), 0)::integer as wides,
+  coalesce(sum(no_balls), 0)::integer as no_balls,
+  case
+    when coalesce(sum(wickets), 0) > 0
+      then round(sum(runs_conceded)::numeric / sum(wickets)::numeric, 2)
+    else null
+  end as bowling_average,
+  case
+    when coalesce(sum(balls_bowled), 0) > 0
+      then round(sum(runs_conceded)::numeric * 6.0 / sum(balls_bowled)::numeric, 2)
+    else null
+  end as economy,
+
+  -- Fielding aggregates
+  coalesce(sum(catches), 0)::integer as catches,
+  coalesce(sum(catches_wk), 0)::integer as catches_wk,
+  coalesce(sum(run_outs), 0)::integer as run_outs,
+  coalesce(sum(stumpings), 0)::integer as stumpings
+from public.player_match_stats
+group by season, team, player_name;
+
+-- 4. Row Level Security (GitHub Actions uses service_role key which bypasses RLS)
+alter table public.matches enable row level security;
+alter table public.player_match_stats enable row level security;
+
+-- Allow signed-in users in your Supabase app to read stats
+drop policy if exists "Authenticated users can read matches" on public.matches;
+create policy "Authenticated users can read matches"
+  on public.matches for select
+  to authenticated
+  using (true);
+
+drop policy if exists "Authenticated users can read player_match_stats" on public.player_match_stats;
+create policy "Authenticated users can read player_match_stats"
+  on public.player_match_stats for select
+  to authenticated
+  using (true);
+
+-- Optional: if your other app reads without login (anon key), uncomment these two policies:
+-- create policy "Public can read matches" on public.matches for select to anon using (true);
+-- create policy "Public can read player_match_stats" on public.player_match_stats for select to anon using (true);

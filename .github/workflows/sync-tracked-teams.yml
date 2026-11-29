@@ -1,0 +1,89 @@
+name: Sync Tracked Teams & Push Stats to Supabase
+
+on:
+  schedule:
+    # Weekly during season: Sunday 9:00 PM & Monday 7:00 PM AEDT (UTC+11)
+    - cron: '0 10 * * 0'
+    - cron: '0 8 * * 1'
+  push:
+    branches: [main]
+    paths:
+      - 'data/tracked-teams.json'
+      - 'data/seasons/**'
+  workflow_dispatch:
+    inputs:
+      skip_playcricket_download:
+        description: 'Skip PlayCricket download and only push existing repo data to Supabase'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tracked-teams-supabase-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Playwright Chromium (scheduled / manual sync)
+        if: github.event_name != 'push' && inputs.skip_playcricket_download != true
+        run: |
+          npm ci || npm install
+          npx playwright install chromium --with-deps
+
+      - name: Download & import latest matches for tracked teams
+        if: github.event_name != 'push' && inputs.skip_playcricket_download != true
+        run: |
+          node -e '
+            const fs = require("fs");
+            const { execFileSync } = require("child_process");
+            const cfg = JSON.parse(fs.readFileSync("data/tracked-teams.json", "utf8"));
+            for (const t of (cfg.teams || [])) {
+              const slug = s => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+              const outDir = `downloads/${slug(t.librarySeason)}/${slug(t.libraryTeam)}`;
+              const dlArgs = ["scripts/download-playcricket-csvs.mjs", "--org", t.org, "--season", t.season, "--out", outDir, "--delay", "800"];
+              if (t.grade) dlArgs.push("--grade", t.grade);
+              if (t.team) dlArgs.push("--team", t.team);
+              console.log(`\n=== Syncing ${t.libraryTeam} (${t.librarySeason}) ===`);
+              execFileSync(process.execPath, dlArgs, { stdio: "inherit" });
+              const impArgs = ["scripts/import-csvs-to-library.mjs", "--dir", outDir, "--season", t.librarySeason, "--team", t.libraryTeam, "--club", t.org, "--grade", t.grade || t.libraryTeam, "--force-team"];
+              execFileSync(process.execPath, impArgs, { stdio: "inherit" });
+              fs.rmSync(outDir, { recursive: true, force: true });
+            }
+          '
+
+      - name: Commit and push any new matches to main
+        if: github.event_name != 'push' && inputs.skip_playcricket_download != true
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/
+          if git diff --cached --quiet; then
+            echo "No new matches to commit."
+          else
+            git commit -m "Scheduled PlayCricket sync for tracked teams"
+            git pull --rebase origin main
+            git push origin main
+          fi
+
+      - name: Upsert player statistics to Supabase
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node scripts/sync-to-supabase.mjs

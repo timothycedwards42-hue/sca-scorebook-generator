@@ -1,0 +1,524 @@
+#!/usr/bin/env node
+/**
+ * Extract per-player match statistics for tracked teams in data/tracked-teams.json
+ * and upsert them into Supabase (tables: matches, player_match_stats).
+ *
+ * Usage:
+ *   node scripts/sync-to-supabase.mjs --dry-run
+ *   SUPABASE_URL=https://xxx.supabase.co SUPABASE_SERVICE_ROLE_KEY=... node scripts/sync-to-supabase.mjs
+ */
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const repoRoot = path.resolve(__dirname, '..');
+
+function slugify(str, fallback = 'unknown') {
+  return String(str || '')
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '') || fallback;
+}
+
+function cleanPlayerName(name) {
+  return String(name || '')
+    .replace(/\s*\((?:c|wk|vc|c\/wk|wk\/c)\)\s*/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function normName(name) {
+  return cleanPlayerName(name).toLowerCase();
+}
+
+function toIsoDate(ddmmyyyy) {
+  const m = String(ddmmyyyy || '').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if (!m) return null;
+  return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+}
+
+function oversToBalls(oversStr) {
+  const s = String(oversStr || '0').trim();
+  if (!s || s === '-') return 0;
+  const parts = s.split('.');
+  const full = parseInt(parts[0], 10) || 0;
+  const rem = parseInt(parts[1], 10) || 0;
+  return full * 6 + rem;
+}
+
+/**
+ * Parse a PlayCricket scraped scorecard string into { batters, bowlers, fielders }.
+ */
+function parseScorecardText(scText) {
+  const batters = [];
+  const bowlers = [];
+  const fielders = [];
+  if (!scText || !scText.trim()) return { batters, bowlers, fielders };
+
+  const lines = scText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  let section = '';
+  let i = 0;
+
+  while (i < lines.length) {
+    const line = lines[i];
+
+    if (line === 'Batters' && lines[i + 1] === 'R') {
+      section = 'bat';
+      i += 6; // Batters, R, B, 4S, 6s, SR
+      continue;
+    }
+    if (line === 'Extras' || line === 'Total' || line === 'Fall of Wickets') {
+      section = '';
+      i++;
+      continue;
+    }
+    if (line === 'Bowlers' && lines[i + 1] === 'O') {
+      section = 'bowl';
+      i += 9; // Bowlers, O, M, R, W, HT, E, WD, NB
+      continue;
+    }
+    if (line === 'Fielders' && lines[i + 1] === 'CF') {
+      section = 'field';
+      i += 6; // Fielders, CF, CWK, ROU, ROA, S
+      continue;
+    }
+
+    if (section === 'bat') {
+      if (/^Extras$/i.test(line) || /^Total$/i.test(line)) {
+        section = '';
+        continue;
+      }
+      const name = cleanPlayerName(line);
+      i++;
+      // Collect dismissal lines until we hit a stat line (number, number*, or '-')
+      const dismLines = [];
+      while (i < lines.length && !/^(?:-|\d+\*?|\d+\.\d+)$/.test(lines[i])) {
+        if (/^(Extras|Total|Fall of Wickets|Bowlers|Fielders)$/i.test(lines[i])) break;
+        dismLines.push(lines[i]);
+        i++;
+      }
+      const statTokens = [];
+      while (i < lines.length && /^(?:-|\d+\*?|\d+\.\d+)$/.test(lines[i]) && statTokens.length < 5) {
+        statTokens.push(lines[i]);
+        i++;
+      }
+      const dismissal = dismLines.join(' ').trim();
+      const didNotBat = /^did not bat$/i.test(dismissal);
+      let runs = 0, balls = 0, fours = 0, sixes = 0;
+      if (!didNotBat) {
+        if (statTokens.length === 5) {
+          runs = parseInt(statTokens[0].replace('*', ''), 10) || 0;
+          balls = parseInt(statTokens[1], 10) || 0;
+          fours = parseInt(statTokens[2], 10) || 0;
+          sixes = parseInt(statTokens[3], 10) || 0;
+        } else if (statTokens.length === 4) {
+          // PlayCricket occasionally omits '0' for runs on a duck
+          runs = 0;
+          balls = parseInt(statTokens[0], 10) || 0;
+          fours = parseInt(statTokens[1], 10) || 0;
+          sixes = parseInt(statTokens[2], 10) || 0;
+        }
+      }
+      const notOut = !didNotBat && (/not out|retired not out/i.test(dismissal) || (statTokens[0] || '').includes('*'));
+      batters.push({
+        name,
+        batted: !didNotBat,
+        battingOrder: batters.length + 1,
+        runs,
+        balls,
+        fours,
+        sixes,
+        dismissal,
+        notOut
+      });
+      continue;
+    }
+
+    if (section === 'bowl') {
+      if (/^Fielders$/i.test(line)) {
+        section = '';
+        continue;
+      }
+      if (i + 8 < lines.length && /^\d+(?:\.\d+)?$/.test(lines[i + 1])) {
+        const name = cleanPlayerName(line);
+        const overs = lines[i + 1];
+        const maidens = parseInt(lines[i + 2], 10) || 0;
+        const runs = parseInt(lines[i + 3], 10) || 0;
+        const wickets = parseInt(lines[i + 4], 10) || 0;
+        // i + 5 is HT, i + 6 is Economy
+        const wides = parseInt(lines[i + 7], 10) || 0;
+        const noBalls = parseInt(lines[i + 8], 10) || 0;
+        const ballsBowled = oversToBalls(overs);
+        if (ballsBowled > 0) {
+          bowlers.push({
+            name,
+            overs,
+            ballsBowled,
+            maidens,
+            runsConceded: runs,
+            wickets,
+            wides,
+            noBalls
+          });
+        }
+        i += 9;
+        continue;
+      }
+      i++;
+      continue;
+    }
+
+    if (section === 'field') {
+      if (/^No fielders selected$/i.test(line)) {
+        i++;
+        continue;
+      }
+      if (i + 5 < lines.length && /^\d+$/.test(lines[i + 1])) {
+        const name = cleanPlayerName(line);
+        const cf = parseInt(lines[i + 1], 10) || 0;
+        const cwk = parseInt(lines[i + 2], 10) || 0;
+        const rou = parseInt(lines[i + 3], 10) || 0;
+        const roa = parseInt(lines[i + 4], 10) || 0;
+        const s = parseInt(lines[i + 5], 10) || 0;
+        fielders.push({
+          name,
+          catches: cf + cwk,
+          catchesWk: cwk,
+          runOuts: rou + roa,
+          runOutsUnassisted: rou,
+          runOutsAssisted: roa,
+          stumpings: s
+        });
+        i += 6;
+        continue;
+      }
+      i++;
+      continue;
+    }
+
+    i++;
+  }
+
+  return { batters, bowlers, fielders };
+}
+
+function buildPlayerMatcher(playersConfig) {
+  if (!Array.isArray(playersConfig) || playersConfig.length === 0) {
+    return (rawName) => cleanPlayerName(rawName);
+  }
+  const aliasMap = new Map();
+  for (const entry of playersConfig) {
+    const canonical = typeof entry === 'string' ? entry.trim() : String(entry.name || '').trim();
+    if (!canonical) continue;
+    aliasMap.set(normName(canonical), canonical);
+    if (entry && Array.isArray(entry.aliases)) {
+      for (const a of entry.aliases) {
+        if (a) aliasMap.set(normName(a), canonical);
+      }
+    }
+  }
+  return (rawName) => aliasMap.get(normName(rawName)) || null;
+}
+
+function teamNameMatches(candidate, targetTeam) {
+  const c = String(candidate || '').toLowerCase();
+  const t = String(targetTeam || '').toLowerCase();
+  if (!c || !t) return false;
+  if (c === t || c.includes(t) || t.includes(c)) return true;
+  const generic = new Set(['u09','u10','u11','u12','u13','u14','u15','u16','u17','u18','div','stage','boys','girls','mixed','shield','gee','team','teams','club','cricket']);
+  const words = t.replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(w => w.length > 2 && !generic.has(w));
+  return words.length > 0 && words.every(w => c.includes(w));
+}
+
+function extractTeamData(teamCfg) {
+  const seasonSlug = slugify(teamCfg.librarySeason);
+  const teamSlug = slugify(teamCfg.libraryTeam);
+  const dir = path.join(repoRoot, 'data', 'seasons', seasonSlug, teamSlug);
+
+  if (!fs.existsSync(dir)) {
+    console.warn(`[WARN] Library folder not found: ${path.relative(repoRoot, dir)}`);
+    return { matches: [], stats: [] };
+  }
+
+  const resolvePlayer = buildPlayerMatcher(teamCfg.players);
+  const files = fs.readdirSync(dir).filter(f => f.endsWith('.json')).sort();
+  const matches = [];
+  const stats = [];
+
+  for (const f of files) {
+    const game = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
+    const matchKey = game.id || `${seasonSlug}/${teamSlug}/${f.replace(/\.json$/, '')}`;
+    const roundNum = parseInt(game.match?.round, 10);
+    const isoDate = toIsoDate(game.match?.date);
+
+    matches.push({
+      id: matchKey,
+      match_id: game.matchId || null,
+      season: teamCfg.librarySeason,
+      team: teamCfg.libraryTeam,
+      opponent: game.opponent || 'Opponent',
+      grade: game.match?.grade || teamCfg.grade || teamCfg.libraryTeam,
+      round: Number.isNaN(roundNum) ? null : roundNum,
+      match_date: isoDate,
+      date_display: game.match?.date || '',
+      result: game.match?.result || '',
+      venue: game.match?.venue || ''
+    });
+
+    const perPlayer = new Map();
+    const getRow = (canonicalName) => {
+      if (!perPlayer.has(canonicalName)) {
+        perPlayer.set(canonicalName, {
+          match_key: matchKey,
+          match_id: game.matchId || null,
+          season: teamCfg.librarySeason,
+          team: teamCfg.libraryTeam,
+          opponent: game.opponent || 'Opponent',
+          round: Number.isNaN(roundNum) ? null : roundNum,
+          match_date: isoDate,
+          player_name: canonicalName,
+          batted: false,
+          batting_order: null,
+          runs: 0,
+          balls: 0,
+          fours: 0,
+          sixes: 0,
+          dismissal: '',
+          not_out: false,
+          bowled: false,
+          overs: '0',
+          balls_bowled: 0,
+          maidens: 0,
+          runs_conceded: 0,
+          wickets: 0,
+          wides: 0,
+          no_balls: 0,
+          catches: 0,
+          catches_wk: 0,
+          run_outs: 0,
+          run_outs_unassisted: 0,
+          run_outs_assisted: 0,
+          stumpings: 0
+        });
+      }
+      return perPlayer.get(canonicalName);
+    };
+
+    const rawInnings = [game.raw?.innings1, game.raw?.innings2].filter(Boolean);
+    let parsedAnyScorecard = false;
+
+    for (let idx = 0; idx < rawInnings.length; idx++) {
+      const rInn = rawInnings[idx];
+      const scText = rInn.scorecard || '';
+      if (!scText.trim()) continue;
+      parsedAnyScorecard = true;
+
+      const parsed = parseScorecardText(scText);
+      const scBatHeader = (scText.match(/^([^\r\n]+?)\s+Batting$/m) || [])[1] || '';
+      const scBowlHeader = (scText.match(/^([^\r\n]+?)\s+Bowling$/m) || [])[1] || '';
+      const isOurBatting = teamNameMatches(rInn.team, teamCfg.libraryTeam) || teamNameMatches(scBatHeader, teamCfg.libraryTeam);
+      const isOurBowling = teamNameMatches(rInn.against, teamCfg.libraryTeam)
+        || teamNameMatches(scBowlHeader, teamCfg.libraryTeam)
+        || (!isOurBatting && /^opponent$/i.test(String(rInn.against || '').trim()));
+
+      if (isOurBatting) {
+        for (const b of parsed.batters) {
+          const canon = resolvePlayer(b.name);
+          if (!canon) continue;
+          const row = getRow(canon);
+          row.batted = b.batted;
+          row.batting_order = b.battingOrder;
+          row.runs = b.runs;
+          row.balls = b.balls;
+          row.fours = b.fours;
+          row.sixes = b.sixes;
+          row.dismissal = b.dismissal;
+          row.not_out = b.notOut;
+        }
+      }
+
+      if (isOurBowling) {
+        for (const bw of parsed.bowlers) {
+          const canon = resolvePlayer(bw.name);
+          if (!canon) continue;
+          const row = getRow(canon);
+          row.bowled = true;
+          row.overs = bw.overs;
+          row.balls_bowled = bw.ballsBowled;
+          row.maidens = bw.maidens;
+          row.runs_conceded = bw.runsConceded;
+          row.wickets = bw.wickets;
+          row.wides = bw.wides;
+          row.no_balls = bw.noBalls;
+        }
+        for (const fl of parsed.fielders) {
+          const canon = resolvePlayer(fl.name);
+          if (!canon) continue;
+          const row = getRow(canon);
+          row.catches = fl.catches;
+          row.catches_wk = fl.catchesWk;
+          row.run_outs = fl.runOuts;
+          row.run_outs_unassisted = fl.runOutsUnassisted;
+          row.run_outs_assisted = fl.runOutsAssisted;
+          row.stumpings = fl.stumpings;
+        }
+      }
+    }
+
+    // Fallback to CSV innings summary if no scraped scorecard exists for this match
+    if (!parsedAnyScorecard && Array.isArray(game.innings)) {
+      for (const inn of game.innings) {
+        if (teamNameMatches(inn.team, teamCfg.libraryTeam)) {
+          (inn.batters || []).forEach((b, idx) => {
+            const canon = resolvePlayer(b.name);
+            if (!canon) return;
+            const row = getRow(canon);
+            row.batted = true;
+            row.batting_order = idx + 1;
+            row.runs = b.runs || 0;
+            row.balls = b.balls || 0;
+            row.fours = b.fours || 0;
+            row.sixes = b.sixes || 0;
+            row.not_out = Boolean(b.notOut);
+          });
+        }
+        if (teamNameMatches(inn.against, teamCfg.libraryTeam)) {
+          (inn.bowlers || []).forEach((bw) => {
+            const canon = resolvePlayer(bw.name);
+            if (!canon) return;
+            const ballsBowled = oversToBalls(bw.overs);
+            if (ballsBowled === 0) return;
+            const row = getRow(canon);
+            row.bowled = true;
+            row.overs = String(bw.overs || '0');
+            row.balls_bowled = ballsBowled;
+            row.maidens = bw.maidens || 0;
+            row.runs_conceded = bw.runs || 0;
+            row.wickets = bw.wickets || 0;
+            row.wides = bw.wides || 0;
+            row.no_balls = bw.noBalls || 0;
+          });
+        }
+      }
+    }
+
+    for (const row of perPlayer.values()) {
+      stats.push(row);
+    }
+  }
+
+  return { matches, stats };
+}
+
+async function supabaseUpsert(baseUrl, serviceKey, table, onConflict, rows) {
+  if (rows.length === 0) return;
+  const cleanUrl = baseUrl.replace(/\/+$/, '');
+  const endpoint = `${cleanUrl}/rest/v1/${table}?on_conflict=${encodeURIComponent(onConflict)}`;
+  const batchSize = 200;
+  for (let i = 0; i < rows.length; i += batchSize) {
+    const batch = rows.slice(i, i + batchSize);
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': serviceKey,
+        'Authorization': `Bearer ${serviceKey}`,
+        'Prefer': 'resolution=merge-duplicates,return=minimal'
+      },
+      body: JSON.stringify(batch)
+    });
+    if (!res.ok) {
+      const txt = await res.text();
+      throw new Error(`Supabase upsert into ${table} failed (${res.status}): ${txt}`);
+    }
+  }
+}
+
+async function main() {
+  const dryRun = process.argv.includes('--dry-run');
+  const configPath = path.join(repoRoot, 'data', 'tracked-teams.json');
+  if (!fs.existsSync(configPath)) {
+    console.error('Missing data/tracked-teams.json');
+    process.exit(1);
+  }
+
+  const cfg = JSON.parse(fs.readFileSync(configPath, 'utf8'));
+  const allMatches = [];
+  const allStats = [];
+
+  for (const teamCfg of (cfg.teams || [])) {
+    const { matches, stats } = extractTeamData(teamCfg);
+    console.log(`Extracted ${teamCfg.librarySeason} / ${teamCfg.libraryTeam}: ${matches.length} matches, ${stats.length} player-match rows`);
+    allMatches.push(...matches);
+    allStats.push(...stats);
+  }
+
+  if (dryRun) {
+    // Print per-player season summary table for easy verification
+    const totals = new Map();
+    for (const r of allStats) {
+      const key = `${r.season} | ${r.team} | ${r.player_name}`;
+      if (!totals.has(key)) {
+        totals.set(key, {
+          matches: 0, innBat: 0, notOut: 0, runs: 0, balls: 0, hs: 0, fours: 0, sixes: 0,
+          innBowl: 0, ballsBowled: 0, maidens: 0, runsConc: 0, wkts: 0, wd: 0, nb: 0,
+          catches: 0, runOuts: 0, stumpings: 0
+        });
+      }
+      const t = totals.get(key);
+      t.matches++;
+      if (r.batted) {
+        t.innBat++;
+        if (r.not_out) t.notOut++;
+        t.runs += r.runs;
+        t.balls += r.balls;
+        t.hs = Math.max(t.hs, r.runs);
+        t.fours += r.fours;
+        t.sixes += r.sixes;
+      }
+      if (r.bowled) {
+        t.innBowl++;
+        t.ballsBowled += r.balls_bowled;
+        t.maidens += r.maidens;
+        t.runsConc += r.runs_conceded;
+        t.wkts += r.wickets;
+        t.wd += r.wides;
+        t.nb += r.no_balls;
+      }
+      t.catches += r.catches;
+      t.runOuts += r.run_outs;
+      t.stumpings += r.stumpings;
+    }
+
+    console.log('\n=== Dry-Run Season Summary ===');
+    for (const [key, t] of totals.entries()) {
+      const ov = `${Math.floor(t.ballsBowled / 6)}.${t.ballsBowled % 6}`;
+      console.log(
+        `${key}\n` +
+        `  Matches: ${t.matches} | Bat: ${t.innBat} inn (${t.notOut} NO), ${t.runs} runs (${t.balls}b, HS ${t.hs}, ${t.fours}x4, ${t.sixes}x6)\n` +
+        `  Bowl: ${ov} ov, ${t.maidens}M, ${t.runsConc}R, ${t.wkts}W (${t.wd}wd, ${t.nb}nb) | Field: ${t.catches}c, ${t.runOuts}ro, ${t.stumpings}st`
+      );
+    }
+    return;
+  }
+
+  const supabaseUrl = (process.env.SUPABASE_URL || '').trim();
+  const serviceKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+  if (!supabaseUrl || !serviceKey) {
+    console.log('Skipping Supabase upsert: SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY not set.');
+    return;
+  }
+
+  await supabaseUpsert(supabaseUrl, serviceKey, 'matches', 'id', allMatches);
+  await supabaseUpsert(supabaseUrl, serviceKey, 'player_match_stats', 'match_key,team,player_name', allStats);
+  console.log(`Synced ${allMatches.length} matches and ${allStats.length} player-match rows to Supabase!`);
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
