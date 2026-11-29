@@ -15,6 +15,10 @@
     {
       "name": "Thomas Brownie",
       "aliases": ["Tom Brownie", "T Brownie"]
+    },
+    {
+      "name": "Theo Edwards",
+      "aliases": ["Theodore Edwards", "T Edwards"]
     }
   ],
   "teams": [
@@ -24,6 +28,22 @@
       "grade": "North Shore U13/1",
       "librarySeason": "2026-27",
       "libraryTeam": "North Shore U13/1"
+    },
+    {
+      "org": "North Shore Junior Cricket Association",
+      "season": "Summer 2026/27",
+      "grade": "Saturday U10 North Stage 1",
+      "team": "Mosman U10 Boland",
+      "librarySeason": "2026-27",
+      "libraryTeam": "Mosman U10 Boland"
+    },
+    {
+      "org": "North Shore Junior Cricket Association",
+      "season": "Summer 2026/27",
+      "grade": "Saturday 3.30pm U15 S3 20 Over",
+      "team": "Mosman U14/15 Border",
+      "librarySeason": "2026-27",
+      "libraryTeam": "Mosman U14/15 Border"
     }
   ]
 }
