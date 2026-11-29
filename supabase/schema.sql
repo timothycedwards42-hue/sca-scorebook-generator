@@ -185,6 +185,15 @@ create policy "Authenticated users can read player_match_stats"
   to authenticated
   using (true);
 
--- Optional: if your other app reads without login (anon key), uncomment these two policies:
--- create policy "Public can read matches" on public.matches for select to anon using (true);
--- create policy "Public can read player_match_stats" on public.player_match_stats for select to anon using (true);
+-- Allow read-only access via the anon key (writes remain locked to service_role)
+drop policy if exists "Public can read matches" on public.matches;
+create policy "Public can read matches"
+  on public.matches for select
+  to anon
+  using (true);
+
+drop policy if exists "Public can read player_match_stats" on public.player_match_stats;
+create policy "Public can read player_match_stats"
+  on public.player_match_stats for select
+  to anon
+  using (true);
