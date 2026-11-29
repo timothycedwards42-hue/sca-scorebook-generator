@@ -224,6 +224,75 @@ function buildPlayerMatcher(playersConfig) {
   return (rawName) => aliasMap.get(normName(rawName)) || null;
 }
 
+function parseBowlerWicket(dismissal, keeperNamesSet) {
+  const d = String(dismissal || '').trim();
+  if (!d || /^(?:not out|did not bat|retired|run out)/i.test(d)) return null;
+
+  // c&b: Bowler
+  let m = d.match(/^c\s*&\s*b\s*:\s*(.+)$/i);
+  if (m) return { bowler: cleanPlayerName(m[1]), type: 'caught_and_bowled' };
+
+  // st: Keeper b: Bowler
+  m = d.match(/^st\s*:\s*(.+?)\s+b\s*:\s*(.+)$/i);
+  if (m) return { bowler: cleanPlayerName(m[2]), type: 'stumped' };
+
+  // c: Catcher b: Bowler
+  m = d.match(/^c\s*:\s*(.+?)\s+b\s*:\s*(.+)$/i);
+  if (m) {
+    const catcherRaw = m[1].trim();
+    const isWk = /\(wk\)/i.test(catcherRaw) || keeperNamesSet.has(normName(catcherRaw));
+    return { bowler: cleanPlayerName(m[2]), type: isWk ? 'caught_behind' : 'caught_field' };
+  }
+
+  // lbw: Bowler  or  lbw b: Bowler
+  m = d.match(/^lbw(?:\s+b)?\s*:\s*(.+)$/i);
+  if (m) return { bowler: cleanPlayerName(m[1]), type: 'lbw' };
+
+  // hit wicket b: Bowler
+  m = d.match(/^(?:hit\s+wicket|hw)(?:\s+b)?\s*:\s*(.+)$/i);
+  if (m) return { bowler: cleanPlayerName(m[1]), type: 'hit_wicket' };
+
+  // b: Bowler
+  m = d.match(/^b\s*:\s*(.+)$/i);
+  if (m) return { bowler: cleanPlayerName(m[1]), type: 'bowled' };
+
+  return null;
+}
+
+function parsePlayhqWicketLine(line, keeperNamesSet) {
+  const s = String(line || '').trim();
+  if (!s || /retired|run out/i.test(s)) return null;
+  let m = s.match(/was\s+caught\s+and\s+bowled\s+by\s+(.+?)(?:\s*\(|$)/i);
+  if (m) return { bowler: cleanPlayerName(m[1]), type: 'caught_and_bowled' };
+  m = s.match(/was\s+caught\s+by\s+(.+?)\s+(?:off|bowled\s+by)\s+(.+?)(?:\s*\(|$)/i);
+  if (m) {
+    const isWk = /\(wk\)/i.test(m[1]) || keeperNamesSet.has(normName(m[1]));
+    return { bowler: cleanPlayerName(m[2]), type: isWk ? 'caught_behind' : 'caught_field' };
+  }
+  m = s.match(/was\s+stumped\s+by\s+(.+?)\s+(?:off|bowled\s+by)\s+(.+?)(?:\s*\(|$)/i);
+  if (m) return { bowler: cleanPlayerName(m[2]), type: 'stumped' };
+  m = s.match(/was\s+lbw(?:\s+by|\s+off)?\s+(.+?)(?:\s*\(|$)/i);
+  if (m) return { bowler: cleanPlayerName(m[1]), type: 'lbw' };
+  m = s.match(/was\s+hit\s+wicket\s+(?:off|bowled\s+by)\s+(.+?)(?:\s*\(|$)/i);
+  if (m) return { bowler: cleanPlayerName(m[1]), type: 'hit_wicket' };
+  m = s.match(/was\s+bowled\s+by\s+(.+?)(?:\s*\(|$)/i);
+  if (m) return { bowler: cleanPlayerName(m[1]), type: 'bowled' };
+  return null;
+}
+
+function classifyBatterDismissal(dismissal, notOut, didNotBat, oppKeeperNamesSet) {
+  if (didNotBat) return 'did_not_bat';
+  if (notOut) return 'not_out';
+  const d = String(dismissal || '').trim();
+  if (!d) return '';
+  if (/^run\s+out/i.test(d)) return 'run_out';
+  if (/^retired\s+out/i.test(d)) return 'retired_out';
+  if (/^retired/i.test(d)) return 'not_out';
+  const wkt = parseBowlerWicket(d, oppKeeperNamesSet);
+  if (wkt) return wkt.type;
+  return 'other';
+}
+
 function teamNameMatches(candidate, targetTeam) {
   const c = String(candidate || '').toLowerCase();
   const t = String(targetTeam || '').toLowerCase();
@@ -286,16 +355,20 @@ function extractTeamData(teamCfg, defaultPlayers) {
           batting_order: null,
           runs: 0,
           balls: 0,
+          dot_balls_faced: 0,
           fours: 0,
           sixes: 0,
           dismissal: '',
+          dismissal_type: '',
           not_out: false,
           bowled: false,
           overs: '0',
           balls_bowled: 0,
+          dot_balls_bowled: 0,
           maidens: 0,
           runs_conceded: 0,
           wickets: 0,
+          wickets_detail: {},
           wides: 0,
           no_balls: 0,
           catches: 0,
@@ -327,6 +400,9 @@ function extractTeamData(teamCfg, defaultPlayers) {
         || (!isOurBatting && /^opponent$/i.test(String(rInn.against || '').trim()));
 
       if (isOurBatting) {
+        const oppKeeperNames = new Set(
+          parsed.fielders.filter(fl => fl.catchesWk > 0 || fl.stumpings > 0).map(fl => normName(fl.name))
+        );
         for (const b of parsed.batters) {
           const canon = resolvePlayer(b.name);
           if (!canon) continue;
@@ -338,6 +414,7 @@ function extractTeamData(teamCfg, defaultPlayers) {
           row.fours = b.fours;
           row.sixes = b.sixes;
           row.dismissal = b.dismissal;
+          row.dismissal_type = classifyBatterDismissal(b.dismissal, b.notOut, !b.batted, oppKeeperNames);
           row.not_out = b.notOut;
         }
       }
@@ -366,6 +443,58 @@ function extractTeamData(teamCfg, defaultPlayers) {
           row.run_outs_unassisted = fl.runOutsUnassisted;
           row.run_outs_assisted = fl.runOutsAssisted;
           row.stumpings = fl.stumpings;
+        }
+        // Extract bowler wicket types (bowled, lbw, caught_behind, caught_field, caught_and_bowled, stumped, hit_wicket)
+        // from the opposition's batting dismissals in this innings
+        const keeperNames = new Set(
+          parsed.fielders.filter(fl => fl.catchesWk > 0 || fl.stumpings > 0).map(fl => normName(fl.name))
+        );
+        for (const oppBat of parsed.batters) {
+          const wkt = parseBowlerWicket(oppBat.dismissal, keeperNames);
+          if (!wkt) continue;
+          const canon = resolvePlayer(wkt.bowler);
+          if (!canon) continue;
+          const row = getRow(canon);
+          row.wickets_detail[wkt.type] = (row.wickets_detail[wkt.type] || 0) + 1;
+        }
+        // Stage 1 pairs cricket fallback: batters are listed as "retired not out" on the scorecard,
+        // so parse wicket types from playhqText commentary lines when wickets_detail is still empty
+        if (rInn.playhqText) {
+          const textWktsByBowler = new Map();
+          for (const ln of rInn.playhqText.split(/\r?\n/)) {
+            const wkt = parsePlayhqWicketLine(ln, keeperNames);
+            if (!wkt) continue;
+            const canon = resolvePlayer(wkt.bowler);
+            if (!canon) continue;
+            if (!textWktsByBowler.has(canon)) textWktsByBowler.set(canon, {});
+            const map = textWktsByBowler.get(canon);
+            map[wkt.type] = (map[wkt.type] || 0) + 1;
+          }
+          for (const [canon, detail] of textWktsByBowler.entries()) {
+            const row = getRow(canon);
+            if (Object.keys(row.wickets_detail).length === 0) {
+              row.wickets_detail = detail;
+            }
+          }
+        }
+      }
+    }
+
+    // Compute exact dot_balls_faced and dot_balls_bowled from ball-by-ball deliveries
+    if (Array.isArray(game.innings)) {
+      for (const inn of game.innings) {
+        const isOurBat = teamNameMatches(inn.team, teamCfg.libraryTeam);
+        const isOurBowl = teamNameMatches(inn.against, teamCfg.libraryTeam)
+          || (!isOurBat && /^opponent$/i.test(String(inn.against || '').trim()));
+        for (const d of (inn.deliveries || [])) {
+          if (isOurBat && d.batter && d.wideRuns === 0 && d.batterRuns === 0) {
+            const canon = resolvePlayer(d.batter);
+            if (canon) getRow(canon).dot_balls_faced += 1;
+          }
+          if (isOurBowl && d.bowler && d.isLegal && d.batterRuns === 0 && d.wideRuns === 0 && d.nbRuns === 0 && d.byeRuns === 0 && d.lbRuns === 0) {
+            const canon = resolvePlayer(d.bowler);
+            if (canon) getRow(canon).dot_balls_bowled += 1;
+          }
         }
       }
     }
@@ -473,8 +602,8 @@ async function main() {
       const key = `${r.season} | ${r.team} | ${r.player_name}`;
       if (!totals.has(key)) {
         totals.set(key, {
-          matches: 0, innBat: 0, notOut: 0, runs: 0, balls: 0, hs: 0, fours: 0, sixes: 0,
-          innBowl: 0, ballsBowled: 0, maidens: 0, runsConc: 0, wkts: 0, wd: 0, nb: 0,
+          matches: 0, innBat: 0, notOut: 0, runs: 0, balls: 0, dotBat: 0, hs: 0, fours: 0, sixes: 0,
+          innBowl: 0, ballsBowled: 0, dotBowl: 0, maidens: 0, runsConc: 0, wkts: 0, wktTypes: {}, wd: 0, nb: 0,
           catches: 0, runOuts: 0, stumpings: 0
         });
       }
@@ -485,6 +614,7 @@ async function main() {
         if (r.not_out) t.notOut++;
         t.runs += r.runs;
         t.balls += r.balls;
+        t.dotBat += r.dot_balls_faced;
         t.hs = Math.max(t.hs, r.runs);
         t.fours += r.fours;
         t.sixes += r.sixes;
@@ -492,9 +622,13 @@ async function main() {
       if (r.bowled) {
         t.innBowl++;
         t.ballsBowled += r.balls_bowled;
+        t.dotBowl += r.dot_balls_bowled;
         t.maidens += r.maidens;
         t.runsConc += r.runs_conceded;
         t.wkts += r.wickets;
+        for (const [wt, cnt] of Object.entries(r.wickets_detail || {})) {
+          t.wktTypes[wt] = (t.wktTypes[wt] || 0) + cnt;
+        }
         t.wd += r.wides;
         t.nb += r.no_balls;
       }
@@ -506,10 +640,11 @@ async function main() {
     console.log('\n=== Dry-Run Season Summary ===');
     for (const [key, t] of totals.entries()) {
       const ov = `${Math.floor(t.ballsBowled / 6)}.${t.ballsBowled % 6}`;
+      const wktDetailStr = Object.entries(t.wktTypes).map(([k, v]) => `${k}:${v}`).join(', ') || 'none';
       console.log(
         `${key}\n` +
-        `  Matches: ${t.matches} | Bat: ${t.innBat} inn (${t.notOut} NO), ${t.runs} runs (${t.balls}b, HS ${t.hs}, ${t.fours}x4, ${t.sixes}x6)\n` +
-        `  Bowl: ${ov} ov, ${t.maidens}M, ${t.runsConc}R, ${t.wkts}W (${t.wd}wd, ${t.nb}nb) | Field: ${t.catches}c, ${t.runOuts}ro, ${t.stumpings}st`
+        `  Matches: ${t.matches} | Bat: ${t.innBat} inn (${t.notOut} NO), ${t.runs} runs (${t.balls}b, ${t.dotBat} dots, HS ${t.hs}, ${t.fours}x4, ${t.sixes}x6)\n` +
+        `  Bowl: ${ov} ov (${t.dotBowl} dots), ${t.maidens}M, ${t.runsConc}R, ${t.wkts}W [${wktDetailStr}] (${t.wd}wd, ${t.nb}nb) | Field: ${t.catches}c, ${t.runOuts}ro, ${t.stumpings}st`
       );
     }
     return;

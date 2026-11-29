@@ -36,18 +36,22 @@ create table if not exists public.player_match_stats (
   batting_order integer,
   runs integer not null default 0,
   balls integer not null default 0,
+  dot_balls_faced integer not null default 0,
   fours integer not null default 0,
   sixes integer not null default 0,
   dismissal text not null default '',
+  dismissal_type text not null default '',
   not_out boolean not null default false,
 
   -- Bowling
   bowled boolean not null default false,
   overs text not null default '0',
   balls_bowled integer not null default 0,
+  dot_balls_bowled integer not null default 0,
   maidens integer not null default 0,
   runs_conceded integer not null default 0,
   wickets integer not null default 0,
+  wickets_detail jsonb not null default '{}'::jsonb,
   wides integer not null default 0,
   no_balls integer not null default 0,
 
@@ -68,6 +72,13 @@ create index if not exists idx_player_match_stats_player
 
 create index if not exists idx_player_match_stats_season_team
   on public.player_match_stats (season, team);
+
+-- Safe migrations for existing installations
+alter table public.player_match_stats
+  add column if not exists dot_balls_faced integer not null default 0,
+  add column if not exists dot_balls_bowled integer not null default 0,
+  add column if not exists wickets_detail jsonb not null default '{}'::jsonb,
+  add column if not exists dismissal_type text not null default '';
 
 -- 3. Live season-aggregated view per player
 create or replace view public.player_season_stats as
@@ -128,7 +139,32 @@ select
   coalesce(sum(catches), 0)::integer as catches,
   coalesce(sum(catches_wk), 0)::integer as catches_wk,
   coalesce(sum(run_outs), 0)::integer as run_outs,
-  coalesce(sum(stumpings), 0)::integer as stumpings
+  coalesce(sum(stumpings), 0)::integer as stumpings,
+
+  -- Dot balls & bowler wicket-type breakdown (appended for CREATE OR REPLACE VIEW compatibility)
+  coalesce(sum(dot_balls_faced) filter (where batted), 0)::integer as dot_balls_faced,
+  case
+    when coalesce(sum(balls) filter (where batted), 0) > 0
+      then round(
+        (sum(dot_balls_faced) filter (where batted))::numeric * 100.0
+        / (sum(balls) filter (where batted))::numeric,
+        2
+      )
+    else null
+  end as dot_ball_pct_batting,
+  coalesce(sum(dot_balls_bowled), 0)::integer as dot_balls_bowled,
+  case
+    when coalesce(sum(balls_bowled), 0) > 0
+      then round(sum(dot_balls_bowled)::numeric * 100.0 / sum(balls_bowled)::numeric, 2)
+    else null
+  end as dot_ball_pct_bowling,
+  coalesce(sum((wickets_detail->>'bowled')::integer), 0)::integer as wickets_bowled,
+  coalesce(sum((wickets_detail->>'lbw')::integer), 0)::integer as wickets_lbw,
+  coalesce(sum((wickets_detail->>'caught_field')::integer), 0)::integer as wickets_caught_field,
+  coalesce(sum((wickets_detail->>'caught_behind')::integer), 0)::integer as wickets_caught_behind,
+  coalesce(sum((wickets_detail->>'caught_and_bowled')::integer), 0)::integer as wickets_caught_and_bowled,
+  coalesce(sum((wickets_detail->>'stumped')::integer), 0)::integer as wickets_stumped,
+  coalesce(sum((wickets_detail->>'hit_wicket')::integer), 0)::integer as wickets_hit_wicket
 from public.player_match_stats
 group by season, team, player_name;
 
