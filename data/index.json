@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-28T10:01:12.625Z",
+  "updatedAt": "2026-11-29T11:02:24.295Z",
   "games": [
     {
       "id": "2026-27/bankstown-u13s/rd01-vs-fairfield-liverpool-u13-div-1-27-09-2026",
@@ -4578,6 +4578,21 @@
       "savedAt": "2026-11-26T21:00:08.648Z"
     },
     {
+      "id": "2026-27/mosman-u10-boland/rd01-vs-mosman-u10-cummins-18-09-2026",
+      "path": "data/seasons/2026-27/mosman-u10-boland/rd01-vs-mosman-u10-cummins-18-09-2026.json",
+      "season": "2026-27",
+      "team": "Mosman U10 Boland",
+      "opponent": "Mosman U10 Cummins",
+      "round": "1",
+      "date": "18/09/2026",
+      "result": "Mosman U10 Cummins won by 14 runs",
+      "title": "Rd 1: LDCC U10 Boland vs Mosman U10 Cummins (18/09/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-11-29T10:56:52.689Z"
+    },
+    {
       "id": "2026-27/mosman-u10-boland/rd01-vs-sijcc-carey-u10-mixed-19-09-2026",
       "path": "data/seasons/2026-27/mosman-u10-boland/rd01-vs-sijcc-carey-u10-mixed-19-09-2026.json",
       "season": "2026-27",
@@ -4591,6 +4606,21 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-11-26T05:22:40.721Z"
+    },
+    {
+      "id": "2026-27/mosman-u10-boland/rd02-vs-sijcc-carey-u10-mixed-18-09-2026",
+      "path": "data/seasons/2026-27/mosman-u10-boland/rd02-vs-sijcc-carey-u10-mixed-18-09-2026.json",
+      "season": "2026-27",
+      "team": "Mosman U10 Boland",
+      "opponent": "SIJCC Carey U10 Mixed",
+      "round": "2",
+      "date": "18/09/2026",
+      "result": "Mosman U10 Boland won by 10 wickets",
+      "title": "Rd 2: Mosman U10 Boland vs SIJCC Carey U10 Mixed (18/09/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-11-29T10:56:52.695Z"
     },
     {
       "id": "2026-27/mosman-u10-boland/rd02-vs-ns-u10-mixed-cummins-26-09-2026",
@@ -4623,6 +4653,21 @@
       "savedAt": "2026-11-26T05:25:51.015Z"
     },
     {
+      "id": "2026-27/mosman-u10-boland/rd03-vs-mosman-u10-mccabe-25-09-2026",
+      "path": "data/seasons/2026-27/mosman-u10-boland/rd03-vs-mosman-u10-mccabe-25-09-2026.json",
+      "season": "2026-27",
+      "team": "Mosman U10 Boland",
+      "opponent": "Mosman U10 McCabe",
+      "round": "3",
+      "date": "25/09/2026",
+      "result": "LDCC U10 Boland won by 10 wickets",
+      "title": "Rd 3: LDCC U10 Boland vs Mosman U10 McCabe (25/09/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-11-29T10:56:52.697Z"
+    },
+    {
       "id": "2026-27/mosman-u10-boland/rd04-vs-mosman-u10-mccabe-24-10-2026",
       "path": "data/seasons/2026-27/mosman-u10-boland/rd04-vs-mosman-u10-mccabe-24-10-2026.json",
       "season": "2026-27",
@@ -4636,6 +4681,36 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-11-26T05:27:12.482Z"
+    },
+    {
+      "id": "2026-27/mosman-u10-boland/rd04-vs-ns-u10-mixed-cummins-25-09-2026",
+      "path": "data/seasons/2026-27/mosman-u10-boland/rd04-vs-ns-u10-mixed-cummins-25-09-2026.json",
+      "season": "2026-27",
+      "team": "Mosman U10 Boland",
+      "opponent": "NS U10 Mixed Cummins #",
+      "round": "4",
+      "date": "25/09/2026",
+      "result": "Mosman U10 Boland won by 64 runs",
+      "title": "Rd 4: NS U10 Mixed Cummins # vs Mosman U10 Boland (25/09/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-11-29T10:56:52.700Z"
+    },
+    {
+      "id": "2026-27/mosman-u10-boland/rd05-vs-mosman-u10-cummins-16-10-2026",
+      "path": "data/seasons/2026-27/mosman-u10-boland/rd05-vs-mosman-u10-cummins-16-10-2026.json",
+      "season": "2026-27",
+      "team": "Mosman U10 Boland",
+      "opponent": "Mosman U10 Cummins",
+      "round": "5",
+      "date": "16/10/2026",
+      "result": "Mosman U10 Boland won by 10 wickets",
+      "title": "Rd 5: Mosman U10 Boland vs Mosman U10 Cummins (16/10/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-11-29T10:56:52.702Z"
     },
     {
       "id": "2026-27/mosman-u10-boland/rd05-vs-gordon-u10-thunder-31-10-2026",
@@ -4668,6 +4743,21 @@
       "savedAt": "2026-11-26T05:30:01.598Z"
     },
     {
+      "id": "2026-27/mosman-u10-boland/rd06-vs-mosman-u10-mccabe-23-10-2026",
+      "path": "data/seasons/2026-27/mosman-u10-boland/rd06-vs-mosman-u10-mccabe-23-10-2026.json",
+      "season": "2026-27",
+      "team": "Mosman U10 Boland",
+      "opponent": "Mosman U10 McCabe",
+      "round": "6",
+      "date": "23/10/2026",
+      "result": "Mosman U10 Boland won by 10 wickets",
+      "title": "Rd 6: Mosman U10 Boland vs Mosman U10 McCabe (23/10/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-11-29T10:56:52.704Z"
+    },
+    {
       "id": "2026-27/mosman-u10-boland/rd07-vs-mosman-u10-mccabe-14-11-2026",
       "path": "data/seasons/2026-27/mosman-u10-boland/rd07-vs-mosman-u10-mccabe-14-11-2026.json",
       "season": "2026-27",
@@ -4683,6 +4773,36 @@
       "savedAt": "2026-11-26T06:16:23.829Z"
     },
     {
+      "id": "2026-27/mosman-u10-boland/rd07-vs-gordon-u10-thunder-30-10-2026",
+      "path": "data/seasons/2026-27/mosman-u10-boland/rd07-vs-gordon-u10-thunder-30-10-2026.json",
+      "season": "2026-27",
+      "team": "Mosman U10 Boland",
+      "opponent": "Gordon U10 Thunder",
+      "round": "7",
+      "date": "30/10/2026",
+      "result": "Gordon U10 Thunder won by 10 wickets",
+      "title": "Rd 7: Gordon U10 Thunder vs Mosman U10 Boland (30/10/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-11-29T10:56:52.706Z"
+    },
+    {
+      "id": "2026-27/mosman-u10-boland/rd08-vs-gordon-u10-renegades-06-11-2026",
+      "path": "data/seasons/2026-27/mosman-u10-boland/rd08-vs-gordon-u10-renegades-06-11-2026.json",
+      "season": "2026-27",
+      "team": "Mosman U10 Boland",
+      "opponent": "Gordon U10 Renegades",
+      "round": "8",
+      "date": "06/11/2026",
+      "result": "Mosman U10 Boland won by 10 wickets",
+      "title": "Rd 8: Mosman U10 Boland vs Gordon U10 Renegades (06/11/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-11-29T10:56:52.707Z"
+    },
+    {
       "id": "2026-27/mosman-u10-boland/rd08-vs-ldcc-u10-boland-28-11-2026",
       "path": "data/seasons/2026-27/mosman-u10-boland/rd08-vs-ldcc-u10-boland-28-11-2026.json",
       "season": "2026-27",
@@ -4696,6 +4816,51 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-11-28T01:46:07.196Z"
+    },
+    {
+      "id": "2026-27/mosman-u10-boland/rd09-vs-mosman-u10-mccabe-13-11-2026",
+      "path": "data/seasons/2026-27/mosman-u10-boland/rd09-vs-mosman-u10-mccabe-13-11-2026.json",
+      "season": "2026-27",
+      "team": "Mosman U10 Boland",
+      "opponent": "Mosman U10 McCabe",
+      "round": "9",
+      "date": "13/11/2026",
+      "result": "Mosman U10 Boland won by 10 wickets",
+      "title": "Rd 9: Mosman U10 Boland vs Mosman U10 McCabe (13/11/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-11-29T10:56:52.710Z"
+    },
+    {
+      "id": "2026-27/mosman-u10-boland/rd10-vs-ldcc-u10-boland-20-11-2026",
+      "path": "data/seasons/2026-27/mosman-u10-boland/rd10-vs-ldcc-u10-boland-20-11-2026.json",
+      "season": "2026-27",
+      "team": "Mosman U10 Boland",
+      "opponent": "LDCC U10 Boland",
+      "round": "10",
+      "date": "20/11/2026",
+      "result": "Mosman U10 McCabe won by 0 wickets",
+      "title": "Rd 10: Mosman U10 McCabe vs LDCC U10 Boland (20/11/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-11-29T10:56:52.712Z"
+    },
+    {
+      "id": "2026-27/mosman-u10-boland/rd11-vs-ldcc-u10-boland-27-11-2026",
+      "path": "data/seasons/2026-27/mosman-u10-boland/rd11-vs-ldcc-u10-boland-27-11-2026.json",
+      "season": "2026-27",
+      "team": "Mosman U10 Boland",
+      "opponent": "LDCC U10 Boland",
+      "round": "11",
+      "date": "27/11/2026",
+      "result": "Mosman U10 Boland won by 10 wickets",
+      "title": "Rd 11: Mosman U10 Boland vs LDCC U10 Boland (27/11/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-11-29T10:56:52.714Z"
     },
     {
       "id": "2026-27/mosman-u14-15-border/rd01-vs-ns-u15-mixed-avendano-19-09-2026",
@@ -4728,6 +4893,21 @@
       "savedAt": "2026-11-28T09:54:12.084Z"
     },
     {
+      "id": "2026-27/mosman-u14-15-border/rd03-vs-u14-15-mixed-clubs-24-10-2026",
+      "path": "data/seasons/2026-27/mosman-u14-15-border/rd03-vs-u14-15-mixed-clubs-24-10-2026.json",
+      "season": "2026-27",
+      "team": "Mosman U14/15 Border",
+      "opponent": "U14/15 MIXED CLUBS",
+      "round": "3",
+      "date": "24/10/2026",
+      "result": "U14/15 MIXED CLUBS won by 56 runs",
+      "title": "Rd 3: Mosman U14/15 Border vs U14/15 MIXED CLUBS (24/10/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-11-29T11:02:22.929Z"
+    },
+    {
       "id": "2026-27/mosman-u14-15-border/rd03-vs-ldcc-u14-15-inglis-31-10-2026",
       "path": "data/seasons/2026-27/mosman-u14-15-border/rd03-vs-ldcc-u14-15-inglis-31-10-2026.json",
       "season": "2026-27",
@@ -4758,6 +4938,36 @@
       "savedAt": "2026-11-28T09:54:12.092Z"
     },
     {
+      "id": "2026-27/mosman-u14-15-border/rd04-vs-ldcc-u14-15-inglis-31-10-2026",
+      "path": "data/seasons/2026-27/mosman-u14-15-border/rd04-vs-ldcc-u14-15-inglis-31-10-2026.json",
+      "season": "2026-27",
+      "team": "Mosman U14/15 Border",
+      "opponent": "LDCC U14/15 Inglis",
+      "round": "4",
+      "date": "31/10/2026",
+      "result": "LDCC U14/15 Inglis won by 36 runs",
+      "title": "Rd 4: Mosman U14/15 Border vs LDCC U14/15 Inglis (31/10/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-11-29T11:02:22.931Z"
+    },
+    {
+      "id": "2026-27/mosman-u14-15-border/rd05-vs-ns-u15-mixed-avendano-07-11-2026",
+      "path": "data/seasons/2026-27/mosman-u14-15-border/rd05-vs-ns-u15-mixed-avendano-07-11-2026.json",
+      "season": "2026-27",
+      "team": "Mosman U14/15 Border",
+      "opponent": "NS U15 Mixed Avendano",
+      "round": "5",
+      "date": "07/11/2026",
+      "result": "NS U15 Mixed Avendano won by 9 wickets",
+      "title": "Rd 5: NS U15 Mixed Avendano vs Mosman U14/15 Border (07/11/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-11-29T11:02:22.933Z"
+    },
+    {
       "id": "2026-27/mosman-u14-15-border/rd05-vs-ns-u15-mixed-thomas-21-11-2026",
       "path": "data/seasons/2026-27/mosman-u14-15-border/rd05-vs-ns-u15-mixed-thomas-21-11-2026.json",
       "season": "2026-27",
@@ -4773,6 +4983,21 @@
       "savedAt": "2026-11-28T09:54:12.100Z"
     },
     {
+      "id": "2026-27/mosman-u14-15-border/rd06-vs-ns-u15-mixed-thomas-21-11-2026",
+      "path": "data/seasons/2026-27/mosman-u14-15-border/rd06-vs-ns-u15-mixed-thomas-21-11-2026.json",
+      "season": "2026-27",
+      "team": "Mosman U14/15 Border",
+      "opponent": "NS U15 Mixed Thomas",
+      "round": "6",
+      "date": "21/11/2026",
+      "result": "NS U15 Mixed Thomas won by 6 wickets",
+      "title": "Rd 6: NS U15 Mixed Thomas vs Mosman U14/15 Border (21/11/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-11-29T11:02:22.934Z"
+    },
+    {
       "id": "2026-27/mosman-u14-15-border/rd06-vs-u14-15-mixed-clubs-28-11-2026",
       "path": "data/seasons/2026-27/mosman-u14-15-border/rd06-vs-u14-15-mixed-clubs-28-11-2026.json",
       "season": "2026-27",
@@ -4786,6 +5011,21 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-11-28T09:54:12.102Z"
+    },
+    {
+      "id": "2026-27/mosman-u14-15-border/rd07-vs-u14-15-mixed-clubs-28-11-2026",
+      "path": "data/seasons/2026-27/mosman-u14-15-border/rd07-vs-u14-15-mixed-clubs-28-11-2026.json",
+      "season": "2026-27",
+      "team": "Mosman U14/15 Border",
+      "opponent": "U14/15 MIXED CLUBS",
+      "round": "7",
+      "date": "28/11/2026",
+      "result": "U14/15 MIXED CLUBS won by 7 wickets",
+      "title": "Rd 7: U14/15 MIXED CLUBS vs Mosman U14/15 Border (28/11/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-11-29T11:02:22.936Z"
     },
     {
       "id": "2026-27/north-shore-14s/rd01-vs-opponent-27-09-2026",
@@ -5268,6 +5508,21 @@
       "savedAt": "2026-11-26T09:23:33.629Z"
     },
     {
+      "id": "2026-27/north-shore-u13-1/rd01-vs-opponent-27-09-2026",
+      "path": "data/seasons/2026-27/north-shore-u13-1/rd01-vs-opponent-27-09-2026.json",
+      "season": "2026-27",
+      "team": "North Shore U13/1",
+      "opponent": "Opponent",
+      "round": "1",
+      "date": "27/09/2026",
+      "result": "ABANDONED",
+      "title": "Rd 1: SEJCA U13 Boys Gee Shield vs Opponent (27/09/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-11-29T10:51:06.721Z"
+    },
+    {
       "id": "2026-27/north-shore-u13-1/rd01-vs-sejca-u13-boys-gee-shield-27-09-2026",
       "path": "data/seasons/2026-27/north-shore-u13-1/rd01-vs-sejca-u13-boys-gee-shield-27-09-2026.json",
       "season": "2026-27",
@@ -5281,6 +5536,21 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-11-26T04:52:13.810Z"
+    },
+    {
+      "id": "2026-27/north-shore-u13-1/rd02-vs-northern-district-u13-1-10-10-2026",
+      "path": "data/seasons/2026-27/north-shore-u13-1/rd02-vs-northern-district-u13-1-10-10-2026.json",
+      "season": "2026-27",
+      "team": "North Shore U13/1",
+      "opponent": "Northern District U13/1",
+      "round": "2",
+      "date": "10/10/2026",
+      "result": "North Shore U13 Gee won by 4 wickets",
+      "title": "Rd 2: North Shore U13 Gee vs Northern District U13/1 (10/10/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-11-29T10:51:06.728Z"
     },
     {
       "id": "2026-27/north-shore-u13-1/rd02-vs-northern-district-u13-1-11-10-2026",
@@ -5298,6 +5568,21 @@
       "savedAt": "2026-11-26T02:57:04.204Z"
     },
     {
+      "id": "2026-27/north-shore-u13-1/rd03-vs-ssjca-u13-ws-gee-shield-17-10-2026",
+      "path": "data/seasons/2026-27/north-shore-u13-1/rd03-vs-ssjca-u13-ws-gee-shield-17-10-2026.json",
+      "season": "2026-27",
+      "team": "North Shore U13/1",
+      "opponent": "SSJCA U13 WS Gee Shield",
+      "round": "3",
+      "date": "17/10/2026",
+      "result": "SSJCA U13 WS Gee Shield won by 89 runs",
+      "title": "Rd 3: North Shore U13 Gee vs SSJCA U13 WS Gee Shield (17/10/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-11-29T10:51:06.731Z"
+    },
+    {
       "id": "2026-27/north-shore-u13-1/rd03-vs-ssjca-u13-ws-gee-shield-18-10-2026",
       "path": "data/seasons/2026-27/north-shore-u13-1/rd03-vs-ssjca-u13-ws-gee-shield-18-10-2026.json",
       "season": "2026-27",
@@ -5311,6 +5596,21 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-11-26T02:59:36.259Z"
+    },
+    {
+      "id": "2026-27/north-shore-u13-1/rd04-vs-parramatta-u13-div-1-24-10-2026",
+      "path": "data/seasons/2026-27/north-shore-u13-1/rd04-vs-parramatta-u13-div-1-24-10-2026.json",
+      "season": "2026-27",
+      "team": "North Shore U13/1",
+      "opponent": "Parramatta U13 Div 1",
+      "round": "4",
+      "date": "24/10/2026",
+      "result": "Parramatta U13 Div 1 won by 8 wickets",
+      "title": "Rd 4: Parramatta U13 Div 1 vs North Shore U13 Gee (24/10/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-11-29T10:51:06.735Z"
     },
     {
       "id": "2026-27/north-shore-u13-1/rd04-vs-parramatta-u13-div-1-25-10-2026",
@@ -5343,6 +5643,36 @@
       "savedAt": "2026-11-26T03:03:04.995Z"
     },
     {
+      "id": "2026-27/north-shore-u13-1/rd05-vs-u13-div-1-st-george-gee-31-10-2026",
+      "path": "data/seasons/2026-27/north-shore-u13-1/rd05-vs-u13-div-1-st-george-gee-31-10-2026.json",
+      "season": "2026-27",
+      "team": "North Shore U13/1",
+      "opponent": "U13 Div 1 St George GEE",
+      "round": "5",
+      "date": "31/10/2026",
+      "result": "North Shore U13 Gee won by 8 wickets",
+      "title": "Rd 5: North Shore U13 Gee vs U13 Div 1 St George GEE (31/10/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-11-29T10:51:06.738Z"
+    },
+    {
+      "id": "2026-27/north-shore-u13-1/rd06-vs-manly-warringah-u13-1-07-11-2026",
+      "path": "data/seasons/2026-27/north-shore-u13-1/rd06-vs-manly-warringah-u13-1-07-11-2026.json",
+      "season": "2026-27",
+      "team": "North Shore U13/1",
+      "opponent": "Manly Warringah U13/1",
+      "round": "6",
+      "date": "07/11/2026",
+      "result": "Manly Warringah U13/1 won by 55 runs (Custom Target Score)",
+      "title": "Rd 6: North Shore U13 Gee vs Manly Warringah U13/1 (07/11/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-11-29T10:51:06.743Z"
+    },
+    {
       "id": "2026-27/north-shore-u13-1/rd06-vs-manly-warringah-u13-1-08-11-2026",
       "path": "data/seasons/2026-27/north-shore-u13-1/rd06-vs-manly-warringah-u13-1-08-11-2026.json",
       "season": "2026-27",
@@ -5358,6 +5688,21 @@
       "savedAt": "2026-11-26T03:04:32.091Z"
     },
     {
+      "id": "2026-27/north-shore-u13-1/rd07-vs-c-wsca-u13s-div-1-14-11-2026",
+      "path": "data/seasons/2026-27/north-shore-u13-1/rd07-vs-c-wsca-u13s-div-1-14-11-2026.json",
+      "season": "2026-27",
+      "team": "North Shore U13/1",
+      "opponent": "C&WSCA U13s Div 1",
+      "round": "7",
+      "date": "14/11/2026",
+      "result": "C&WSCA U13s Div 1 won by 12 runs",
+      "title": "Rd 7: North Shore U13 Gee vs C&WSCA U13s Div 1 (14/11/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-11-29T10:51:06.748Z"
+    },
+    {
       "id": "2026-27/north-shore-u13-1/rd07-vs-c-wsca-u13s-div-1-15-11-2026",
       "path": "data/seasons/2026-27/north-shore-u13-1/rd07-vs-c-wsca-u13s-div-1-15-11-2026.json",
       "season": "2026-27",
@@ -5371,6 +5716,21 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-11-26T03:06:00.093Z"
+    },
+    {
+      "id": "2026-27/north-shore-u13-1/rd08-vs-blacktown-district-u13-1-21-11-2026",
+      "path": "data/seasons/2026-27/north-shore-u13-1/rd08-vs-blacktown-district-u13-1-21-11-2026.json",
+      "season": "2026-27",
+      "team": "North Shore U13/1",
+      "opponent": "Blacktown District U13/1",
+      "round": "8",
+      "date": "21/11/2026",
+      "result": "Blacktown District U13/1 won by 136 runs",
+      "title": "Rd 8: North Shore U13 Gee vs Blacktown District U13/1 (21/11/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-11-29T10:51:06.753Z"
     },
     {
       "id": "2026-27/north-shore-u13-1/rd08-vs-blacktown-district-u13-1-22-11-2026",
