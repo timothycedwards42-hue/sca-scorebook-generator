@@ -556,19 +556,38 @@ function extractTeamData(teamCfg, defaultPlayers, opts = {}) {
       }
     }
 
-    // Compute exact dot_balls_faced and dot_balls_bowled from ball-by-ball deliveries
+    // Compute exact dot_balls_faced and dot_balls_bowled from ball-by-ball deliveries.
+    // Map CSV short names (e.g. "W Burnett") to full scorecard names already in perPlayer so we never create duplicate stub rows.
     if (Array.isArray(game.innings)) {
+      const shortToFull = new Map();
+      for (const fullName of perPlayer.keys()) {
+        const parts = fullName.trim().split(/\s+/);
+        if (parts.length >= 2) {
+          const shortKey = `${parts[0][0]} ${parts.slice(1).join(' ')}`.toLowerCase();
+          if (!shortToFull.has(shortKey)) shortToFull.set(shortKey, fullName);
+          else shortToFull.set(shortKey, null); // ambiguous initial+surname
+        }
+      }
+      const resolveDeliveryPlayer = (rawName) => {
+        const canon = resolvePlayer(rawName);
+        if (!canon) return null;
+        if (perPlayer.has(canon)) return canon;
+        const mapped = shortToFull.get(normName(canon));
+        if (mapped && perPlayer.has(mapped)) return mapped;
+        return parsedAnyScorecard ? null : canon;
+      };
+
       for (const inn of game.innings) {
         const isOurBat = teamNameMatches(inn.team, teamCfg.libraryTeam);
         const isOurBowl = teamNameMatches(inn.against, teamCfg.libraryTeam)
           || (!isOurBat && /^opponent$/i.test(String(inn.against || '').trim()));
         for (const d of (inn.deliveries || [])) {
           if (isOurBat && d.batter && d.wideRuns === 0 && d.batterRuns === 0) {
-            const canon = resolvePlayer(d.batter);
+            const canon = resolveDeliveryPlayer(d.batter);
             if (canon) getRow(canon).dot_balls_faced += 1;
           }
           if (isOurBowl && d.bowler && d.isLegal && d.batterRuns === 0 && d.wideRuns === 0 && d.nbRuns === 0 && d.byeRuns === 0 && d.lbRuns === 0) {
-            const canon = resolvePlayer(d.bowler);
+            const canon = resolveDeliveryPlayer(d.bowler);
             if (canon) getRow(canon).dot_balls_bowled += 1;
           }
         }
