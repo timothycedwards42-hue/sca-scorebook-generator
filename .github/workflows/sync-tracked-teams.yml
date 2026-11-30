@@ -60,39 +60,9 @@ jobs:
           npm ci || npm install
           npx playwright install chromium --with-deps
 
-      - name: Download & import latest matches for tracked teams
+      - name: Download & import latest matches for all current-season teams
         if: github.event_name != 'push' && inputs.skip_playcricket_download != true
-        run: |
-          node -e '
-            const fs = require("fs");
-            const { execFileSync } = require("child_process");
-            const cfg = JSON.parse(fs.readFileSync("data/tracked-teams.json", "utf8"));
-            let failedTeams = 0;
-            for (const t of (cfg.teams || [])) {
-              const slug = s => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
-              const outDir = `downloads/${slug(t.librarySeason)}/${slug(t.libraryTeam)}`;
-              const libDir = `data/seasons/${slug(t.librarySeason)}/${slug(t.libraryTeam)}`;
-              const dlArgs = ["scripts/download-playcricket-csvs.mjs", "--org", t.org, "--season", t.season, "--out", outDir, "--skip-library-dir", libDir, "--delay", "800"];
-              if (t.grade) dlArgs.push("--grade", t.grade);
-              if (t.team) dlArgs.push("--team", t.team);
-              console.log(`\n=== Syncing ${t.libraryTeam} (${t.librarySeason}) ===`);
-              try {
-                execFileSync(process.execPath, dlArgs, { stdio: "inherit" });
-                if (fs.existsSync(outDir) && fs.readdirSync(outDir).some(f => f.endsWith(".csv"))) {
-                  const impArgs = ["scripts/import-csvs-to-library.mjs", "--dir", outDir, "--season", t.librarySeason, "--team", t.libraryTeam, "--club", t.org, "--grade", t.grade || t.libraryTeam, "--force-team"];
-                  execFileSync(process.execPath, impArgs, { stdio: "inherit" });
-                } else {
-                  console.log(`No new rounds to import for ${t.libraryTeam}.`);
-                }
-              } catch (err) {
-                failedTeams++;
-                console.warn(`[WARN] Sync failed for ${t.libraryTeam}: ${err.message}`);
-              } finally {
-                fs.rmSync(outDir, { recursive: true, force: true });
-              }
-            }
-            if (failedTeams > 0) console.warn(`\nCompleted with ${failedTeams} team sync warning(s).`);
-          '
+        run: node scripts/sync-current-season.mjs --season 2026-27 --playcricket-season "Summer 2026/27"
 
       - name: Commit and push any new matches to main
         if: github.event_name != 'push' && inputs.skip_playcricket_download != true
