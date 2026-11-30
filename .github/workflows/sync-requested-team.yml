@@ -40,7 +40,7 @@ permissions:
   issues: write
 
 concurrency:
-  group: playcricket-team-sync
+  group: scorebook-main-sync
   cancel-in-progress: false
 
 jobs:
@@ -55,12 +55,12 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          fetch-depth: 1
+          fetch-depth: 2
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
 
       - name: Install dependencies and Playwright Chromium
         run: |
@@ -95,6 +95,13 @@ jobs:
             git pull --rebase origin main
             git push origin main
           fi
+
+      - name: Push newly imported games to Supabase
+        if: steps.run_sync.outcome == 'success'
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node scripts/sync-to-supabase.mjs --changed-since HEAD~1
 
       - name: Comment on Issue with result
         if: github.event_name == 'issues'

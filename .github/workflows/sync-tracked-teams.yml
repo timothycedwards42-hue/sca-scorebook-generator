@@ -11,6 +11,7 @@ on:
       - 'data/tracked-teams.json'
       - 'data/seasons/**'
       - 'scripts/sync-to-supabase.mjs'
+      - 'scripts/lib/**'
   workflow_dispatch:
     inputs:
       skip_playcricket_download:
@@ -19,7 +20,7 @@ on:
         default: false
         type: boolean
       sync_all_library:
-        description: 'Bulk-sync ALL games in data/seasons/ (matches, innings, player stats & ball-by-ball deliveries) to Supabase'
+        description: 'Bulk-sync ALL games across ALL seasons (matches, innings, player stats & deliveries) to Supabase'
         required: false
         default: false
         type: boolean
@@ -33,7 +34,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: tracked-teams-supabase-sync
+  group: scorebook-main-sync
   cancel-in-progress: false
 
 jobs:
@@ -47,12 +48,12 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          fetch-depth: 1
+          fetch-depth: 2
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
 
       - name: Install Playwright Chromium (scheduled / manual sync)
         if: github.event_name != 'push' && inputs.skip_playcricket_download != true
@@ -64,6 +65,9 @@ jobs:
         if: github.event_name != 'push' && inputs.skip_playcricket_download != true
         run: node scripts/sync-current-season.mjs --season 2026-27 --playcricket-season "Summer 2026/27"
 
+      - name: Verify data integrity before committing or syncing
+        run: npm test
+
       - name: Commit and push any new matches to main
         if: github.event_name != 'push' && inputs.skip_playcricket_download != true
         run: |
@@ -73,15 +77,16 @@ jobs:
           if git diff --cached --quiet; then
             echo "No new matches to commit."
           else
-            git commit -m "Scheduled PlayCricket sync for tracked teams"
+            git commit -m "Scheduled PlayCricket sync for current-season teams"
             git pull --rebase origin main
             git push origin main
           fi
 
-      - name: Upsert player statistics to Supabase
+      - name: Upsert statistics & ball-by-ball to Supabase
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          EVENT_NAME: ${{ github.event_name }}
           SYNC_ALL: ${{ inputs.sync_all_library }}
           SEASON_FILTER: ${{ inputs.season_filter }}
         run: |
@@ -90,6 +95,14 @@ jobs:
               node scripts/sync-to-supabase.mjs --all --season "$SEASON_FILTER"
             else
               node scripts/sync-to-supabase.mjs --all
+            fi
+          elif [ "$EVENT_NAME" = "push" ]; then
+            # Fast incremental Supabase push when only match JSONs changed; full 2026-27 sync when sync scripts or tracked-teams.json changed
+            CHANGED_SCRIPTS=$(git diff --name-only HEAD~1 HEAD -- scripts/ data/tracked-teams.json 2>/dev/null || true)
+            if [ -n "$CHANGED_SCRIPTS" ]; then
+              node scripts/sync-to-supabase.mjs
+            else
+              node scripts/sync-to-supabase.mjs --changed-since HEAD~1
             fi
           else
             node scripts/sync-to-supabase.mjs

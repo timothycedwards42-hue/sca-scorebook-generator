@@ -1,315 +1,50 @@
 #!/usr/bin/env node
 /**
- * Extract per-player match statistics for tracked teams in data/tracked-teams.json
- * and upsert them into Supabase (tables: matches, player_match_stats).
+ * Sync match metadata, innings scorecards, per-player match stats, and ball-by-ball
+ * deliveries from data/seasons/ into Supabase via PostgREST.
  *
- * Usage:
- *   node scripts/sync-to-supabase.mjs --dry-run
- *   SUPABASE_URL=https://xxx.supabase.co SUPABASE_SERVICE_ROLE_KEY=... node scripts/sync-to-supabase.mjs
+ * Modes:
+ *   Default (no flags):    Syncs all current-season teams (2026-27) + tracked teams.
+ *   --all:                 Syncs every team across all seasons in data/seasons/.
+ *   --season <2026-27>:    Restricts sync to a single season folder.
+ *   --changed-since <ref>: Syncs only teams with files changed since <git-ref> (fast on push).
+ *   --skip-deliveries:     Skips the deliveries table (metadata + innings + player stats only).
+ *   --dry-run:             Extracts and prints summary + integrity stats without calling Supabase.
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import {
+  slugify,
+  cleanPlayerName,
+  normName,
+  toIsoDate,
+  oversToBalls,
+  teamNameMatches,
+  inferCompetitionLevel,
+  parseScorecardText,
+  parseBowlerWicket,
+  parsePlayhqWicketLine,
+  classifyBatterDismissal,
+  buildPlayerMatcher,
+  buildShortToFullMap,
+  buildKeeperNameSet,
+  loadTrackedConfig,
+  discoverLibraryTeams
+} from './lib/cricket-utils.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const repoRoot = path.resolve(__dirname, '..');
 
-function slugify(str, fallback = 'unknown') {
-  return String(str || '')
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '') || fallback;
+function getArg(argv, flag, fallback = '') {
+  const idx = argv.indexOf(flag);
+  return (idx !== -1 && argv[idx + 1]) ? argv[idx + 1].trim() : fallback;
 }
 
-function cleanPlayerName(name) {
-  return String(name || '')
-    .replace(/\s*\((?:c|wk|vc|c\/wk|wk\/c)\)\s*/gi, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
-function normName(name) {
-  return cleanPlayerName(name).toLowerCase();
-}
-
-function toIsoDate(ddmmyyyy) {
-  const m = String(ddmmyyyy || '').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
-  if (!m) return null;
-  return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
-}
-
-function oversToBalls(oversStr) {
-  const s = String(oversStr || '0').trim();
-  if (!s || s === '-') return 0;
-  const parts = s.split('.');
-  const full = parseInt(parts[0], 10) || 0;
-  const rem = parseInt(parts[1], 10) || 0;
-  return full * 6 + rem;
-}
-
-/**
- * Parse a PlayCricket scraped scorecard string into { batters, bowlers, fielders }.
- */
-function parseScorecardText(scText) {
-  const batters = [];
-  const bowlers = [];
-  const fielders = [];
-  if (!scText || !scText.trim()) return { batters, bowlers, fielders };
-
-  const lines = scText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-  let section = '';
-  let i = 0;
-
-  while (i < lines.length) {
-    const line = lines[i];
-
-    if (line === 'Batters' && lines[i + 1] === 'R') {
-      section = 'bat';
-      i += 6; // Batters, R, B, 4S, 6s, SR
-      continue;
-    }
-    if (line === 'Extras' || line === 'Total' || line === 'Fall of Wickets') {
-      section = '';
-      i++;
-      continue;
-    }
-    if (line === 'Bowlers' && lines[i + 1] === 'O') {
-      section = 'bowl';
-      i += 9; // Bowlers, O, M, R, W, HT, E, WD, NB
-      continue;
-    }
-    if (line === 'Fielders' && lines[i + 1] === 'CF') {
-      section = 'field';
-      i += 6; // Fielders, CF, CWK, ROU, ROA, S
-      continue;
-    }
-
-    if (section === 'bat') {
-      if (/^Extras$/i.test(line) || /^Total$/i.test(line)) {
-        section = '';
-        continue;
-      }
-      const name = cleanPlayerName(line);
-      i++;
-      // Collect dismissal lines until we hit a stat line (number, number*, or '-')
-      const dismLines = [];
-      while (i < lines.length && !/^(?:-|\d+\*?|\d+\.\d+)$/.test(lines[i])) {
-        if (/^(Extras|Total|Fall of Wickets|Bowlers|Fielders)$/i.test(lines[i])) break;
-        dismLines.push(lines[i]);
-        i++;
-      }
-      const statTokens = [];
-      while (i < lines.length && /^(?:-|\d+\*?|\d+\.\d+)$/.test(lines[i]) && statTokens.length < 5) {
-        statTokens.push(lines[i]);
-        i++;
-      }
-      const dismissal = dismLines.join(' ').trim();
-      const didNotBat = /^did not bat$/i.test(dismissal);
-      let runs = 0, balls = 0, fours = 0, sixes = 0;
-      if (!didNotBat) {
-        if (statTokens.length === 5) {
-          runs = parseInt(statTokens[0].replace('*', ''), 10) || 0;
-          balls = parseInt(statTokens[1], 10) || 0;
-          fours = parseInt(statTokens[2], 10) || 0;
-          sixes = parseInt(statTokens[3], 10) || 0;
-        } else if (statTokens.length === 4) {
-          // PlayCricket occasionally omits '0' for runs on a duck
-          runs = 0;
-          balls = parseInt(statTokens[0], 10) || 0;
-          fours = parseInt(statTokens[1], 10) || 0;
-          sixes = parseInt(statTokens[2], 10) || 0;
-        }
-      }
-      const notOut = !didNotBat && (/not out|retired not out/i.test(dismissal) || (statTokens[0] || '').includes('*'));
-      batters.push({
-        name,
-        batted: !didNotBat,
-        battingOrder: batters.length + 1,
-        runs,
-        balls,
-        fours,
-        sixes,
-        dismissal,
-        notOut
-      });
-      continue;
-    }
-
-    if (section === 'bowl') {
-      if (/^Fielders$/i.test(line)) {
-        section = '';
-        continue;
-      }
-      if (i + 8 < lines.length && /^\d+(?:\.\d+)?$/.test(lines[i + 1])) {
-        const name = cleanPlayerName(line);
-        const overs = lines[i + 1];
-        const maidens = parseInt(lines[i + 2], 10) || 0;
-        const runs = parseInt(lines[i + 3], 10) || 0;
-        const wickets = parseInt(lines[i + 4], 10) || 0;
-        // i + 5 is HT, i + 6 is Economy
-        const wides = parseInt(lines[i + 7], 10) || 0;
-        const noBalls = parseInt(lines[i + 8], 10) || 0;
-        const ballsBowled = oversToBalls(overs);
-        if (ballsBowled > 0) {
-          bowlers.push({
-            name,
-            overs,
-            ballsBowled,
-            maidens,
-            runsConceded: runs,
-            wickets,
-            wides,
-            noBalls
-          });
-        }
-        i += 9;
-        continue;
-      }
-      i++;
-      continue;
-    }
-
-    if (section === 'field') {
-      if (/^No fielders selected$/i.test(line)) {
-        i++;
-        continue;
-      }
-      if (i + 5 < lines.length && /^\d+$/.test(lines[i + 1])) {
-        const name = cleanPlayerName(line);
-        const cf = parseInt(lines[i + 1], 10) || 0;
-        const cwk = parseInt(lines[i + 2], 10) || 0;
-        const rou = parseInt(lines[i + 3], 10) || 0;
-        const roa = parseInt(lines[i + 4], 10) || 0;
-        const s = parseInt(lines[i + 5], 10) || 0;
-        fielders.push({
-          name,
-          catches: cf + cwk,
-          catchesWk: cwk,
-          runOuts: rou + roa,
-          runOutsUnassisted: rou,
-          runOutsAssisted: roa,
-          stumpings: s
-        });
-        i += 6;
-        continue;
-      }
-      i++;
-      continue;
-    }
-
-    i++;
-  }
-
-  return { batters, bowlers, fielders };
-}
-
-function buildPlayerMatcher(playersConfig, syncAllPlayers = false) {
-  const aliasMap = new Map();
-  if (Array.isArray(playersConfig)) {
-    for (const entry of playersConfig) {
-      const canonical = typeof entry === 'string' ? entry.trim() : String(entry.name || '').trim();
-      if (!canonical) continue;
-      aliasMap.set(normName(canonical), canonical);
-      if (entry && Array.isArray(entry.aliases)) {
-        for (const a of entry.aliases) {
-          if (a) aliasMap.set(normName(a), canonical);
-        }
-      }
-    }
-  }
-  if (syncAllPlayers || !Array.isArray(playersConfig) || playersConfig.length === 0) {
-    return (rawName) => {
-      const cleaned = cleanPlayerName(rawName);
-      if (!cleaned) return null;
-      return aliasMap.get(normName(cleaned)) || cleaned;
-    };
-  }
-  return (rawName) => aliasMap.get(normName(rawName)) || null;
-}
-
-function parseBowlerWicket(dismissal, keeperNamesSet) {
-  const d = String(dismissal || '').trim();
-  if (!d || /^(?:not out|did not bat|retired|run out)/i.test(d)) return null;
-
-  // c&b: Bowler
-  let m = d.match(/^c\s*&\s*b\s*:\s*(.+)$/i);
-  if (m) return { bowler: cleanPlayerName(m[1]), type: 'caught_and_bowled' };
-
-  // st: Keeper b: Bowler
-  m = d.match(/^st\s*:\s*(.+?)\s+b\s*:\s*(.+)$/i);
-  if (m) return { bowler: cleanPlayerName(m[2]), type: 'stumped' };
-
-  // c: Catcher b: Bowler
-  m = d.match(/^c\s*:\s*(.+?)\s+b\s*:\s*(.+)$/i);
-  if (m) {
-    const catcherRaw = m[1].trim();
-    const isWk = /\(wk\)/i.test(catcherRaw) || keeperNamesSet.has(normName(catcherRaw));
-    return { bowler: cleanPlayerName(m[2]), type: isWk ? 'caught_behind' : 'caught_field' };
-  }
-
-  // lbw: Bowler  or  lbw b: Bowler
-  m = d.match(/^lbw(?:\s+b)?\s*:\s*(.+)$/i);
-  if (m) return { bowler: cleanPlayerName(m[1]), type: 'lbw' };
-
-  // hit wicket b: Bowler
-  m = d.match(/^(?:hit\s+wicket|hw)(?:\s+b)?\s*:\s*(.+)$/i);
-  if (m) return { bowler: cleanPlayerName(m[1]), type: 'hit_wicket' };
-
-  // b: Bowler
-  m = d.match(/^b\s*:\s*(.+)$/i);
-  if (m) return { bowler: cleanPlayerName(m[1]), type: 'bowled' };
-
-  return null;
-}
-
-function parsePlayhqWicketLine(line, keeperNamesSet) {
-  const s = String(line || '').trim();
-  if (!s || /retired|run out/i.test(s)) return null;
-  let m = s.match(/was\s+caught\s+and\s+bowled\s+by\s+(.+?)(?:\s*\(|$)/i);
-  if (m) return { bowler: cleanPlayerName(m[1]), type: 'caught_and_bowled' };
-  m = s.match(/was\s+caught\s+by\s+(.+?)\s+(?:off|bowled\s+by)\s+(.+?)(?:\s*\(|$)/i);
-  if (m) {
-    const isWk = /\(wk\)/i.test(m[1]) || keeperNamesSet.has(normName(m[1]));
-    return { bowler: cleanPlayerName(m[2]), type: isWk ? 'caught_behind' : 'caught_field' };
-  }
-  m = s.match(/was\s+stumped\s+by\s+(.+?)\s+(?:off|bowled\s+by)\s+(.+?)(?:\s*\(|$)/i);
-  if (m) return { bowler: cleanPlayerName(m[2]), type: 'stumped' };
-  m = s.match(/was\s+lbw(?:\s+by|\s+off)?\s+(.+?)(?:\s*\(|$)/i);
-  if (m) return { bowler: cleanPlayerName(m[1]), type: 'lbw' };
-  m = s.match(/was\s+hit\s+wicket\s+(?:off|bowled\s+by)\s+(.+?)(?:\s*\(|$)/i);
-  if (m) return { bowler: cleanPlayerName(m[1]), type: 'hit_wicket' };
-  m = s.match(/was\s+bowled\s+by\s+(.+?)(?:\s*\(|$)/i);
-  if (m) return { bowler: cleanPlayerName(m[1]), type: 'bowled' };
-  return null;
-}
-
-function classifyBatterDismissal(dismissal, notOut, didNotBat, oppKeeperNamesSet) {
-  if (didNotBat) return 'did_not_bat';
-  if (notOut) return 'not_out';
-  const d = String(dismissal || '').trim();
-  if (!d) return '';
-  if (/^run\s+out/i.test(d)) return 'run_out';
-  if (/^retired\s+out/i.test(d)) return 'retired_out';
-  if (/^retired/i.test(d)) return 'not_out';
-  const wkt = parseBowlerWicket(d, oppKeeperNamesSet);
-  if (wkt) return wkt.type;
-  return 'other';
-}
-
-function teamNameMatches(candidate, targetTeam) {
-  const c = String(candidate || '').toLowerCase();
-  const t = String(targetTeam || '').toLowerCase();
-  if (!c || !t) return false;
-  if (c === t || c.includes(t) || t.includes(c)) return true;
-  const generic = new Set(['u09','u10','u11','u12','u13','u14','u15','u16','u17','u18','div','stage','boys','girls','mixed','shield','gee','team','teams','club','cricket']);
-  const words = t.replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(w => w.length > 2 && !generic.has(w));
-  return words.length > 0 && words.every(w => c.includes(w));
-}
-
-function extractInningsAndDeliveries(game, matchKey, season) {
+function extractInningsAndDeliveries(game, matchKey, season, nameResolver) {
   const inningsRows = [];
   const deliveryRows = [];
   const rawArr = [game.raw?.innings1, game.raw?.innings2];
@@ -359,8 +94,8 @@ function extractInningsAndDeliveries(game, matchKey, season) {
         over_number: Number(d.over) || 0,
         ball_label: String(d.ball || ''),
         score_after: String(d.score || ''),
-        bowler_name: cleanPlayerName(d.bowler || ''),
-        batter_name: cleanPlayerName(d.batter || ''),
+        bowler_name: nameResolver(d.bowler || ''),
+        batter_name: nameResolver(d.batter || ''),
         batter_runs: Number(d.batterRuns) || 0,
         wide_runs: Number(d.wideRuns) || 0,
         no_ball_runs: Number(d.nbRuns) || 0,
@@ -377,9 +112,9 @@ function extractInningsAndDeliveries(game, matchKey, season) {
   return { inningsRows, deliveryRows };
 }
 
-function extractTeamData(teamCfg, defaultPlayers, opts = {}) {
+export function extractTeamData(teamCfg, defaultPlayers, opts = {}) {
   const seasonSlug = slugify(teamCfg.librarySeason);
-  const teamSlug = slugify(teamCfg.libraryTeam);
+  const teamSlug = teamCfg.teamSlug || slugify(teamCfg.libraryTeam);
   const dir = path.join(repoRoot, 'data', 'seasons', seasonSlug, teamSlug);
 
   if (!fs.existsSync(dir)) {
@@ -389,6 +124,9 @@ function extractTeamData(teamCfg, defaultPlayers, opts = {}) {
 
   const effectivePlayers = Array.isArray(teamCfg.players) ? teamCfg.players : defaultPlayers;
   const resolvePlayer = buildPlayerMatcher(effectivePlayers, Boolean(opts.syncAllPlayers));
+  // Always keep an alias-normalizing resolver for deliveries (both our team and opposition players)
+  const resolveAnyAlias = buildPlayerMatcher(effectivePlayers, true);
+
   const files = fs.readdirSync(dir).filter(f => f.endsWith('.json')).sort();
   const matches = [];
   const innings = [];
@@ -400,6 +138,13 @@ function extractTeamData(teamCfg, defaultPlayers, opts = {}) {
     const matchKey = game.id || `${seasonSlug}/${teamSlug}/${f.replace(/\.json$/, '')}`;
     const roundNum = parseInt(game.match?.round, 10);
     const isoDate = toIsoDate(game.match?.date);
+    const grade = game.match?.grade || teamCfg.grade || teamCfg.libraryTeam;
+    const compLevel = inferCompetitionLevel({
+      club: game.match?.club || teamCfg.org || '',
+      comp: game.match?.comp || '',
+      grade,
+      team: teamCfg.libraryTeam
+    });
 
     matches.push({
       id: matchKey,
@@ -407,7 +152,8 @@ function extractTeamData(teamCfg, defaultPlayers, opts = {}) {
       season: teamCfg.librarySeason,
       team: teamCfg.libraryTeam,
       opponent: game.opponent || 'Opponent',
-      grade: game.match?.grade || teamCfg.grade || teamCfg.libraryTeam,
+      grade,
+      competition_level: compLevel,
       round: Number.isNaN(roundNum) ? null : roundNum,
       match_date: isoDate,
       date_display: game.match?.date || '',
@@ -460,14 +206,20 @@ function extractTeamData(teamCfg, defaultPlayers, opts = {}) {
 
     const rawInnings = [game.raw?.innings1, game.raw?.innings2].filter(Boolean);
     let parsedAnyScorecard = false;
+    const allScorecardNames = new Set(); // Both teams' full scorecard names for delivery normalization
 
-    for (let idx = 0; idx < rawInnings.length; idx++) {
-      const rInn = rawInnings[idx];
+    // Pass 1: parse scorecards and register all full player names
+    const parsedInningsList = [];
+    for (const rInn of rawInnings) {
       const scText = rInn.scorecard || '';
       if (!scText.trim()) continue;
       parsedAnyScorecard = true;
 
       const parsed = parseScorecardText(scText);
+      for (const b of parsed.batters) allScorecardNames.add(resolveAnyAlias(b.name));
+      for (const bw of parsed.bowlers) allScorecardNames.add(resolveAnyAlias(bw.name));
+      for (const fl of parsed.fielders) allScorecardNames.add(resolveAnyAlias(fl.name));
+
       const scBatHeader = (scText.match(/^([^\r\n]+?)\s+Batting$/m) || [])[1] || '';
       const scBowlHeader = (scText.match(/^([^\r\n]+?)\s+Bowling$/m) || [])[1] || '';
       const isOurBatting = teamNameMatches(rInn.team, teamCfg.libraryTeam) || teamNameMatches(scBatHeader, teamCfg.libraryTeam);
@@ -475,10 +227,13 @@ function extractTeamData(teamCfg, defaultPlayers, opts = {}) {
         || teamNameMatches(scBowlHeader, teamCfg.libraryTeam)
         || (!isOurBatting && /^opponent$/i.test(String(rInn.against || '').trim()));
 
+      parsedInningsList.push({ rInn, parsed, isOurBatting, isOurBowling });
+    }
+
+    // Populate batting, bowling, fielding rows from full scorecard names first
+    for (const { parsed, isOurBatting, isOurBowling } of parsedInningsList) {
       if (isOurBatting) {
-        const oppKeeperNames = new Set(
-          parsed.fielders.filter(fl => fl.catchesWk > 0 || fl.stumpings > 0).map(fl => normName(fl.name))
-        );
+        const oppKeepers = buildKeeperNameSet(parsed.fielders);
         for (const b of parsed.batters) {
           const canon = resolvePlayer(b.name);
           if (!canon) continue;
@@ -490,11 +245,10 @@ function extractTeamData(teamCfg, defaultPlayers, opts = {}) {
           row.fours = b.fours;
           row.sixes = b.sixes;
           row.dismissal = b.dismissal;
-          row.dismissal_type = classifyBatterDismissal(b.dismissal, b.notOut, !b.batted, oppKeeperNames);
+          row.dismissal_type = classifyBatterDismissal(b.dismissal, b.notOut, !b.batted, oppKeepers);
           row.not_out = b.notOut;
         }
       }
-
       if (isOurBowling) {
         for (const bw of parsed.bowlers) {
           const canon = resolvePlayer(bw.name);
@@ -520,111 +274,63 @@ function extractTeamData(teamCfg, defaultPlayers, opts = {}) {
           row.run_outs_assisted = fl.runOutsAssisted;
           row.stumpings = fl.stumpings;
         }
-        // Helper to resolve short names (e.g. "A Augustine") to full scorecard names already in perPlayer
-        const buildShortToFull = () => {
-          const map = new Map();
-          for (const fullName of perPlayer.keys()) {
-            const parts = fullName.trim().split(/\s+/);
-            if (parts.length >= 2 && parts[0].length > 1) {
-              const shortKey = `${parts[0][0]} ${parts.slice(1).join(' ')}`.toLowerCase();
-              if (!map.has(shortKey)) map.set(shortKey, fullName);
-              else map.set(shortKey, null); // ambiguous initial+surname
-            }
-          }
-          return map;
-        };
-        const shortMapBowl = buildShortToFull();
-        const resolveExisting = (rawName) => {
-          const canon = resolvePlayer(rawName);
-          if (!canon) return null;
-          if (perPlayer.has(canon)) return canon;
-          const mapped = shortMapBowl.get(normName(canon));
-          if (mapped && perPlayer.has(mapped)) return mapped;
-          return null;
-        };
+      }
+    }
 
-        // Extract bowler wicket types (bowled, lbw, caught_behind, caught_field, caught_and_bowled, stumped, hit_wicket)
-        // from the opposition's batting dismissals in this innings
-        const keeperNames = new Set();
-        for (const fl of parsed.fielders) {
-          if (fl.catchesWk > 0 || fl.stumpings > 0) {
-            keeperNames.add(normName(fl.name));
-            const parts = fl.name.trim().split(/\s+/);
-            if (parts.length >= 2 && parts[0].length > 1) {
-              keeperNames.add(`${parts[0][0]} ${parts.slice(1).join(' ')}`.toLowerCase());
-            }
-          }
-        }
-        for (const oppBat of parsed.batters) {
-          const wkt = parseBowlerWicket(oppBat.dismissal, keeperNames);
+    // Build short-name -> full-name resolvers strictly from full scorecard names
+    const teamShortMap = buildShortToFullMap(perPlayer.keys());
+    const allShortMap = buildShortToFullMap(allScorecardNames);
+
+    const resolveOurExisting = (rawName) => {
+      const canon = resolvePlayer(rawName);
+      if (!canon) return null;
+      if (perPlayer.has(canon)) return canon;
+      const mapped = teamShortMap.get(normName(canon));
+      if (mapped && perPlayer.has(mapped)) return mapped;
+      return parsedAnyScorecard ? null : canon;
+    };
+
+    const resolveDeliveryName = (rawName) => {
+      const cleaned = resolveAnyAlias(rawName);
+      if (!cleaned) return '';
+      if (allScorecardNames.has(cleaned)) return cleaned;
+      const mapped = allShortMap.get(normName(cleaned));
+      return mapped || cleaned;
+    };
+
+    // Pass 2: attribute opposition dismissals to bowler wickets_detail (using full-name resolver)
+    for (const { rInn, parsed, isOurBowling } of parsedInningsList) {
+      if (!isOurBowling) continue;
+      const keeperNames = buildKeeperNameSet(parsed.fielders);
+      for (const oppBat of parsed.batters) {
+        const wkt = parseBowlerWicket(oppBat.dismissal, keeperNames);
+        if (!wkt) continue;
+        const canon = resolveOurExisting(wkt.bowler);
+        if (!canon) continue;
+        const row = getRow(canon);
+        row.wickets_detail[wkt.type] = (row.wickets_detail[wkt.type] || 0) + 1;
+      }
+      if (rInn.playhqText) {
+        const textWktsByBowler = new Map();
+        for (const ln of rInn.playhqText.split(/\r?\n/)) {
+          const wkt = parsePlayhqWicketLine(ln, keeperNames);
           if (!wkt) continue;
-          const canon = resolveExisting(wkt.bowler);
+          const canon = resolveOurExisting(wkt.bowler);
           if (!canon) continue;
+          if (!textWktsByBowler.has(canon)) textWktsByBowler.set(canon, {});
+          const map = textWktsByBowler.get(canon);
+          map[wkt.type] = (map[wkt.type] || 0) + 1;
+        }
+        for (const [canon, detail] of textWktsByBowler.entries()) {
           const row = getRow(canon);
-          row.wickets_detail[wkt.type] = (row.wickets_detail[wkt.type] || 0) + 1;
-        }
-        // Stage 1 pairs cricket fallback: batters are listed as "retired not out" on the scorecard,
-        // so parse wicket types from playhqText commentary lines when wickets_detail is still empty
-        if (rInn.playhqText) {
-          const textWktsByBowler = new Map();
-          for (const ln of rInn.playhqText.split(/\r?\n/)) {
-            const wkt = parsePlayhqWicketLine(ln, keeperNames);
-            if (!wkt) continue;
-            const canon = resolveExisting(wkt.bowler);
-            if (!canon) continue;
-            if (!textWktsByBowler.has(canon)) textWktsByBowler.set(canon, {});
-            const map = textWktsByBowler.get(canon);
-            map[wkt.type] = (map[wkt.type] || 0) + 1;
-          }
-          for (const [canon, detail] of textWktsByBowler.entries()) {
-            const row = getRow(canon);
-            if (Object.keys(row.wickets_detail).length === 0) {
-              row.wickets_detail = detail;
-            }
+          if (Object.keys(row.wickets_detail).length === 0) {
+            row.wickets_detail = detail;
           }
         }
       }
     }
 
-    // Compute exact dot_balls_faced and dot_balls_bowled from ball-by-ball deliveries.
-    // Map CSV short names (e.g. "A Augustine", "W Burnett") to full scorecard names already in perPlayer so we never create duplicate stub rows.
-    if (Array.isArray(game.innings)) {
-      const shortToFull = new Map();
-      for (const fullName of perPlayer.keys()) {
-        const parts = fullName.trim().split(/\s+/);
-        if (parts.length >= 2 && parts[0].length > 1) {
-          const shortKey = `${parts[0][0]} ${parts.slice(1).join(' ')}`.toLowerCase();
-          if (!shortToFull.has(shortKey)) shortToFull.set(shortKey, fullName);
-          else shortToFull.set(shortKey, null); // ambiguous initial+surname
-        }
-      }
-      const resolveDeliveryPlayer = (rawName) => {
-        const canon = resolvePlayer(rawName);
-        if (!canon) return null;
-        if (perPlayer.has(canon)) return canon;
-        const mapped = shortToFull.get(normName(canon));
-        if (mapped && perPlayer.has(mapped)) return mapped;
-        return parsedAnyScorecard ? null : canon;
-      };
-
-      for (const inn of game.innings) {
-        const isOurBat = teamNameMatches(inn.team, teamCfg.libraryTeam);
-        const isOurBowl = teamNameMatches(inn.against, teamCfg.libraryTeam)
-          || (!isOurBat && /^opponent$/i.test(String(inn.against || '').trim()));
-        for (const d of (inn.deliveries || [])) {
-          if (isOurBat && d.batter && d.wideRuns === 0 && d.batterRuns === 0) {
-            const canon = resolveDeliveryPlayer(d.batter);
-            if (canon) getRow(canon).dot_balls_faced += 1;
-          }
-          if (isOurBowl && d.bowler && d.isLegal && d.batterRuns === 0 && d.wideRuns === 0 && d.nbRuns === 0 && d.byeRuns === 0 && d.lbRuns === 0) {
-            const canon = resolveDeliveryPlayer(d.bowler);
-            if (canon) getRow(canon).dot_balls_bowled += 1;
-          }
-        }
-      }
-    }
-
-    // Fallback to CSV innings summary if no scraped scorecard exists for this match
+    // Fallback to CSV innings summary if no scraped scorecard exists
     if (!parsedAnyScorecard && Array.isArray(game.innings)) {
       for (const inn of game.innings) {
         if (teamNameMatches(inn.team, teamCfg.libraryTeam)) {
@@ -639,6 +345,7 @@ function extractTeamData(teamCfg, defaultPlayers, opts = {}) {
             row.fours = b.fours || 0;
             row.sixes = b.sixes || 0;
             row.not_out = Boolean(b.notOut);
+            row.dismissal_type = b.notOut ? 'not_out' : '';
           });
         }
         if (teamNameMatches(inn.against, teamCfg.libraryTeam)) {
@@ -661,12 +368,38 @@ function extractTeamData(teamCfg, defaultPlayers, opts = {}) {
       }
     }
 
+    // Pass 3: compute exact dot_balls_faced and dot_balls_bowled from ball-by-ball deliveries
+    if (Array.isArray(game.innings)) {
+      for (const inn of game.innings) {
+        const isOurBat = teamNameMatches(inn.team, teamCfg.libraryTeam);
+        const isOurBowl = teamNameMatches(inn.against, teamCfg.libraryTeam)
+          || (!isOurBat && /^opponent$/i.test(String(inn.against || '').trim()));
+        for (const d of (inn.deliveries || [])) {
+          if (isOurBat && d.batter && d.wideRuns === 0 && d.batterRuns === 0) {
+            const canon = resolveOurExisting(d.batter);
+            if (canon) getRow(canon).dot_balls_faced += 1;
+          }
+          if (isOurBowl && d.bowler && d.isLegal && d.batterRuns === 0 && d.wideRuns === 0 && d.nbRuns === 0 && d.byeRuns === 0 && d.lbRuns === 0) {
+            const canon = resolveOurExisting(d.bowler);
+            if (canon) getRow(canon).dot_balls_bowled += 1;
+          }
+        }
+      }
+    }
+
+    // Guardrail clamps: never exceed scorecard balls faced/bowled on occasional PlayHQ scorer drift
     for (const row of perPlayer.values()) {
+      if (row.batted && row.balls > 0 && row.dot_balls_faced > row.balls) {
+        row.dot_balls_faced = row.balls;
+      }
+      if (row.bowled && row.balls_bowled > 0 && row.dot_balls_bowled > row.balls_bowled) {
+        row.dot_balls_bowled = row.balls_bowled;
+      }
       stats.push(row);
     }
 
     if (!opts.skipInnings) {
-      const { inningsRows, deliveryRows } = extractInningsAndDeliveries(game, matchKey, teamCfg.librarySeason);
+      const { inningsRows, deliveryRows } = extractInningsAndDeliveries(game, matchKey, teamCfg.librarySeason, resolveDeliveryName);
       innings.push(...inningsRows);
       if (!opts.skipDeliveries) deliveries.push(...deliveryRows);
     }
@@ -681,7 +414,7 @@ function buildSupabaseHeaders(serviceKey, prefer) {
     'apikey': serviceKey
   };
   if (prefer) headers['Prefer'] = prefer;
-  // Legacy JWT service_role keys (eyJ...) require Authorization: Bearer; new sb_secret_ keys must NOT be sent as Bearer JWT
+  // Legacy JWT service_role keys (eyJ...) require Authorization: Bearer; sb_secret_ keys must NOT be sent as Bearer JWT
   if (!serviceKey.startsWith('sb_secret_')) {
     headers['Authorization'] = `Bearer ${serviceKey}`;
   }
@@ -689,11 +422,28 @@ function buildSupabaseHeaders(serviceKey, prefer) {
 }
 
 function getSupabaseOrigin(baseUrl) {
-  let cleanBase = baseUrl.replace(/\/+$/, '');
+  let cleanBase = String(baseUrl || '').replace(/\/+$/, '');
   try {
     cleanBase = new URL(cleanBase).origin;
   } catch {}
   return cleanBase;
+}
+
+async function fetchWithRetry(url, init, attempts = 3) {
+  let lastErr = null;
+  for (let i = 1; i <= attempts; i++) {
+    try {
+      const res = await fetch(url, init);
+      if (res.ok || (res.status < 500 && res.status !== 429)) return res;
+      lastErr = new Error(`HTTP ${res.status}: ${await res.text()}`);
+    } catch (err) {
+      lastErr = err;
+    }
+    if (i < attempts) {
+      await new Promise(r => setTimeout(r, 800 * i * i));
+    }
+  }
+  throw lastErr;
 }
 
 async function supabaseUpsert(baseUrl, serviceKey, table, onConflict, rows, { batchSize = 250, optional = false } = {}) {
@@ -701,9 +451,10 @@ async function supabaseUpsert(baseUrl, serviceKey, table, onConflict, rows, { ba
   const cleanBase = getSupabaseOrigin(baseUrl);
   const endpoint = `${cleanBase}/rest/v1/${table}?on_conflict=${encodeURIComponent(onConflict)}`;
   const headers = buildSupabaseHeaders(serviceKey, 'resolution=merge-duplicates,return=minimal');
+
   for (let i = 0; i < rows.length; i += batchSize) {
     const batch = rows.slice(i, i + batchSize);
-    const res = await fetch(endpoint, {
+    const res = await fetchWithRetry(endpoint, {
       method: 'POST',
       headers,
       body: JSON.stringify(batch)
@@ -711,8 +462,14 @@ async function supabaseUpsert(baseUrl, serviceKey, table, onConflict, rows, { ba
     if (!res.ok) {
       const txt = await res.text();
       if (optional && (res.status === 404 || txt.includes('PGRST205') || txt.includes('Could not find the table'))) {
-        console.warn(`[WARN] Skipping optional table "${table}" (run supabase/explorer-schema.sql in Supabase first).`);
+        console.warn(`[WARN] Skipping optional table "${table}" (run supabase/explorer-schema.sql first).`);
         return false;
+      }
+      // Graceful fallback if matches.competition_level column hasn't been added in Supabase yet
+      if (table === 'matches' && (txt.includes('competition_level') || txt.includes('PGRST204'))) {
+        const stripped = rows.map(({ competition_level, ...rest }) => rest);
+        console.warn('[WARN] matches.competition_level not in Supabase yet — retrying without it.');
+        return supabaseUpsert(baseUrl, serviceKey, table, onConflict, stripped, { batchSize, optional });
       }
       throw new Error(`Supabase upsert into ${table} failed (${res.status}): ${txt}`);
     }
@@ -720,57 +477,49 @@ async function supabaseUpsert(baseUrl, serviceKey, table, onConflict, rows, { ba
   return true;
 }
 
-async function supabasePruneStaleMatches(baseUrl, serviceKey, season, team, validIds) {
-  if (!validIds || validIds.length === 0) return;
+async function supabasePruneTeamStaleData(baseUrl, serviceKey, season, team, validMatchIds) {
+  if (!validMatchIds || validMatchIds.length === 0) return;
   const cleanBase = getSupabaseOrigin(baseUrl);
   const headers = buildSupabaseHeaders(serviceKey, 'return=minimal');
-  // Fetch existing match ids for this (season, team) and delete any no longer in the local library
+
+  // 1. Prune stale matches removed from the local library (cascades innings, deliveries, player_match_stats)
   const listUrl = `${cleanBase}/rest/v1/matches?select=id&season=eq.${encodeURIComponent(season)}&team=eq.${encodeURIComponent(team)}`;
-  const listRes = await fetch(listUrl, { headers });
-  if (!listRes.ok) return;
-  const existing = await listRes.json();
-  const validSet = new Set(validIds);
-  const staleIds = existing.map(r => r.id).filter(id => !validSet.has(id));
-  for (const staleId of staleIds) {
-    const delUrl = `${cleanBase}/rest/v1/matches?id=eq.${encodeURIComponent(staleId)}`;
-    const delRes = await fetch(delUrl, { method: 'DELETE', headers });
-    if (delRes.ok) {
-      console.log(`Pruned stale match from Supabase: ${staleId}`);
+  const listRes = await fetchWithRetry(listUrl, { headers });
+  if (listRes.ok) {
+    const existing = await listRes.json();
+    const validSet = new Set(validMatchIds);
+    const staleIds = existing.map(r => r.id).filter(id => !validSet.has(id));
+    for (const staleId of staleIds) {
+      const delUrl = `${cleanBase}/rest/v1/matches?id=eq.${encodeURIComponent(staleId)}`;
+      const delRes = await fetchWithRetry(delUrl, { method: 'DELETE', headers });
+      if (delRes.ok) console.log(`  Pruned stale match from Supabase: ${staleId}`);
     }
   }
+
+  // 2. Prune empty stub rows in player_match_stats (e.g. legacy short-name stubs with 0 activity)
+  const stubDelUrl =
+    `${cleanBase}/rest/v1/player_match_stats` +
+    `?season=eq.${encodeURIComponent(season)}` +
+    `&team=eq.${encodeURIComponent(team)}` +
+    `&batted=eq.false&bowled=eq.false&catches=eq.0&run_outs=eq.0&stumpings=eq.0`;
+  await fetchWithRetry(stubDelUrl, { method: 'DELETE', headers }).catch(() => {});
 }
 
-function discoverAllLibraryTeams(seasonFilter) {
-  const seasonsRoot = path.join(repoRoot, 'data', 'seasons');
-  if (!fs.existsSync(seasonsRoot)) return [];
-  const teams = [];
-  const seasons = fs.readdirSync(seasonsRoot).filter(s => !s.startsWith('.')).sort();
-  for (const season of seasons) {
-    if (seasonFilter && season !== seasonFilter) continue;
-    const seasonPath = path.join(seasonsRoot, season);
-    if (!fs.statSync(seasonPath).isDirectory()) continue;
-    const teamDirs = fs.readdirSync(seasonPath).filter(t => !t.startsWith('.')).sort();
-    for (const teamSlug of teamDirs) {
-      const tPath = path.join(seasonPath, teamSlug);
-      if (!fs.statSync(tPath).isDirectory()) continue;
-      const firstJson = fs.readdirSync(tPath).find(f => f.endsWith('.json'));
-      if (!firstJson) continue;
-      let teamName = teamSlug;
-      let grade = teamSlug;
-      try {
-        const sample = JSON.parse(fs.readFileSync(path.join(tPath, firstJson), 'utf8'));
-        if (sample.team) teamName = sample.team;
-        if (sample.match?.grade) grade = sample.match.grade;
-      } catch {}
-      teams.push({
-        librarySeason: season,
-        libraryTeam: teamName,
-        grade,
-        players: [] // empty = all players on the team
-      });
+function getChangedTeamKeysSince(gitRef) {
+  try {
+    const out = execFileSync('git', ['diff', '--name-only', gitRef, 'HEAD', '--', 'data/seasons/'], {
+      cwd: repoRoot,
+      encoding: 'utf8'
+    });
+    const keys = new Set();
+    for (const line of out.split(/\r?\n/)) {
+      const m = line.trim().match(/^data\/seasons\/([^/]+)\/([^/]+)\//);
+      if (m) keys.add(`${m[1]}::${m[2]}`);
     }
+    return keys;
+  } catch {
+    return null;
   }
-  return teams;
 }
 
 async function main() {
@@ -778,126 +527,125 @@ async function main() {
   const dryRun = argv.includes('--dry-run');
   const syncAll = argv.includes('--all');
   const skipDeliveries = argv.includes('--skip-deliveries');
-  const seasonIdx = argv.indexOf('--season');
-  const seasonFilter = seasonIdx !== -1 && argv[seasonIdx + 1] ? argv[seasonIdx + 1].trim() : '';
+  const seasonFilter = getArg(argv, '--season', syncAll ? '' : '2026-27');
+  const changedSince = getArg(argv, '--changed-since', '');
 
   const supabaseUrl = (process.env.SUPABASE_URL || '').trim();
   const serviceKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
 
-  if (syncAll) {
-    const allTeams = discoverAllLibraryTeams(seasonFilter);
-    console.log(`Bulk library sync (--all${seasonFilter ? ` --season ${seasonFilter}` : ''}${skipDeliveries ? ' --skip-deliveries' : ''}): ${allTeams.length} team(s) found.`);
-    let totalMatches = 0, totalInnings = 0, totalStats = 0, totalDeliveries = 0;
-    let inningsAvailable = true;
-    let deliveriesAvailable = !skipDeliveries;
+  const cfg = loadTrackedConfig(repoRoot);
+  const defaultPlayers = Array.isArray(cfg.players) ? cfg.players : [];
+  const syncAllPlayers = syncAll || cfg.syncAllPlayers !== false;
 
-    for (let i = 0; i < allTeams.length; i++) {
-      const teamCfg = allTeams[i];
-      const { matches, innings, stats, deliveries } = extractTeamData(teamCfg, [], { skipDeliveries });
-      totalMatches += matches.length;
-      totalInnings += innings.length;
-      totalStats += stats.length;
-      totalDeliveries += deliveries.length;
+  let teams = discoverLibraryTeams(repoRoot, {
+    seasonFilter,
+    trackedConfig: cfg
+  });
 
-      if (!dryRun && supabaseUrl && serviceKey) {
-        await supabaseUpsert(supabaseUrl, serviceKey, 'matches', 'id', matches, { batchSize: 200 });
-        await supabaseUpsert(supabaseUrl, serviceKey, 'player_match_stats', 'match_key,team,player_name', stats, { batchSize: 250 });
-        if (inningsAvailable) {
-          inningsAvailable = await supabaseUpsert(supabaseUrl, serviceKey, 'innings', 'match_key,innings_number', innings, { batchSize: 100, optional: true });
-        }
-        if (deliveriesAvailable) {
-          deliveriesAvailable = await supabaseUpsert(supabaseUrl, serviceKey, 'deliveries', 'match_key,innings_number,seq', deliveries, { batchSize: 500, optional: true });
-        }
-      }
-      if ((i + 1) % 25 === 0 || i === allTeams.length - 1) {
-        console.log(`  [${i + 1}/${allTeams.length}] Cumulative: ${totalMatches} matches, ${totalInnings} innings, ${totalStats} player-match rows, ${totalDeliveries} deliveries`);
-      }
+  if (changedSince) {
+    const changedKeys = getChangedTeamKeysSince(changedSince);
+    if (changedKeys && changedKeys.size > 0) {
+      const before = teams.length;
+      teams = teams.filter(t => changedKeys.has(`${t.librarySeason}::${t.teamSlug}`));
+      console.log(`Changed-since ${changedSince}: syncing ${teams.length} modified team(s) (out of ${before}).`);
+    } else if (changedKeys && changedKeys.size === 0) {
+      console.log(`Changed-since ${changedSince}: no data/seasons/ team files changed; running full ${seasonFilter || 'library'} sync.`);
     }
+  }
+
+  console.log(
+    `Supabase sync (${syncAll ? '--all' : `season=${seasonFilter || 'all'}`}` +
+    `${skipDeliveries ? ' --skip-deliveries' : ''}${dryRun ? ' --dry-run' : ''}): ${teams.length} team(s)`
+  );
+
+  let totalMatches = 0, totalInnings = 0, totalStats = 0, totalDeliveries = 0;
+  let inningsAvailable = true;
+  let deliveriesAvailable = !skipDeliveries;
+  const dryRunSummaryStats = [];
+
+  for (let i = 0; i < teams.length; i++) {
+    const teamCfg = teams[i];
+    const { matches, innings, stats, deliveries } = extractTeamData(teamCfg, defaultPlayers, {
+      skipDeliveries,
+      syncAllPlayers
+    });
+    totalMatches += matches.length;
+    totalInnings += innings.length;
+    totalStats += stats.length;
+    totalDeliveries += deliveries.length;
 
     if (dryRun) {
-      console.log(`\nDry-run (--all) complete: ${totalMatches} matches, ${totalInnings} innings, ${totalStats} player-match rows, ${totalDeliveries} deliveries.`);
-    } else if (!supabaseUrl || !serviceKey) {
-      console.log('Skipping Supabase upsert: SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY not set.');
-    } else {
-      console.log(`\nBulk sync complete! Upserted ${totalMatches} matches, ${totalInnings} innings, ${totalStats} player-match rows, ${totalDeliveries} deliveries.`);
+      if (!syncAll) dryRunSummaryStats.push(...stats);
+    } else if (supabaseUrl && serviceKey) {
+      await supabaseUpsert(supabaseUrl, serviceKey, 'matches', 'id', matches, { batchSize: 200 });
+      await supabaseUpsert(supabaseUrl, serviceKey, 'player_match_stats', 'match_key,team,player_name', stats, { batchSize: 250 });
+      if (inningsAvailable) {
+        inningsAvailable = await supabaseUpsert(supabaseUrl, serviceKey, 'innings', 'match_key,innings_number', innings, { batchSize: 100, optional: true });
+      }
+      if (deliveriesAvailable) {
+        deliveriesAvailable = await supabaseUpsert(supabaseUrl, serviceKey, 'deliveries', 'match_key,innings_number,seq', deliveries, { batchSize: 500, optional: true });
+      }
+      await supabasePruneTeamStaleData(
+        supabaseUrl,
+        serviceKey,
+        teamCfg.librarySeason,
+        teamCfg.libraryTeam,
+        matches.map(m => m.id)
+      );
     }
-    return;
-  }
 
-  const configPath = path.join(repoRoot, 'data', 'tracked-teams.json');
-  if (!fs.existsSync(configPath)) {
-    console.error('Missing data/tracked-teams.json');
-    process.exit(1);
-  }
-
-  const cfg = JSON.parse(fs.readFileSync(configPath, 'utf8'));
-  const allMatches = [];
-  const allInnings = [];
-  const allStats = [];
-  const allDeliveries = [];
-
-  const defaultPlayers = Array.isArray(cfg.players) ? cfg.players : [];
-  const syncAllPlayers = Boolean(cfg.syncAllPlayers);
-  for (const teamCfg of (cfg.teams || [])) {
-    const { matches, innings, stats, deliveries } = extractTeamData(teamCfg, defaultPlayers, { skipDeliveries, syncAllPlayers });
-    console.log(`Extracted ${teamCfg.librarySeason} / ${teamCfg.libraryTeam}: ${matches.length} matches, ${innings.length} innings, ${stats.length} player-match rows, ${deliveries.length} deliveries`);
-    allMatches.push(...matches);
-    allInnings.push(...innings);
-    allStats.push(...stats);
-    allDeliveries.push(...deliveries);
+    if ((i + 1) % 20 === 0 || i === teams.length - 1 || teams.length <= 10) {
+      console.log(
+        `  [${i + 1}/${teams.length}] ${teamCfg.librarySeason}/${teamCfg.libraryTeam} — ` +
+        `Cumulative: ${totalMatches} matches, ${totalInnings} innings, ${totalStats} player rows, ${totalDeliveries} deliveries`
+      );
+    }
   }
 
   if (dryRun) {
-    // Print per-player season summary table for easy verification
-    const totals = new Map();
-    for (const r of allStats) {
-      const key = `${r.season} | ${r.team} | ${r.player_name}`;
-      if (!totals.has(key)) {
-        totals.set(key, {
-          matches: 0, innBat: 0, notOut: 0, runs: 0, balls: 0, dotBat: 0, hs: 0, fours: 0, sixes: 0,
-          innBowl: 0, ballsBowled: 0, dotBowl: 0, maidens: 0, runsConc: 0, wkts: 0, wktTypes: {}, wd: 0, nb: 0,
-          catches: 0, runOuts: 0, stumpings: 0
-        });
-      }
-      const t = totals.get(key);
-      t.matches++;
-      if (r.batted) {
-        t.innBat++;
-        if (r.not_out) t.notOut++;
-        t.runs += r.runs;
-        t.balls += r.balls;
-        t.dotBat += r.dot_balls_faced;
-        t.hs = Math.max(t.hs, r.runs);
-        t.fours += r.fours;
-        t.sixes += r.sixes;
-      }
-      if (r.bowled) {
-        t.innBowl++;
-        t.ballsBowled += r.balls_bowled;
-        t.dotBowl += r.dot_balls_bowled;
-        t.maidens += r.maidens;
-        t.runsConc += r.runs_conceded;
-        t.wkts += r.wickets;
-        for (const [wt, cnt] of Object.entries(r.wickets_detail || {})) {
-          t.wktTypes[wt] = (t.wktTypes[wt] || 0) + cnt;
+    if (!syncAll && dryRunSummaryStats.length > 0) {
+      const totals = new Map();
+      for (const r of dryRunSummaryStats) {
+        const key = `${r.season} | ${r.team} | ${r.player_name}`;
+        if (!totals.has(key)) {
+          totals.set(key, {
+            matches: 0, innBat: 0, notOut: 0, runs: 0, balls: 0, dotBat: 0, hs: 0, fours: 0, sixes: 0,
+            innBowl: 0, ballsBowled: 0, dotBowl: 0, maidens: 0, runsConc: 0, wkts: 0, wktTypes: {}, wd: 0, nb: 0,
+            catches: 0, runOuts: 0, stumpings: 0
+          });
         }
-        t.wd += r.wides;
-        t.nb += r.no_balls;
+        const t = totals.get(key);
+        t.matches++;
+        if (r.batted) {
+          t.innBat++;
+          if (r.not_out) t.notOut++;
+          t.runs += r.runs;
+          t.balls += r.balls;
+          t.dotBat += r.dot_balls_faced;
+          t.hs = Math.max(t.hs, r.runs);
+          t.fours += r.fours;
+          t.sixes += r.sixes;
+        }
+        if (r.bowled) {
+          t.innBowl++;
+          t.ballsBowled += r.balls_bowled;
+          t.dotBowl += r.dot_balls_bowled;
+          t.maidens += r.maidens;
+          t.runsConc += r.runs_conceded;
+          t.wkts += r.wickets;
+          for (const [wt, cnt] of Object.entries(r.wickets_detail || {})) {
+            t.wktTypes[wt] = (t.wktTypes[wt] || 0) + cnt;
+          }
+          t.wd += r.wides;
+          t.nb += r.no_balls;
+        }
+        t.catches += r.catches;
+        t.runOuts += r.run_outs;
+        t.stumpings += r.stumpings;
       }
-      t.catches += r.catches;
-      t.runOuts += r.run_outs;
-      t.stumpings += r.stumpings;
-    }
-
-    console.log('\n=== Dry-Run Season Summary ===');
-    for (const [key, t] of totals.entries()) {
-      const ov = `${Math.floor(t.ballsBowled / 6)}.${t.ballsBowled % 6}`;
-      const wktDetailStr = Object.entries(t.wktTypes).map(([k, v]) => `${k}:${v}`).join(', ') || 'none';
-      console.log(
-        `${key}\n` +
-        `  Matches: ${t.matches} | Bat: ${t.innBat} inn (${t.notOut} NO), ${t.runs} runs (${t.balls}b, ${t.dotBat} dots, HS ${t.hs}, ${t.fours}x4, ${t.sixes}x6)\n` +
-        `  Bowl: ${ov} ov (${t.dotBowl} dots), ${t.maidens}M, ${t.runsConc}R, ${t.wkts}W [${wktDetailStr}] (${t.wd}wd, ${t.nb}nb) | Field: ${t.catches}c, ${t.runOuts}ro, ${t.stumpings}st`
-      );
+      console.log(`\nDry-run summary (${totals.size} player-team records across ${teams.length} teams).`);
+    } else {
+      console.log(`\nDry-run complete: ${totalMatches} matches, ${totalInnings} innings, ${totalStats} player rows, ${totalDeliveries} deliveries.`);
     }
     return;
   }
@@ -907,22 +655,13 @@ async function main() {
     return;
   }
 
-  await supabaseUpsert(supabaseUrl, serviceKey, 'matches', 'id', allMatches, { batchSize: 200 });
-  await supabaseUpsert(supabaseUrl, serviceKey, 'player_match_stats', 'match_key,team,player_name', allStats, { batchSize: 250 });
-  await supabaseUpsert(supabaseUrl, serviceKey, 'innings', 'match_key,innings_number', allInnings, { batchSize: 100, optional: true });
-  if (!skipDeliveries) {
-    await supabaseUpsert(supabaseUrl, serviceKey, 'deliveries', 'match_key,innings_number,seq', allDeliveries, { batchSize: 500, optional: true });
-  }
-  for (const teamCfg of (cfg.teams || [])) {
-    const validIds = allMatches
-      .filter(m => m.season === teamCfg.librarySeason && m.team === teamCfg.libraryTeam)
-      .map(m => m.id);
-    await supabasePruneStaleMatches(supabaseUrl, serviceKey, teamCfg.librarySeason, teamCfg.libraryTeam, validIds);
-  }
-  console.log(`Synced ${allMatches.length} matches, ${allInnings.length} innings, ${allStats.length} player-match rows, and ${allDeliveries.length} deliveries to Supabase!`);
+  console.log(`\nSupabase sync complete! Upserted ${totalMatches} matches, ${totalInnings} innings, ${totalStats} player rows, ${totalDeliveries} deliveries.`);
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+// Allow importing extractTeamData in verification tests without executing CLI
+if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
+  main().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}

@@ -1,80 +1,24 @@
 #!/usr/bin/env node
 /**
  * Automatically discover and incrementally sync ALL teams stored in the current season
- * (default: data/seasons/2026-27/) plus any explicit entries in data/tracked-teams.json.
+ * (default: data/seasons/2026-27/) merged with overrides from data/tracked-teams.json.
  *
  * Uses --skip-library-dir so only newly played rounds are downloaded from PlayCricket.
- *
- * Usage:
- *   node scripts/sync-current-season.mjs --dry-run
- *   node scripts/sync-current-season.mjs [--season 2026-27] [--playcricket-season "Summer 2026/27"]
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { slugify, discoverLibraryTeams } from './lib/cricket-utils.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const repoRoot = path.resolve(__dirname, '..');
 
-function slugify(s, fallback = 'unknown') {
-  return String(s || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || fallback;
-}
-
 function getArg(argv, flag, fallback = '') {
   const i = argv.indexOf(flag);
   return (i !== -1 && argv[i + 1]) ? argv[i + 1].trim() : fallback;
-}
-
-function loadTeamsToSync(librarySeason, playcricketSeason) {
-  const byKey = new Map();
-
-  // 1. Load explicit entries from data/tracked-teams.json first (highest priority for org/grade/team overrides)
-  const trackedPath = path.join(repoRoot, 'data', 'tracked-teams.json');
-  if (fs.existsSync(trackedPath)) {
-    const cfg = JSON.parse(fs.readFileSync(trackedPath, 'utf8'));
-    for (const t of (cfg.teams || [])) {
-      if (t.librarySeason !== librarySeason) continue;
-      const key = `${t.librarySeason}::${slugify(t.libraryTeam)}`;
-      byKey.set(key, { ...t });
-    }
-  }
-
-  // 2. Auto-discover any additional teams stored in data/seasons/<librarySeason>/
-  const seasonDir = path.join(repoRoot, 'data', 'seasons', librarySeason);
-  if (fs.existsSync(seasonDir)) {
-    const dirs = fs.readdirSync(seasonDir).filter(d => !d.startsWith('.')).sort();
-    for (const dirSlug of dirs) {
-      const full = path.join(seasonDir, dirSlug);
-      if (!fs.statSync(full).isDirectory()) continue;
-      const key = `${librarySeason}::${dirSlug}`;
-      if (byKey.has(key)) continue;
-
-      const firstJson = fs.readdirSync(full).find(f => f.endsWith('.json'));
-      if (!firstJson) continue;
-      try {
-        const j = JSON.parse(fs.readFileSync(path.join(full, firstJson), 'utf8'));
-        const teamName = (j.team || dirSlug).trim();
-        let org = (j.match?.club || '').trim();
-        const grade = (j.match?.grade || teamName).trim();
-        if (!org) continue;
-        // Association-level grade (grade differs from teamName) needs --team filter
-        const isAssociationGrade = grade.toLowerCase() !== teamName.toLowerCase() && !/rep teams/i.test(org);
-        byKey.set(key, {
-          org,
-          season: playcricketSeason,
-          grade,
-          ...(isAssociationGrade ? { team: teamName } : {}),
-          librarySeason,
-          libraryTeam: teamName
-        });
-      } catch {}
-    }
-  }
-
-  return Array.from(byKey.values()).sort((a, b) => a.libraryTeam.localeCompare(b.libraryTeam));
 }
 
 function main() {
@@ -83,7 +27,11 @@ function main() {
   const librarySeason = getArg(argv, '--season', '2026-27');
   const playcricketSeason = getArg(argv, '--playcricket-season', 'Summer 2026/27');
 
-  const teams = loadTeamsToSync(librarySeason, playcricketSeason);
+  const teams = discoverLibraryTeams(repoRoot, {
+    seasonFilter: librarySeason,
+    playcricketSeason
+  }).filter(t => Boolean(t.org));
+
   console.log(`Discovered ${teams.length} team(s) in ${librarySeason} for weekly sync.`);
 
   if (dryRun) {
@@ -98,12 +46,13 @@ function main() {
 
   for (let i = 0; i < teams.length; i++) {
     const t = teams[i];
-    const outDir = path.join(repoRoot, 'downloads', slugify(t.librarySeason), slugify(t.libraryTeam));
-    const libDir = path.join(repoRoot, 'data', 'seasons', slugify(t.librarySeason), slugify(t.libraryTeam));
+    const teamSlug = t.teamSlug || slugify(t.libraryTeam);
+    const outDir = path.join(repoRoot, 'downloads', slugify(t.librarySeason), teamSlug);
+    const libDir = path.join(repoRoot, 'data', 'seasons', slugify(t.librarySeason), teamSlug);
     const dlArgs = [
       path.join(repoRoot, 'scripts', 'download-playcricket-csvs.mjs'),
       '--org', t.org,
-      '--season', t.season,
+      '--season', t.season || playcricketSeason,
       '--out', outDir,
       '--skip-library-dir', libDir,
       '--delay', '800'

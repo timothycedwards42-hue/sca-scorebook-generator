@@ -38,6 +38,9 @@ for (const file of files) {
     const round = (g.match && g.match.round) || '';
     const date = (g.match && g.match.date) || '';
     const result = (g.match && g.match.result) || '';
+    const grade = (g.match && g.match.grade) || '';
+    const club = (g.match && g.match.club) || '';
+    const comp = (g.match && g.match.comp) || '';
     const rdPrefix = round ? `Rd ${round}: ` : '';
     const dtSuffix = date ? ` (${date})` : '';
     const title = g.title || `${rdPrefix}${team}${opponent ? ' vs ' + opponent : ''}${dtSuffix}`;
@@ -54,6 +57,9 @@ for (const file of files) {
       season,
       team,
       opponent,
+      grade,
+      club,
+      comp,
       round,
       date,
       result,

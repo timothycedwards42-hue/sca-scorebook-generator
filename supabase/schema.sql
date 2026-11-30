@@ -9,6 +9,7 @@ create table if not exists public.matches (
   team text not null,
   opponent text not null,
   grade text,
+  competition_level text,
   round integer,
   match_date date,
   date_display text,
@@ -74,6 +75,13 @@ create index if not exists idx_player_match_stats_season_team
   on public.player_match_stats (season, team);
 
 -- Safe migrations for existing installations
+alter table public.matches
+  add column if not exists grade text,
+  add column if not exists competition_level text;
+
+create index if not exists idx_matches_competition_level
+  on public.matches (season, competition_level);
+
 alter table public.player_match_stats
   add column if not exists dot_balls_faced integer not null default 0,
   add column if not exists dot_balls_bowled integer not null default 0,

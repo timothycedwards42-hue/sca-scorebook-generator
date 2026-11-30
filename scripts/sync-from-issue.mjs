@@ -104,7 +104,9 @@ async function main() {
   }
 
   const outDir = path.join(repoRoot, 'downloads', slugify(librarySeason), slugify(libraryTeam));
+  const libDir = path.join(repoRoot, 'data', 'seasons', slugify(librarySeason), slugify(libraryTeam));
   const dlArgs = ['--out', outDir, '--delay', '800'];
+  if (fs.existsSync(libDir)) dlArgs.push('--skip-library-dir', libDir);
   if (url) {
     dlArgs.push('--url', url);
   } else {

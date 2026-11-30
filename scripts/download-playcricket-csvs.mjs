@@ -630,20 +630,22 @@ async function main() {
     let skipped = 0;
     const failed = [];
 
-    // Load already-saved match dates from --skip-library-dir so ephemeral CI runners skip already-imported rounds
+    // Load already-saved matches from --skip-library-dir keyed by (date + opponent) so doubleheaders
+    // on the same date are never wrongly skipped while already-imported rounds are skipped cleanly.
     const MONTHS_MAP = { jan:'01', feb:'02', mar:'03', apr:'04', may:'05', jun:'06', jul:'07', aug:'08', sep:'09', oct:'10', nov:'11', dec:'12' };
-    const existingLibraryDates = new Set();
+    const existingLibraryEntries = [];
     if (!args.overwrite && args.skipLibraryDir && fs.existsSync(args.skipLibraryDir)) {
       for (const f of fs.readdirSync(args.skipLibraryDir).filter(x => x.endsWith('.json'))) {
         try {
           const j = JSON.parse(fs.readFileSync(path.join(args.skipLibraryDir, f), 'utf8'));
           const dt = (j.match?.date || '').trim();
           const hasSc = Boolean((j.raw?.innings1?.scorecard || '').trim());
-          if (dt && hasSc) existingLibraryDates.add(dt);
+          const opp = normalizeMatchText(j.opponent || '');
+          if (dt && hasSc) existingLibraryEntries.push({ dt, opp });
         } catch {}
       }
-      if (existingLibraryDates.size > 0) {
-        console.log(`Found ${existingLibraryDates.size} already-synced round(s) in ${args.skipLibraryDir} (will skip).`);
+      if (existingLibraryEntries.length > 0) {
+        console.log(`Found ${existingLibraryEntries.length} already-synced round(s) in ${args.skipLibraryDir} (will skip).`);
       }
     }
 
@@ -666,9 +668,14 @@ async function main() {
           skipped++;
           continue;
         }
-        if (!args.overwrite && existingLibraryDates.size > 0) {
+        if (!args.overwrite && existingLibraryEntries.length > 0) {
           const ddmmyyyy = `${dd}/${mm}/${md[3]}`;
-          if (existingLibraryDates.has(ddmmyyyy)) {
+          const normTitle = normalizeMatchText(matchName);
+          const sameDate = existingLibraryEntries.filter(e => e.dt === ddmmyyyy);
+          const alreadySynced = sameDate.some(e =>
+            !e.opp || e.opp === 'opponent' || normTitle.includes(e.opp) || tokensMatchAll(normTitle, e.opp)
+          );
+          if (alreadySynced) {
             console.log(`[${i + 1}/${matches.length}] [NOTICE] Already in Match Library (${ddmmyyyy}) — skipped: ${matchName}`);
             skipped++;
             continue;
