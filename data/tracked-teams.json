@@ -2,23 +2,36 @@
   "players": [
     {
       "name": "Harvey Atkinson",
-      "aliases": ["H Atkinson"]
+      "aliases": [
+        "H Atkinson"
+      ]
     },
     {
       "name": "Roman Edwards",
-      "aliases": ["R Edwards"]
+      "aliases": [
+        "R Edwards"
+      ]
     },
     {
       "name": "Stirling Elliott",
-      "aliases": ["Stirling Elliot", "S Elliott"]
+      "aliases": [
+        "Stirling Elliot",
+        "S Elliott"
+      ]
     },
     {
       "name": "Thomas Brownie",
-      "aliases": ["Tom Brownie", "T Brownie"]
+      "aliases": [
+        "Tom Brownie",
+        "T Brownie"
+      ]
     },
     {
       "name": "Theo Edwards",
-      "aliases": ["Theodore Edwards", "T Edwards"]
+      "aliases": [
+        "Theodore Edwards",
+        "T Edwards"
+      ]
     }
   ],
   "teams": [
@@ -44,6 +57,440 @@
       "team": "Mosman U14/15 Border",
       "librarySeason": "2026-27",
       "libraryTeam": "Mosman U14/15 Border"
+    },
+    {
+      "org": "Bankstown District Cricket Association - Representative Teams",
+      "season": "Summer 2026/27",
+      "grade": "Bankstown U13s",
+      "librarySeason": "2026-27",
+      "libraryTeam": "Bankstown U13s"
+    },
+    {
+      "org": "Bankstown District Cricket Association - Representative Teams",
+      "season": "Summer 2026/27",
+      "grade": "Bankstown U14s",
+      "librarySeason": "2026-27",
+      "libraryTeam": "Bankstown U14s"
+    },
+    {
+      "org": "Bankstown District Cricket Association - Representative Teams",
+      "season": "Summer 2026/27",
+      "grade": "Bankstown U15s",
+      "librarySeason": "2026-27",
+      "libraryTeam": "Bankstown U15s"
+    },
+    {
+      "org": "Blacktown City & District Cricket Association - Rep Teams",
+      "season": "Summer 2026/27",
+      "grade": "Colin Cooper",
+      "librarySeason": "2026-27",
+      "libraryTeam": "Blacktown District U11/1"
+    },
+    {
+      "org": "Blacktown City & District Cricket Association - Rep Teams",
+      "season": "Summer 2026/27",
+      "grade": "Cawsey Shield",
+      "librarySeason": "2026-27",
+      "libraryTeam": "Blacktown District U12/1"
+    },
+    {
+      "org": "Blacktown City & District Cricket Association - Rep Teams",
+      "season": "Summer 2026/27",
+      "grade": "Gee Shield",
+      "librarySeason": "2026-27",
+      "libraryTeam": "Blacktown District U13/1"
+    },
+    {
+      "org": "Blacktown City & District Cricket Association - Rep Teams",
+      "season": "Summer 2026/27",
+      "grade": "Moore Shield",
+      "librarySeason": "2026-27",
+      "libraryTeam": "Blacktown District U14/1"
+    },
+    {
+      "org": "Blacktown City & District Cricket Association - Rep Teams",
+      "season": "Summer 2026/27",
+      "grade": "Weblin Shield",
+      "librarySeason": "2026-27",
+      "libraryTeam": "Blacktown District U15/1"
+    },
+    {
+      "org": "Canterbury & Western Suburbs Cricket Association - Rep Teams",
+      "season": "Summer 2026/27",
+      "grade": "C&WSCA U11s Div 1",
+      "librarySeason": "2026-27",
+      "libraryTeam": "C&WSCA U11s Div 1"
+    },
+    {
+      "org": "Canterbury & Western Suburbs Cricket Association - Rep Teams",
+      "season": "Summer 2026/27",
+      "grade": "C&WSCA U12s Div 1",
+      "librarySeason": "2026-27",
+      "libraryTeam": "C&WSCA U12s Div 1"
+    },
+    {
+      "org": "Canterbury & Western Suburbs Cricket Association - Rep Teams",
+      "season": "Summer 2026/27",
+      "grade": "C&WSCA U13s Div 1",
+      "librarySeason": "2026-27",
+      "libraryTeam": "C&WSCA U13s Div 1"
+    },
+    {
+      "org": "Canterbury & Western Suburbs Cricket Association - Rep Teams",
+      "season": "Summer 2026/27",
+      "grade": "C&WSCA U14s Div 1",
+      "librarySeason": "2026-27",
+      "libraryTeam": "C&WSCA U14s Div 1"
+    },
+    {
+      "org": "Canterbury & Western Suburbs Cricket Association - Rep Teams",
+      "season": "Summer 2026/27",
+      "grade": "C&WSCA U15s Div 1",
+      "librarySeason": "2026-27",
+      "libraryTeam": "C&WSCA U15s Div 1"
+    },
+    {
+      "org": "Camden District Cricket Association - Representative Teams",
+      "season": "Summer 2026/27",
+      "grade": "CDCA 12/1 Cawsey Shield",
+      "librarySeason": "2026-27",
+      "libraryTeam": "CDCA 12/1 Cawsey Shield"
+    },
+    {
+      "org": "Camden District Cricket Association - Representative Teams",
+      "season": "Summer 2026/27",
+      "grade": "CDCA",
+      "librarySeason": "2026-27",
+      "libraryTeam": "CDCA U11"
+    },
+    {
+      "org": "Camden District Cricket Association - Representative Teams",
+      "season": "Summer 2026/27",
+      "grade": "CDCA U13-1 Gee Shield",
+      "librarySeason": "2026-27",
+      "libraryTeam": "CDCA U13-1 Gee Shield"
+    },
+    {
+      "org": "Camden District Cricket Association - Representative Teams",
+      "season": "Summer 2026/27",
+      "grade": "CDCA U14 Moore Shield",
+      "librarySeason": "2026-27",
+      "libraryTeam": "CDCA U14 Moore Shield"
+    },
+    {
+      "org": "Camden District Cricket Association - Representative Teams",
+      "season": "Summer 2026/27",
+      "grade": "CDCA U15 Weblin Shield",
+      "librarySeason": "2026-27",
+      "libraryTeam": "CDCA U15 Weblin Shield"
+    },
+    {
+      "org": "Fairfield-Liverpool Cricket Association - Representative Teams",
+      "season": "Summer 2026/27",
+      "grade": "Fairfield-Liverpool U11 DIV 1",
+      "librarySeason": "2026-27",
+      "libraryTeam": "Fairfield-Liverpool U11 DIV 1"
+    },
+    {
+      "org": "Fairfield-Liverpool Cricket Association - Representative Teams",
+      "season": "Summer 2026/27",
+      "grade": "Fairfield-Liverpool U12 DIV 1",
+      "librarySeason": "2026-27",
+      "libraryTeam": "Fairfield-Liverpool U12 DIV 1"
+    },
+    {
+      "org": "Fairfield-Liverpool Cricket Association - Representative Teams",
+      "season": "Summer 2026/27",
+      "grade": "Fairfield-Liverpool U13 DIV 1",
+      "librarySeason": "2026-27",
+      "libraryTeam": "Fairfield-Liverpool U13 DIV 1"
+    },
+    {
+      "org": "Fairfield-Liverpool Cricket Association - Representative Teams",
+      "season": "Summer 2026/27",
+      "grade": "Fairfield-Liverpool U14 DIV 1",
+      "librarySeason": "2026-27",
+      "libraryTeam": "Fairfield-Liverpool U14 DIV 1"
+    },
+    {
+      "org": "Fairfield-Liverpool Cricket Association - Representative Teams",
+      "season": "Summer 2026/27",
+      "grade": "Fairfield-Liverpool U15 DIV 1",
+      "librarySeason": "2026-27",
+      "libraryTeam": "Fairfield-Liverpool U15 DIV 1"
+    },
+    {
+      "org": "Hawkesbury District Cricket Association - Rep Teams",
+      "season": "Summer 2026/27",
+      "grade": "Hawkesbury U11-1",
+      "librarySeason": "2026-27",
+      "libraryTeam": "Hawkesbury U11-1"
+    },
+    {
+      "org": "Hawkesbury District Cricket Association - Rep Teams",
+      "season": "Summer 2026/27",
+      "grade": "Hawkesbury U12-1",
+      "librarySeason": "2026-27",
+      "libraryTeam": "Hawkesbury U12-1"
+    },
+    {
+      "org": "Hawkesbury District Cricket Association - Rep Teams",
+      "season": "Summer 2026/27",
+      "grade": "Hawkesbury U13-1",
+      "librarySeason": "2026-27",
+      "libraryTeam": "Hawkesbury U13-1"
+    },
+    {
+      "org": "Hawkesbury District Cricket Association - Rep Teams",
+      "season": "Summer 2026/27",
+      "grade": "Hawkesbury U14-1",
+      "librarySeason": "2026-27",
+      "libraryTeam": "Hawkesbury U14-1"
+    },
+    {
+      "org": "Hawkesbury District Cricket Association - Rep Teams",
+      "season": "Summer 2026/27",
+      "grade": "Hawkesbury U15-1",
+      "librarySeason": "2026-27",
+      "libraryTeam": "Hawkesbury U15-1"
+    },
+    {
+      "org": "Hornsby Ku-ring-gai & Hills District Cricket Association - Representative Teams",
+      "season": "Summer 2026/27",
+      "grade": "Hornsby Ku-ring-gai & Hills District U11/1",
+      "librarySeason": "2026-27",
+      "libraryTeam": "Hornsby Ku-ring-gai & Hills District U11/1"
+    },
+    {
+      "org": "Hornsby Ku-ring-gai & Hills District Cricket Association - Representative Teams",
+      "season": "Summer 2026/27",
+      "grade": "Hornsby Ku-ring-gai & Hills District U12/1",
+      "librarySeason": "2026-27",
+      "libraryTeam": "Hornsby Ku-ring-gai & Hills District U12/1"
+    },
+    {
+      "org": "Hornsby Ku-ring-gai & Hills District Cricket Association - Representative Teams",
+      "season": "Summer 2026/27",
+      "grade": "Hornsby Ku-ring-gai & Hills District U13/1",
+      "librarySeason": "2026-27",
+      "libraryTeam": "Hornsby Ku-ring-gai & Hills District U13/1"
+    },
+    {
+      "org": "Hornsby Ku-ring-gai & Hills District Cricket Association - Representative Teams",
+      "season": "Summer 2026/27",
+      "grade": "Hornsby Ku-ring-gai & Hills District U14",
+      "librarySeason": "2026-27",
+      "libraryTeam": "Hornsby Ku-ring-gai & Hills District U14/1"
+    },
+    {
+      "org": "Hornsby Ku-ring-gai & Hills District Cricket Association - Representative Teams",
+      "season": "Summer 2026/27",
+      "grade": "Hornsby Ku-ring-gai & Hills District U15/1",
+      "librarySeason": "2026-27",
+      "libraryTeam": "Hornsby Ku-ring-gai & Hills District U15/1"
+    },
+    {
+      "org": "Manly Warringah Junior Cricket Association - Rep Teams",
+      "season": "Summer 2026/27",
+      "grade": "Manly Warringah U11/1",
+      "librarySeason": "2026-27",
+      "libraryTeam": "Manly Warringah U11/1"
+    },
+    {
+      "org": "Manly Warringah Junior Cricket Association - Rep Teams",
+      "season": "Summer 2026/27",
+      "grade": "Manly Warringah U12/1",
+      "librarySeason": "2026-27",
+      "libraryTeam": "Manly Warringah U12/1"
+    },
+    {
+      "org": "Manly Warringah Junior Cricket Association - Rep Teams",
+      "season": "Summer 2026/27",
+      "grade": "Manly Warringah U13/1",
+      "librarySeason": "2026-27",
+      "libraryTeam": "Manly Warringah U13/1"
+    },
+    {
+      "org": "Manly Warringah Junior Cricket Association - Rep Teams",
+      "season": "Summer 2026/27",
+      "grade": "Manly Warringah U14",
+      "librarySeason": "2026-27",
+      "libraryTeam": "Manly Warringah U14"
+    },
+    {
+      "org": "Manly Warringah Junior Cricket Association - Rep Teams",
+      "season": "Summer 2026/27",
+      "grade": "Manly Warringah U15",
+      "librarySeason": "2026-27",
+      "libraryTeam": "Manly Warringah U15"
+    },
+    {
+      "org": "North Shore Junior Cricket Association - Rep Teams",
+      "season": "Summer 2026/27",
+      "grade": "North Shore 14s",
+      "librarySeason": "2026-27",
+      "libraryTeam": "North Shore 14s"
+    },
+    {
+      "org": "North Shore Junior Cricket Association - Rep Teams",
+      "season": "Summer 2026/27",
+      "grade": "North Shore 15s",
+      "librarySeason": "2026-27",
+      "libraryTeam": "North Shore 15s"
+    },
+    {
+      "org": "North Shore Junior Cricket Association - Rep Teams",
+      "season": "Summer 2026/27",
+      "grade": "Blue",
+      "librarySeason": "2026-27",
+      "libraryTeam": "North Shore U11 Blue"
+    },
+    {
+      "org": "North Shore Junior Cricket Association - Rep Teams",
+      "season": "Summer 2026/27",
+      "grade": "North Shore U12 Cawsey",
+      "librarySeason": "2026-27",
+      "libraryTeam": "North Shore U12 Cawsey"
+    },
+    {
+      "org": "Northern District Junior Cricket Association - Rep Teams",
+      "season": "Summer 2026/27",
+      "grade": "ND U11",
+      "librarySeason": "2026-27",
+      "libraryTeam": "Northern District U11/1"
+    },
+    {
+      "org": "Northern District Junior Cricket Association - Rep Teams",
+      "season": "Summer 2026/27",
+      "grade": "ND U12 Div 1",
+      "librarySeason": "2026-27",
+      "libraryTeam": "Northern District U12/1"
+    },
+    {
+      "org": "Northern District Junior Cricket Association - Rep Teams",
+      "season": "Summer 2026/27",
+      "grade": "ND U13 Div 1",
+      "librarySeason": "2026-27",
+      "libraryTeam": "Northern District U13/1"
+    },
+    {
+      "org": "Northern District Junior Cricket Association - Rep Teams",
+      "season": "Summer 2026/27",
+      "grade": "ND U14 Div 1",
+      "librarySeason": "2026-27",
+      "libraryTeam": "Northern District U14/1"
+    },
+    {
+      "org": "Northern District Junior Cricket Association - Rep Teams",
+      "season": "Summer 2026/27",
+      "grade": "ND U15 Div 1",
+      "librarySeason": "2026-27",
+      "libraryTeam": "Northern District U15/1"
+    },
+    {
+      "org": "Parramatta District Cricket Association - Rep Teams",
+      "season": "Summer 2026/27",
+      "grade": "Parramatta Moore Shield U14",
+      "librarySeason": "2026-27",
+      "libraryTeam": "Parramatta Moore Shield U14"
+    },
+    {
+      "org": "Parramatta District Cricket Association - Rep Teams",
+      "season": "Summer 2026/27",
+      "grade": "Parramatta U11 Colin Cooper Cup",
+      "librarySeason": "2026-27",
+      "libraryTeam": "Parramatta U11 Colin Cooper Cup"
+    },
+    {
+      "org": "Parramatta District Cricket Association - Rep Teams",
+      "season": "Summer 2026/27",
+      "grade": "Parramatta U12 - 1 Cawsey Shield",
+      "librarySeason": "2026-27",
+      "libraryTeam": "Parramatta U12 - 1 Cawsey Shield"
+    },
+    {
+      "org": "Parramatta District Cricket Association - Rep Teams",
+      "season": "Summer 2026/27",
+      "grade": "Parramatta U13 - 1 Gee Shield",
+      "librarySeason": "2026-27",
+      "libraryTeam": "Parramatta U13 - 1 Gee Shield"
+    },
+    {
+      "org": "Parramatta District Cricket Association - Rep Teams",
+      "season": "Summer 2026/27",
+      "grade": "Parramatta Weblin Shield U15",
+      "librarySeason": "2026-27",
+      "libraryTeam": "Parramatta Weblin Shield U15"
+    },
+    {
+      "org": "South Eastern Junior Cricket Association - Rep Teams",
+      "season": "Summer 2026/27",
+      "grade": "Colin Cooper Cup",
+      "librarySeason": "2026-27",
+      "libraryTeam": "SEJCA U11 Colin Cooper Cup"
+    },
+    {
+      "org": "South Eastern Junior Cricket Association - Rep Teams",
+      "season": "Summer 2026/27",
+      "grade": "Div 1",
+      "librarySeason": "2026-27",
+      "libraryTeam": "SEJCA U12 Cawsey Shield"
+    },
+    {
+      "org": "South Eastern Junior Cricket Association - Rep Teams",
+      "season": "Summer 2026/27",
+      "grade": "Gee Shield",
+      "librarySeason": "2026-27",
+      "libraryTeam": "SEJCA U13 Boys Gee Shield"
+    },
+    {
+      "org": "South Eastern Junior Cricket Association - Rep Teams",
+      "season": "Summer 2026/27",
+      "grade": "Moore Shield",
+      "librarySeason": "2026-27",
+      "libraryTeam": "SEJCA U14 Boys Moore Shield"
+    },
+    {
+      "org": "South Eastern Junior Cricket Association - Rep Teams",
+      "season": "Summer 2026/27",
+      "grade": "Weblin Shield",
+      "librarySeason": "2026-27",
+      "libraryTeam": "SEJCA U15 Boys Weblin Shield"
+    },
+    {
+      "org": "Sutherland Shire Junior Cricket Association - Representative Teams",
+      "season": "Summer 2026/27",
+      "grade": "SSJCA U11 Colin Cooper Cup",
+      "librarySeason": "2026-27",
+      "libraryTeam": "SSJCA U11 Colin Cooper Cup"
+    },
+    {
+      "org": "Sutherland Shire Junior Cricket Association - Representative Teams",
+      "season": "Summer 2026/27",
+      "grade": "SSJCA U12 Arch Cawsey Shield",
+      "librarySeason": "2026-27",
+      "libraryTeam": "SSJCA U12 Arch Cawsey Shield"
+    },
+    {
+      "org": "Sutherland Shire Junior Cricket Association - Representative Teams",
+      "season": "Summer 2026/27",
+      "grade": "SSJCA U13 WS Gee Shield",
+      "librarySeason": "2026-27",
+      "libraryTeam": "SSJCA U13 WS Gee Shield"
+    },
+    {
+      "org": "Sutherland Shire Junior Cricket Association - Representative Teams",
+      "season": "Summer 2026/27",
+      "grade": "SSJCA U14 Harold Moore Shield",
+      "librarySeason": "2026-27",
+      "libraryTeam": "SSJCA U14 Harold Moore Shield"
+    },
+    {
+      "org": "Sutherland Shire Junior Cricket Association - Representative Teams",
+      "season": "Summer 2026/27",
+      "grade": "SSJCA U15 EG Weblin Shield",
+      "librarySeason": "2026-27",
+      "libraryTeam": "SSJCA U15 EG Weblin Shield"
     }
   ]
 }

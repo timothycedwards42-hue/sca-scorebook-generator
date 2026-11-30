@@ -34,6 +34,7 @@ function parseArgs(argv) {
     gradeIndex: -1,
     team: '',
     out: '',
+    skipLibraryDir: '',
     delay: 2000,
     headed: false,
     listOnly: false,
@@ -57,6 +58,7 @@ function parseArgs(argv) {
     else if (a === '--grade-index' && argv[i + 1]) args.gradeIndex = parseInt(argv[++i], 10);
     else if (a === '--team' && argv[i + 1]) args.team = argv[++i];
     else if (a === '--out' && argv[i + 1]) args.out = argv[++i];
+    else if (a === '--skip-library-dir' && argv[i + 1]) args.skipLibraryDir = argv[++i];
     else if (a === '--delay' && argv[i + 1]) args.delay = Math.max(500, parseInt(argv[++i], 10) || 2000);
   }
   return args;
@@ -619,8 +621,36 @@ async function main() {
     let skipped = 0;
     const failed = [];
 
+    // Load already-saved match dates from --skip-library-dir so ephemeral CI runners skip already-imported rounds
+    const MONTHS_MAP = { jan:'01', feb:'02', mar:'03', apr:'04', may:'05', jun:'06', jul:'07', aug:'08', sep:'09', oct:'10', nov:'11', dec:'12' };
+    const existingLibraryDates = new Set();
+    if (!args.overwrite && args.skipLibraryDir && fs.existsSync(args.skipLibraryDir)) {
+      for (const f of fs.readdirSync(args.skipLibraryDir).filter(x => x.endsWith('.json'))) {
+        try {
+          const j = JSON.parse(fs.readFileSync(path.join(args.skipLibraryDir, f), 'utf8'));
+          const dt = (j.match?.date || '').trim();
+          const hasSc = Boolean((j.raw?.innings1?.scorecard || '').trim());
+          if (dt && hasSc) existingLibraryDates.add(dt);
+        } catch {}
+      }
+      if (existingLibraryDates.size > 0) {
+        console.log(`Found ${existingLibraryDates.size} already-synced round(s) in ${args.skipLibraryDir} (will skip).`);
+      }
+    }
+
     for (let i = 0; i < matches.length; i++) {
       const matchName = matches[i];
+      if (!args.overwrite && existingLibraryDates.size > 0) {
+        const md = matchName.match(/\b(\d{1,2})\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\s+(\d{4})\b/i);
+        if (md) {
+          const ddmmyyyy = `${md[1].padStart(2, '0')}/${MONTHS_MAP[md[2].toLowerCase()]}/${md[3]}`;
+          if (existingLibraryDates.has(ddmmyyyy)) {
+            console.log(`[${i + 1}/${matches.length}] [NOTICE] Already in Match Library (${ddmmyyyy}) — skipped: ${matchName}`);
+            skipped++;
+            continue;
+          }
+        }
+      }
       const fileName = `${String(i + 1).padStart(2, '0')}-${slugify(matchName, 'match')}.csv`;
       const outFile = path.join(outDir, fileName);
       const sidecarFile = outFile.replace(/\.csv$/i, '.playhq.json');
