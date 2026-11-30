@@ -592,8 +592,17 @@ async function main() {
 
     const allMatches = await listMatchesInDropdown(page);
     const matchFilter = ((args.url || thirdLabel === 'Grade') && args.team) ? args.team : '';
+    const teamMatchesSide = (matchTitle, filterStr) => {
+      const fNorm = normalizeMatchText(filterStr);
+      if (!fNorm) return true;
+      // Split "Sat, 21 Nov 2026 - Team A v Team B" into individual sides so tokens from two different teams never combine
+      const body = matchTitle.replace(/^[^-]+-\s*/, '');
+      const sides = body.split(/\s+v(?:s\.?)?\s+/i).map(s => s.trim()).filter(Boolean);
+      const targets = sides.length >= 2 ? sides : [matchTitle];
+      return targets.some(side => normalizeMatchText(side).includes(fNorm) || tokensMatchAll(side, filterStr));
+    };
     const matches = matchFilter
-      ? allMatches.filter(m => normalizeMatchText(m).includes(normalizeMatchText(matchFilter)) || tokensMatchAll(m, matchFilter))
+      ? allMatches.filter(m => teamMatchesSide(m, matchFilter))
       : allMatches;
 
     console.log(`Found ${matches.length} matching game(s)${matchFilter ? ` for "${matchFilter}"` : ''} (out of ${allMatches.length} available).`);
@@ -638,12 +647,27 @@ async function main() {
       }
     }
 
+    const todayEndMs = Date.now() + 24 * 60 * 60 * 1000;
     for (let i = 0; i < matches.length; i++) {
       const matchName = matches[i];
-      if (!args.overwrite && existingLibraryDates.size > 0) {
-        const md = matchName.match(/\b(\d{1,2})\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\s+(\d{4})\b/i);
-        if (md) {
-          const ddmmyyyy = `${md[1].padStart(2, '0')}/${MONTHS_MAP[md[2].toLowerCase()]}/${md[3]}`;
+      // Skip TBC or future-dated fixtures that haven't been played yet
+      if (/^tbc\b/i.test(matchName.trim())) {
+        console.log(`[${i + 1}/${matches.length}] [NOTICE] TBC fixture — skipped: ${matchName}`);
+        skipped++;
+        continue;
+      }
+      const md = matchName.match(/\b(\d{1,2})\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\s+(\d{4})\b/i);
+      if (md) {
+        const mm = MONTHS_MAP[md[2].toLowerCase()];
+        const dd = md[1].padStart(2, '0');
+        const matchMs = Date.parse(`${md[3]}-${mm}-${dd}T00:00:00+11:00`);
+        if (!Number.isNaN(matchMs) && matchMs > todayEndMs) {
+          console.log(`[${i + 1}/${matches.length}] [NOTICE] Future fixture (${dd}/${mm}/${md[3]}) — skipped: ${matchName}`);
+          skipped++;
+          continue;
+        }
+        if (!args.overwrite && existingLibraryDates.size > 0) {
+          const ddmmyyyy = `${dd}/${mm}/${md[3]}`;
           if (existingLibraryDates.has(ddmmyyyy)) {
             console.log(`[${i + 1}/${matches.length}] [NOTICE] Already in Match Library (${ddmmyyyy}) — skipped: ${matchName}`);
             skipped++;
