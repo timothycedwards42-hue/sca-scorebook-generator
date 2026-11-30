@@ -164,6 +164,98 @@
   .btn-secondary { background: rgba(255,255,255,0.15); color: white; border: 1px solid rgba(255,255,255,0.3); }
   .btn-secondary:hover { background: rgba(255,255,255,0.25); }
 
+  .team-combo {
+    position: relative;
+    width: 100%;
+  }
+  .team-combo-input {
+    width: 100%;
+    padding: 6px 26px 6px 8px !important;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    font-size: 12px;
+    background: #fff;
+    color: #0f172a;
+    box-sizing: border-box;
+  }
+  .team-combo-input:disabled {
+    background: #f1f5f9;
+    color: #94a3b8;
+    cursor: not-allowed;
+  }
+  .team-combo-clear {
+    position: absolute;
+    right: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .team-combo-clear[hidden] { display: none; }
+  .team-combo-clear:hover { background: #e2e8f0; color: #0f172a; }
+  .team-combo-list {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    min-width: 230px;
+    max-height: 260px;
+    overflow-y: auto;
+    margin: 0;
+    padding: 4px;
+    list-style: none;
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.16);
+    z-index: 80;
+  }
+  .team-combo-list[hidden] { display: none; }
+  .team-combo-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: 5px;
+    font-size: 12px;
+    color: #1e293b;
+    cursor: pointer;
+  }
+  .team-combo-item:hover,
+  .team-combo-item.is-active {
+    background: #eff6ff;
+    color: #1d4ed8;
+  }
+  .team-combo-item.is-selected {
+    font-weight: 700;
+    background: #dbeafe;
+    color: #1e40af;
+  }
+  .team-combo-meta {
+    font-size: 10.5px;
+    color: #64748b;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .team-combo-empty {
+    padding: 8px;
+    font-size: 11.5px;
+    color: #64748b;
+    text-align: center;
+  }
+
   .workspace {
     display: grid;
     grid-template-columns: 385px 1fr;
@@ -482,14 +574,19 @@
 
     <h2>Match Library (<code>data/seasons/</code>)</h2>
     <div class="season-card">
-      <div class="field-row">
+      <div class="field-row" style="grid-template-columns: 108px 1fr;">
         <div class="field-group">
           <label for="libFilterSeason">Season</label>
           <select id="libFilterSeason"><option value="">Select Season...</option></select>
         </div>
         <div class="field-group">
-          <label for="libFilterTeam">Team</label>
-          <select id="libFilterTeam" disabled><option value="">Select Team...</option></select>
+          <label for="libFilterTeamSearch">Team</label>
+          <div class="team-combo" id="libTeamCombo">
+            <input type="text" id="libFilterTeamSearch" class="team-combo-input" placeholder="Search teams..." autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="libTeamListbox" disabled>
+            <button type="button" id="libFilterTeamClear" class="team-combo-clear" aria-label="Clear team" hidden>&times;</button>
+            <ul id="libTeamListbox" class="team-combo-list" role="listbox" hidden></ul>
+            <input type="hidden" id="libFilterTeam" value="">
+          </div>
         </div>
       </div>
       <div id="libGameList" class="season-list"></div>
@@ -3753,6 +3850,201 @@ async function refreshRepoIndex() {
   }
 }
 
+function createTeamCombobox({ inputEl, clearEl, listEl, hiddenEl, onSelect }) {
+  let allItems = [];
+  let filteredItems = [];
+  let activeIdx = -1;
+  let isOpen = false;
+
+  const updateClearBtn = () => {
+    if (clearEl) clearEl.hidden = !(inputEl.value || hiddenEl.value);
+  };
+
+  const renderList = () => {
+    const q = (inputEl.value || '').trim().toLowerCase();
+    const tokens = q ? q.split(/\s+/).filter(Boolean) : [];
+    filteredItems = tokens.length === 0
+      ? allItems
+      : allItems.filter(item => tokens.every(tok => item.searchText.includes(tok)));
+
+    listEl.innerHTML = '';
+    if (filteredItems.length === 0) {
+      const li = document.createElement('li');
+      li.className = 'team-combo-empty';
+      li.textContent = allItems.length === 0 ? 'Select a Season first' : `No teams match "${inputEl.value.trim()}"`;
+      listEl.appendChild(li);
+      activeIdx = -1;
+      return;
+    }
+
+    const maxShow = 120;
+    filteredItems.slice(0, maxShow).forEach((item, idx) => {
+      const li = document.createElement('li');
+      li.className = 'team-combo-item' + (item.value === hiddenEl.value ? ' is-selected' : '') + (idx === activeIdx ? ' is-active' : '');
+      li.setAttribute('role', 'option');
+      li.id = `${listEl.id}-opt-${idx}`;
+      li.setAttribute('aria-selected', item.value === hiddenEl.value ? 'true' : 'false');
+
+      const nameSpan = document.createElement('span');
+      nameSpan.textContent = item.label;
+      nameSpan.style.cssText = 'overflow:hidden; text-overflow:ellipsis; white-space:nowrap;';
+      li.appendChild(nameSpan);
+
+      const metaSpan = document.createElement('span');
+      metaSpan.className = 'team-combo-meta';
+      metaSpan.textContent = `${item.count}g`;
+      li.appendChild(metaSpan);
+
+      li.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        selectItem(item);
+      });
+      listEl.appendChild(li);
+    });
+
+    if (filteredItems.length > maxShow) {
+      const more = document.createElement('li');
+      more.className = 'team-combo-empty';
+      more.textContent = `Showing ${maxShow} of ${filteredItems.length} teams — keep typing to narrow`;
+      listEl.appendChild(more);
+    }
+  };
+
+  const openList = () => {
+    if (inputEl.disabled) return;
+    isOpen = true;
+    listEl.hidden = false;
+    inputEl.setAttribute('aria-expanded', 'true');
+    renderList();
+  };
+
+  const closeList = (restoreSelected = true) => {
+    isOpen = false;
+    listEl.hidden = true;
+    inputEl.setAttribute('aria-expanded', 'false');
+    inputEl.removeAttribute('aria-activedescendant');
+    activeIdx = -1;
+    if (restoreSelected) {
+      inputEl.value = hiddenEl.value || '';
+      updateClearBtn();
+    }
+  };
+
+  const selectItem = (item) => {
+    const val = item ? item.value : '';
+    hiddenEl.value = val;
+    inputEl.value = val;
+    updateClearBtn();
+    closeList(false);
+    if (onSelect) onSelect(val);
+  };
+
+  inputEl.addEventListener('focus', () => {
+    if (hiddenEl.value && inputEl.value === hiddenEl.value) {
+      inputEl.select();
+    }
+    openList();
+  });
+
+  inputEl.addEventListener('click', () => {
+    if (!isOpen) openList();
+  });
+
+  inputEl.addEventListener('input', () => {
+    activeIdx = 0;
+    if (!inputEl.value.trim() && hiddenEl.value) {
+      hiddenEl.value = '';
+      if (onSelect) onSelect('');
+    }
+    updateClearBtn();
+    openList();
+  });
+
+  inputEl.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (!isOpen) openList();
+      if (filteredItems.length > 0) {
+        activeIdx = Math.min(activeIdx + 1, Math.min(filteredItems.length, 120) - 1);
+        renderList();
+        const activeEl = listEl.children[activeIdx];
+        if (activeEl) {
+          activeEl.scrollIntoView({ block: 'nearest' });
+          inputEl.setAttribute('aria-activedescendant', activeEl.id);
+        }
+      }
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (filteredItems.length > 0) {
+        activeIdx = Math.max(activeIdx - 1, 0);
+        renderList();
+        const activeEl = listEl.children[activeIdx];
+        if (activeEl) {
+          activeEl.scrollIntoView({ block: 'nearest' });
+          inputEl.setAttribute('aria-activedescendant', activeEl.id);
+        }
+      }
+    } else if (e.key === 'Enter') {
+      if (isOpen && filteredItems.length > 0) {
+        e.preventDefault();
+        selectItem(filteredItems[activeIdx >= 0 ? activeIdx : 0]);
+      }
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      closeList(true);
+    }
+  });
+
+  if (clearEl) {
+    clearEl.addEventListener('click', () => {
+      selectItem(null);
+      inputEl.focus();
+      openList();
+    });
+  }
+
+  document.addEventListener('click', (e) => {
+    if (isOpen && !inputEl.parentElement.contains(e.target)) {
+      closeList(true);
+    }
+  });
+
+  return {
+    setItems(items, enabled) {
+      allItems = items || [];
+      inputEl.disabled = !enabled;
+      inputEl.placeholder = enabled ? `Search ${allItems.length} teams...` : 'Select Season first...';
+      const stillValid = allItems.some(it => it.value === hiddenEl.value);
+      if (!stillValid) {
+        hiddenEl.value = '';
+        inputEl.value = '';
+      } else {
+        inputEl.value = hiddenEl.value;
+      }
+      updateClearBtn();
+      if (isOpen) renderList();
+    }
+  };
+}
+
+let libTeamCombo = null;
+function ensureLibTeamCombo() {
+  if (libTeamCombo) return libTeamCombo;
+  const inputEl = document.getElementById('libFilterTeamSearch');
+  const clearEl = document.getElementById('libFilterTeamClear');
+  const listEl = document.getElementById('libTeamListbox');
+  const hiddenEl = document.getElementById('libFilterTeam');
+  if (!inputEl || !listEl || !hiddenEl) return null;
+  libTeamCombo = createTeamCombobox({
+    inputEl,
+    clearEl,
+    listEl,
+    hiddenEl,
+    onSelect: () => renderRepoLibrary()
+  });
+  return libTeamCombo;
+}
+
 function getFilteredRepoGames() {
   const sFilter = document.getElementById('libFilterSeason')?.value || '';
   const tFilter = document.getElementById('libFilterTeam')?.value || '';
@@ -3762,14 +4054,13 @@ function getFilteredRepoGames() {
 
 function renderRepoLibrary(fetchFailed) {
   const sSelect = document.getElementById('libFilterSeason');
-  const tSelect = document.getElementById('libFilterTeam');
+  const tHidden = document.getElementById('libFilterTeam');
   const listEl = document.getElementById('libGameList');
   const loadAllBtn = document.getElementById('btnLoadTeamToSeason');
-  if (!sSelect || !tSelect || !listEl) return;
+  if (!sSelect || !tHidden || !listEl) return;
 
   const games = repoIndex.games || [];
   const prevS = sSelect.value;
-  const prevT = tSelect.value;
 
   const seasons = Array.from(new Set(games.map(g => g.season).filter(Boolean))).sort().reverse();
   sSelect.innerHTML = '<option value="">Select Season...</option>';
@@ -3782,20 +4073,25 @@ function renderRepoLibrary(fetchFailed) {
   if (seasons.includes(prevS)) sSelect.value = prevS;
 
   const curSeason = sSelect.value;
-  const teams = curSeason
-    ? Array.from(new Set(games.filter(g => g.season === curSeason).map(g => g.team).filter(Boolean))).sort()
-    : [];
-  tSelect.innerHTML = '<option value="">Select Team...</option>';
-  tSelect.disabled = !curSeason;
-  teams.forEach(t => {
-    const opt = document.createElement('option');
-    opt.value = t;
-    opt.textContent = t;
-    tSelect.appendChild(opt);
-  });
-  if (teams.includes(prevT)) tSelect.value = prevT;
+  const teamMap = new Map();
+  if (curSeason) {
+    games.filter(g => g.season === curSeason && g.team).forEach(g => {
+      if (!teamMap.has(g.team)) {
+        teamMap.set(g.team, {
+          value: g.team,
+          label: g.team,
+          count: 0,
+          searchText: `${g.team} ${g.grade || ''} ${g.club || ''} ${g.comp || ''}`.toLowerCase()
+        });
+      }
+      teamMap.get(g.team).count += 1;
+    });
+  }
+  const teamItems = Array.from(teamMap.values()).sort((a, b) => a.label.localeCompare(b.label));
+  const combo = ensureLibTeamCombo();
+  if (combo) combo.setItems(teamItems, Boolean(curSeason));
 
-  const curTeam = tSelect.value;
+  const curTeam = tHidden.value;
   const filtered = getFilteredRepoGames();
   if (loadAllBtn) loadAllBtn.disabled = filtered.length === 0;
   listEl.innerHTML = '';

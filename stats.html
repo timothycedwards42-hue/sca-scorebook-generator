@@ -63,6 +63,81 @@
     cursor: pointer;
   }
   header select:disabled { opacity: 0.45; cursor: not-allowed; }
+  .team-combo {
+    position: relative;
+    width: 240px;
+  }
+  .team-combo-input {
+    width: 100%;
+    height: 34px;
+    padding: 0 28px 0 11px;
+    border-radius: 6px;
+    border: 1px solid #475569;
+    background: #334155;
+    color: #f8fafc;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 500;
+    box-sizing: border-box;
+  }
+  .team-combo-input::placeholder { color: #94a3b8; }
+  .team-combo-input:focus { outline: none; border-color: #60a5fa; background: #1e293b; }
+  .team-combo-input:disabled { opacity: 0.45; cursor: not-allowed; }
+  .team-combo-clear {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: #cbd5e1;
+    font-size: 15px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .team-combo-clear[hidden] { display: none; }
+  .team-combo-clear:hover { background: #475569; color: #fff; }
+  .team-combo-list {
+    position: absolute;
+    top: calc(100% + 5px);
+    left: 0;
+    right: 0;
+    min-width: 260px;
+    max-height: 300px;
+    overflow-y: auto;
+    margin: 0;
+    padding: 4px;
+    list-style: none;
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.25);
+    z-index: 100;
+  }
+  .team-combo-list[hidden] { display: none; }
+  .team-combo-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 9px;
+    border-radius: 5px;
+    font-size: 12.5px;
+    color: #1e293b;
+    cursor: pointer;
+  }
+  .team-combo-item:hover,
+  .team-combo-item.is-active { background: #eff6ff; color: #1d4ed8; }
+  .team-combo-item.is-selected { font-weight: 700; background: #dbeafe; color: #1e40af; }
+  .team-combo-meta { font-size: 11px; color: #64748b; white-space: nowrap; flex-shrink: 0; }
+  .team-combo-empty { padding: 9px; font-size: 12px; color: #64748b; text-align: center; }
   header button, header a { cursor: pointer; }
   header button:disabled { opacity: 0.45; cursor: not-allowed; }
   .btn-primary {
@@ -416,7 +491,12 @@
   <h1>Season Stats &amp; Coach's Report</h1>
   <div class="header-controls">
     <select id="selSeason"><option value="">Select Season...</option></select>
-    <select id="selTeam" disabled><option value="">Select Team...</option></select>
+    <div class="team-combo" id="statsTeamCombo">
+      <input type="text" id="selTeamSearch" class="team-combo-input" placeholder="Search teams..." autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="selTeamListbox" disabled>
+      <button type="button" id="selTeamClear" class="team-combo-clear" aria-label="Clear team" hidden>&times;</button>
+      <ul id="selTeamListbox" class="team-combo-list" role="listbox" hidden></ul>
+      <input type="hidden" id="selTeam" value="">
+    </div>
     <span class="header-divider"></span>
     <button id="btnCopyAI" class="btn-secondary" type="button" disabled title="Copy a structured season summary to paste into an AI for polishing your coach's report">Copy AI Summary</button>
     <button id="btnPrintReport" class="btn-primary" type="button" disabled>Print / Save PDF</button>
@@ -1413,6 +1493,9 @@ async function init() {
 
   const selS = document.getElementById('selSeason');
   const selT = document.getElementById('selTeam');
+  const selTSearch = document.getElementById('selTeamSearch');
+  const selTClear = document.getElementById('selTeamClear');
+  const selTList = document.getElementById('selTeamListbox');
   const seasons = Array.from(new Set((indexData.games || []).map(g => g.season).filter(Boolean))).sort().reverse();
   seasons.forEach(s => {
     const o = document.createElement('option');
@@ -1420,22 +1503,145 @@ async function init() {
     selS.appendChild(o);
   });
 
-  selS.addEventListener('change', () => {
-    const s = selS.value;
-    selT.innerHTML = '<option value="">Select Team...</option>';
-    selT.disabled = !s;
-    if (s) {
-      const teams = Array.from(new Set((indexData.games || []).filter(g => g.season === s).map(g => g.team).filter(Boolean))).sort();
-      teams.forEach(t => {
-        const o = document.createElement('option');
-        o.value = t; o.textContent = t;
-        selT.appendChild(o);
-      });
+  let teamItems = [];
+  let filteredTeamItems = [];
+  let activeTeamIdx = -1;
+  let teamListOpen = false;
+
+  const updateTeamClear = () => { selTClear.hidden = !(selTSearch.value || selT.value); };
+  const renderTeamList = () => {
+    const q = (selTSearch.value || '').trim().toLowerCase();
+    const tokens = q ? q.split(/\s+/).filter(Boolean) : [];
+    filteredTeamItems = tokens.length === 0
+      ? teamItems
+      : teamItems.filter(it => tokens.every(tok => it.searchText.includes(tok)));
+    selTList.innerHTML = '';
+    if (filteredTeamItems.length === 0) {
+      const li = document.createElement('li');
+      li.className = 'team-combo-empty';
+      li.textContent = teamItems.length === 0 ? 'Select a Season first' : `No teams match "${selTSearch.value.trim()}"`;
+      selTList.appendChild(li);
+      activeTeamIdx = -1;
+      return;
     }
+    const maxShow = 120;
+    filteredTeamItems.slice(0, maxShow).forEach((item, idx) => {
+      const li = document.createElement('li');
+      li.className = 'team-combo-item' + (item.value === selT.value ? ' is-selected' : '') + (idx === activeTeamIdx ? ' is-active' : '');
+      li.setAttribute('role', 'option');
+      li.id = `selTeamListbox-opt-${idx}`;
+      li.setAttribute('aria-selected', item.value === selT.value ? 'true' : 'false');
+      const nameSpan = document.createElement('span');
+      nameSpan.textContent = item.label;
+      nameSpan.style.cssText = 'overflow:hidden; text-overflow:ellipsis; white-space:nowrap;';
+      li.appendChild(nameSpan);
+      const metaSpan = document.createElement('span');
+      metaSpan.className = 'team-combo-meta';
+      metaSpan.textContent = `${item.count}g`;
+      li.appendChild(metaSpan);
+      li.addEventListener('mousedown', (e) => { e.preventDefault(); pickTeam(item); });
+      selTList.appendChild(li);
+    });
+    if (filteredTeamItems.length > maxShow) {
+      const more = document.createElement('li');
+      more.className = 'team-combo-empty';
+      more.textContent = `Showing ${maxShow} of ${filteredTeamItems.length} teams — keep typing to narrow`;
+      selTList.appendChild(more);
+    }
+  };
+  const openTeamList = () => {
+    if (selTSearch.disabled) return;
+    teamListOpen = true;
+    selTList.hidden = false;
+    selTSearch.setAttribute('aria-expanded', 'true');
+    renderTeamList();
+  };
+  const closeTeamList = (restore = true) => {
+    teamListOpen = false;
+    selTList.hidden = true;
+    selTSearch.setAttribute('aria-expanded', 'false');
+    selTSearch.removeAttribute('aria-activedescendant');
+    activeTeamIdx = -1;
+    if (restore) { selTSearch.value = selT.value || ''; updateTeamClear(); }
+  };
+  const pickTeam = (item) => {
+    const val = item ? item.value : '';
+    selT.value = val;
+    selTSearch.value = val;
+    updateTeamClear();
+    closeTeamList(false);
     loadSelectedTeamStats();
+  };
+
+  selTSearch.addEventListener('focus', () => {
+    if (selT.value && selTSearch.value === selT.value) selTSearch.select();
+    openTeamList();
+  });
+  selTSearch.addEventListener('click', () => { if (!teamListOpen) openTeamList(); });
+  selTSearch.addEventListener('input', () => {
+    activeTeamIdx = 0;
+    if (!selTSearch.value.trim() && selT.value) { selT.value = ''; loadSelectedTeamStats(); }
+    updateTeamClear();
+    openTeamList();
+  });
+  selTSearch.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (!teamListOpen) openTeamList();
+      if (filteredTeamItems.length > 0) {
+        activeTeamIdx = Math.min(activeTeamIdx + 1, Math.min(filteredTeamItems.length, 120) - 1);
+        renderTeamList();
+        const el = selTList.children[activeTeamIdx];
+        if (el) { el.scrollIntoView({ block: 'nearest' }); selTSearch.setAttribute('aria-activedescendant', el.id); }
+      }
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (filteredTeamItems.length > 0) {
+        activeTeamIdx = Math.max(activeTeamIdx - 1, 0);
+        renderTeamList();
+        const el = selTList.children[activeTeamIdx];
+        if (el) { el.scrollIntoView({ block: 'nearest' }); selTSearch.setAttribute('aria-activedescendant', el.id); }
+      }
+    } else if (e.key === 'Enter') {
+      if (teamListOpen && filteredTeamItems.length > 0) {
+        e.preventDefault();
+        pickTeam(filteredTeamItems[activeTeamIdx >= 0 ? activeTeamIdx : 0]);
+      }
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      closeTeamList(true);
+    }
+  });
+  selTClear.addEventListener('click', () => { pickTeam(null); selTSearch.focus(); openTeamList(); });
+  document.addEventListener('click', (e) => {
+    if (teamListOpen && !selTSearch.parentElement.contains(e.target)) closeTeamList(true);
   });
 
-  selT.addEventListener('change', loadSelectedTeamStats);
+  selS.addEventListener('change', () => {
+    const s = selS.value;
+    const tMap = new Map();
+    if (s) {
+      (indexData.games || []).filter(g => g.season === s && g.team).forEach(g => {
+        if (!tMap.has(g.team)) {
+          tMap.set(g.team, {
+            value: g.team,
+            label: g.team,
+            count: 0,
+            searchText: `${g.team} ${g.grade || ''} ${g.club || ''} ${g.comp || ''}`.toLowerCase()
+          });
+        }
+        tMap.get(g.team).count += 1;
+      });
+    }
+    teamItems = Array.from(tMap.values()).sort((a, b) => a.label.localeCompare(b.label));
+    selTSearch.disabled = !s;
+    selTSearch.placeholder = s ? `Search ${teamItems.length} teams...` : 'Select Season first...';
+    selT.value = '';
+    selTSearch.value = '';
+    updateTeamClear();
+    closeTeamList(false);
+    loadSelectedTeamStats();
+  });
 
   document.querySelectorAll('.tab-btn').forEach(btn => {
     btn.addEventListener('click', () => {
