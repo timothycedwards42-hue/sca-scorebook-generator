@@ -206,20 +206,26 @@ function parseScorecardText(scText) {
   return { batters, bowlers, fielders };
 }
 
-function buildPlayerMatcher(playersConfig) {
-  if (!Array.isArray(playersConfig) || playersConfig.length === 0) {
-    return (rawName) => cleanPlayerName(rawName);
-  }
+function buildPlayerMatcher(playersConfig, syncAllPlayers = false) {
   const aliasMap = new Map();
-  for (const entry of playersConfig) {
-    const canonical = typeof entry === 'string' ? entry.trim() : String(entry.name || '').trim();
-    if (!canonical) continue;
-    aliasMap.set(normName(canonical), canonical);
-    if (entry && Array.isArray(entry.aliases)) {
-      for (const a of entry.aliases) {
-        if (a) aliasMap.set(normName(a), canonical);
+  if (Array.isArray(playersConfig)) {
+    for (const entry of playersConfig) {
+      const canonical = typeof entry === 'string' ? entry.trim() : String(entry.name || '').trim();
+      if (!canonical) continue;
+      aliasMap.set(normName(canonical), canonical);
+      if (entry && Array.isArray(entry.aliases)) {
+        for (const a of entry.aliases) {
+          if (a) aliasMap.set(normName(a), canonical);
+        }
       }
     }
+  }
+  if (syncAllPlayers || !Array.isArray(playersConfig) || playersConfig.length === 0) {
+    return (rawName) => {
+      const cleaned = cleanPlayerName(rawName);
+      if (!cleaned) return null;
+      return aliasMap.get(normName(cleaned)) || cleaned;
+    };
   }
   return (rawName) => aliasMap.get(normName(rawName)) || null;
 }
@@ -382,7 +388,7 @@ function extractTeamData(teamCfg, defaultPlayers, opts = {}) {
   }
 
   const effectivePlayers = Array.isArray(teamCfg.players) ? teamCfg.players : defaultPlayers;
-  const resolvePlayer = buildPlayerMatcher(effectivePlayers);
+  const resolvePlayer = buildPlayerMatcher(effectivePlayers, Boolean(opts.syncAllPlayers));
   const files = fs.readdirSync(dir).filter(f => f.endsWith('.json')).sort();
   const matches = [];
   const innings = [];
@@ -782,8 +788,9 @@ async function main() {
   const allDeliveries = [];
 
   const defaultPlayers = Array.isArray(cfg.players) ? cfg.players : [];
+  const syncAllPlayers = Boolean(cfg.syncAllPlayers);
   for (const teamCfg of (cfg.teams || [])) {
-    const { matches, innings, stats, deliveries } = extractTeamData(teamCfg, defaultPlayers, { skipDeliveries });
+    const { matches, innings, stats, deliveries } = extractTeamData(teamCfg, defaultPlayers, { skipDeliveries, syncAllPlayers });
     console.log(`Extracted ${teamCfg.librarySeason} / ${teamCfg.libraryTeam}: ${matches.length} matches, ${innings.length} innings, ${stats.length} player-match rows, ${deliveries.length} deliveries`);
     allMatches.push(...matches);
     allInnings.push(...innings);
