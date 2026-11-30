@@ -520,15 +520,45 @@ function extractTeamData(teamCfg, defaultPlayers, opts = {}) {
           row.run_outs_assisted = fl.runOutsAssisted;
           row.stumpings = fl.stumpings;
         }
+        // Helper to resolve short names (e.g. "A Augustine") to full scorecard names already in perPlayer
+        const buildShortToFull = () => {
+          const map = new Map();
+          for (const fullName of perPlayer.keys()) {
+            const parts = fullName.trim().split(/\s+/);
+            if (parts.length >= 2 && parts[0].length > 1) {
+              const shortKey = `${parts[0][0]} ${parts.slice(1).join(' ')}`.toLowerCase();
+              if (!map.has(shortKey)) map.set(shortKey, fullName);
+              else map.set(shortKey, null); // ambiguous initial+surname
+            }
+          }
+          return map;
+        };
+        const shortMapBowl = buildShortToFull();
+        const resolveExisting = (rawName) => {
+          const canon = resolvePlayer(rawName);
+          if (!canon) return null;
+          if (perPlayer.has(canon)) return canon;
+          const mapped = shortMapBowl.get(normName(canon));
+          if (mapped && perPlayer.has(mapped)) return mapped;
+          return null;
+        };
+
         // Extract bowler wicket types (bowled, lbw, caught_behind, caught_field, caught_and_bowled, stumped, hit_wicket)
         // from the opposition's batting dismissals in this innings
-        const keeperNames = new Set(
-          parsed.fielders.filter(fl => fl.catchesWk > 0 || fl.stumpings > 0).map(fl => normName(fl.name))
-        );
+        const keeperNames = new Set();
+        for (const fl of parsed.fielders) {
+          if (fl.catchesWk > 0 || fl.stumpings > 0) {
+            keeperNames.add(normName(fl.name));
+            const parts = fl.name.trim().split(/\s+/);
+            if (parts.length >= 2 && parts[0].length > 1) {
+              keeperNames.add(`${parts[0][0]} ${parts.slice(1).join(' ')}`.toLowerCase());
+            }
+          }
+        }
         for (const oppBat of parsed.batters) {
           const wkt = parseBowlerWicket(oppBat.dismissal, keeperNames);
           if (!wkt) continue;
-          const canon = resolvePlayer(wkt.bowler);
+          const canon = resolveExisting(wkt.bowler);
           if (!canon) continue;
           const row = getRow(canon);
           row.wickets_detail[wkt.type] = (row.wickets_detail[wkt.type] || 0) + 1;
@@ -540,7 +570,7 @@ function extractTeamData(teamCfg, defaultPlayers, opts = {}) {
           for (const ln of rInn.playhqText.split(/\r?\n/)) {
             const wkt = parsePlayhqWicketLine(ln, keeperNames);
             if (!wkt) continue;
-            const canon = resolvePlayer(wkt.bowler);
+            const canon = resolveExisting(wkt.bowler);
             if (!canon) continue;
             if (!textWktsByBowler.has(canon)) textWktsByBowler.set(canon, {});
             const map = textWktsByBowler.get(canon);
@@ -557,12 +587,12 @@ function extractTeamData(teamCfg, defaultPlayers, opts = {}) {
     }
 
     // Compute exact dot_balls_faced and dot_balls_bowled from ball-by-ball deliveries.
-    // Map CSV short names (e.g. "W Burnett") to full scorecard names already in perPlayer so we never create duplicate stub rows.
+    // Map CSV short names (e.g. "A Augustine", "W Burnett") to full scorecard names already in perPlayer so we never create duplicate stub rows.
     if (Array.isArray(game.innings)) {
       const shortToFull = new Map();
       for (const fullName of perPlayer.keys()) {
         const parts = fullName.trim().split(/\s+/);
-        if (parts.length >= 2) {
+        if (parts.length >= 2 && parts[0].length > 1) {
           const shortKey = `${parts[0][0]} ${parts.slice(1).join(' ')}`.toLowerCase();
           if (!shortToFull.has(shortKey)) shortToFull.set(shortKey, fullName);
           else shortToFull.set(shortKey, null); // ambiguous initial+surname
