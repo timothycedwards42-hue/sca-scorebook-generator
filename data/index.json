@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-30T20:54:42.369Z",
+  "updatedAt": "2026-11-30T22:23:57.999Z",
   "games": [
     {
       "id": "2026-27/bankstown-u13s/rd01-vs-fairfield-liverpool-u13-div-1-27-09-2026",
@@ -6877,6 +6877,24 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-11-26T03:07:50.869Z"
+    },
+    {
+      "id": "2026-27/north-shore-u13-2/rd01-vs-manly-warringah-u13-2-29-11-2026",
+      "path": "data/seasons/2026-27/north-shore-u13-2/rd01-vs-manly-warringah-u13-2-29-11-2026.json",
+      "season": "2026-27",
+      "team": "North Shore U13/2",
+      "opponent": "Manly Warringah U13/2",
+      "grade": "North Shore U13/2",
+      "club": "North Shore Junior Cricket Association - Rep Teams",
+      "comp": "",
+      "round": "1",
+      "date": "29/11/2026",
+      "result": "North Shore U13/2 won by 46 runs",
+      "title": "Rd 1: Manly Warringah U13/2 vs North Shore U13/2 (29/11/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-11-30T22:23:57.088Z"
     },
     {
       "id": "2026-27/northern-district-u11-1/rd01-vs-opponent-27-09-2026",
