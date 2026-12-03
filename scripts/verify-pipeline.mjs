@@ -92,6 +92,8 @@ function runUnitTests() {
   assert.equal(getPaceMaxSpellForMatch({ team: 'North Shore 14s', match: { grade: 'Moore Shield' } }, 'north-shore-14s'), 5);
   assert.equal(getPaceMaxSpellForMatch({ team: 'Bankstown U15s' }, 'bankstown-u15s'), 5);
   assert.equal(getPaceMaxSpellForMatch({ team: 'Custom 50 Over Team', innings: [{ totalOvers: 46 }] }, 'custom'), 5);
+  assert.equal(getPaceMaxSpellForMatch({ team: 'Mosman U14/15 Border', match: { grade: 'Saturday 3.30pm U15 S3 20 Over' } }, 'mosman-u14-15-border'), null);
+  assert.equal(getPaceMaxSpellForMatch({ team: 'Mosman U10 Boland', match: { grade: 'Saturday U10 North Stage 1' } }, 'mosman-u10-boland'), null);
   console.log('PASS: Unit tests');
 }
 

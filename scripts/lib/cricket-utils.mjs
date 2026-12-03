@@ -145,11 +145,18 @@ export function computeMaxSpellsInInnings(deliveries, resolveName = cleanPlayerN
 
 /**
  * Determine the fast-bowler max spell length for a match under CA junior guidelines:
+ *   - T20 / 20-over / Stage 1 games: returns null (skip — T20s have no 40/50-over spell-cap signal)
  *   - U14 / U15+ (50-over formats: Moore Shield, Weblin Shield, etc.): 5 overs (>5 = spin)
- *   - U13 and under (40-over / shorter formats: Gee, Creak, Cawsey, Cooper): 4 overs (>4 = spin)
+ *   - U13 and under (40-over / 30-over formats: Gee, Creak, Cawsey, Cooper): 4 overs (>4 = spin)
  */
 export function getPaceMaxSpellForMatch(game, teamSlug = '') {
-  const hay = `${teamSlug} ${game?.team || ''} ${game?.match?.grade || ''} ${game?.match?.comp || ''}`;
+  const hay = `${teamSlug} ${game?.team || ''} ${game?.match?.grade || ''} ${game?.match?.comp || ''} ${game?.match?.title || ''} ${game?.match?.format || ''}`;
+  if (/\b(t20|twenty\s*20|20\/20|20\s*overs?|stage\s*1|s1)\b/i.test(hay)) {
+    return null;
+  }
+  if ((game?.innings || []).some(inn => Boolean(inn?.isStage1))) {
+    return null;
+  }
   if (/\b(u\s*1[4-9]|1[4-9]s|moore|weblin|foster|peden|green\s*shield|50\s*over)/i.test(hay)) {
     return 5;
   }
@@ -159,7 +166,7 @@ export function getPaceMaxSpellForMatch(game, teamSlug = '') {
 }
 
 /**
- * Scan all games in data/seasons/ and return a Set of normalized bowler names who have
+ * Scan all non-T20 games in data/seasons/ and return a Set of normalized bowler names who have
  * exceeded the fast-bowler max spell length in any match (>5 overs in U14/U15 50-over
  * games; >4 overs in U13 & under 40-over games).
  */
@@ -180,6 +187,7 @@ export function buildGlobalSpinnerSet(repoRoot, { trackedConfig = null } = {}) {
         try {
           const g = JSON.parse(fs.readFileSync(path.join(tDir, f), 'utf8'));
           const paceMaxSpell = getPaceMaxSpellForMatch(g, teamSlug);
+          if (paceMaxSpell === null) continue;
           const scNames = new Set();
           for (const r of [g.raw?.innings1, g.raw?.innings2]) {
             if (r?.scorecard) {
