@@ -554,7 +554,7 @@ async function main() {
   const defaultPlayers = Array.isArray(cfg.players) ? cfg.players : [];
   const syncAllPlayers = syncAll || cfg.syncAllPlayers !== false;
   const spinnerSet = buildGlobalSpinnerSet(repoRoot, { trackedConfig: cfg });
-  console.log(`Identified ${spinnerSet.size} spinner(s) globally (>4 consecutive overs in any spell).`);
+  console.log(`Identified ${spinnerSet.size} spinner(s) globally (>5 ov spell in U14/U15 50-over; >4 ov spell in U13 & under).`);
 
   let teams = discoverLibraryTeams(repoRoot, {
     seasonFilter,

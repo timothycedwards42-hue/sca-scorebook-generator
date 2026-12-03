@@ -144,12 +144,26 @@ export function computeMaxSpellsInInnings(deliveries, resolveName = cleanPlayerN
 }
 
 /**
- * Scan all games in data/seasons/ and return a Set of normalized bowler names who have
- * bowled a spell of > 4 consecutive overs (i.e. >= 5 overs from one end) in any match.
- * Under Cricket Australia junior guidelines, pace bowlers are capped at 4 overs/spell,
- * so > 4 consecutive overs reliably identifies spinners across all their games.
+ * Determine the fast-bowler max spell length for a match under CA junior guidelines:
+ *   - U14 / U15+ (50-over formats: Moore Shield, Weblin Shield, etc.): 5 overs (>5 = spin)
+ *   - U13 and under (40-over / shorter formats: Gee, Creak, Cawsey, Cooper): 4 overs (>4 = spin)
  */
-export function buildGlobalSpinnerSet(repoRoot, { trackedConfig = null, minOversExclusive = 4 } = {}) {
+export function getPaceMaxSpellForMatch(game, teamSlug = '') {
+  const hay = `${teamSlug} ${game?.team || ''} ${game?.match?.grade || ''} ${game?.match?.comp || ''}`;
+  if (/\b(u\s*1[4-9]|1[4-9]s|moore|weblin|foster|peden|green\s*shield|50\s*over)/i.test(hay)) {
+    return 5;
+  }
+  const maxInnOvers = Math.max(0, ...(game?.innings || []).map(inn => Number(inn?.totalOvers) || 0));
+  if (maxInnOvers > 40) return 5;
+  return 4;
+}
+
+/**
+ * Scan all games in data/seasons/ and return a Set of normalized bowler names who have
+ * exceeded the fast-bowler max spell length in any match (>5 overs in U14/U15 50-over
+ * games; >4 overs in U13 & under 40-over games).
+ */
+export function buildGlobalSpinnerSet(repoRoot, { trackedConfig = null } = {}) {
   const cfg = trackedConfig || loadTrackedConfig(repoRoot);
   const aliasResolve = buildPlayerMatcher(cfg.players || [], true);
   const spinners = new Set();
@@ -165,6 +179,7 @@ export function buildGlobalSpinnerSet(repoRoot, { trackedConfig = null, minOvers
       for (const f of fs.readdirSync(tDir).filter(x => x.endsWith('.json'))) {
         try {
           const g = JSON.parse(fs.readFileSync(path.join(tDir, f), 'utf8'));
+          const paceMaxSpell = getPaceMaxSpellForMatch(g, teamSlug);
           const scNames = new Set();
           for (const r of [g.raw?.innings1, g.raw?.innings2]) {
             if (r?.scorecard) {
@@ -183,7 +198,7 @@ export function buildGlobalSpinnerSet(repoRoot, { trackedConfig = null, minOvers
           for (const inn of (g.innings || [])) {
             const spells = computeMaxSpellsInInnings(inn.deliveries, resolveName);
             for (const [bowler, maxOv] of spells.entries()) {
-              if (maxOv > minOversExclusive) {
+              if (maxOv > paceMaxSpell) {
                 spinners.add(normName(bowler));
               }
             }

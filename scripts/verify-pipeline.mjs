@@ -20,6 +20,7 @@ import {
   buildShortToFullMap,
   buildKeeperNameSet,
   computeMaxSpellsInInnings,
+  getPaceMaxSpellForMatch,
   buildGlobalSpinnerSet,
   loadTrackedConfig,
   discoverLibraryTeams
@@ -87,6 +88,10 @@ function runUnitTests() {
   assert.equal(spells.get('Spin Bowler'), 5);
   assert.equal(spells.get('Pace Bowler'), 4);
   assert.equal(spells.get('Two Spell Pace'), 3);
+  assert.equal(getPaceMaxSpellForMatch({ team: 'North Shore U13/1' }, 'north-shore-u13-1'), 4);
+  assert.equal(getPaceMaxSpellForMatch({ team: 'North Shore 14s', match: { grade: 'Moore Shield' } }, 'north-shore-14s'), 5);
+  assert.equal(getPaceMaxSpellForMatch({ team: 'Bankstown U15s' }, 'bankstown-u15s'), 5);
+  assert.equal(getPaceMaxSpellForMatch({ team: 'Custom 50 Over Team', innings: [{ totalOvers: 46 }] }, 'custom'), 5);
   console.log('PASS: Unit tests');
 }
 
