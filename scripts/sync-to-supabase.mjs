@@ -494,7 +494,7 @@ async function supabaseUpsert(baseUrl, serviceKey, table, onConflict, rows, { ba
   return true;
 }
 
-async function supabasePruneTeamStaleData(baseUrl, serviceKey, season, team, validMatchIds) {
+async function supabasePruneTeamStaleData(baseUrl, serviceKey, season, team, validMatchIds, validStatsRows = []) {
   if (!validMatchIds || validMatchIds.length === 0) return;
   const cleanBase = getSupabaseOrigin(baseUrl);
   const headers = buildSupabaseHeaders(serviceKey, 'return=minimal');
@@ -513,13 +513,49 @@ async function supabasePruneTeamStaleData(baseUrl, serviceKey, season, team, val
     }
   }
 
-  // 2. Prune empty stub rows in player_match_stats (e.g. legacy short-name stubs with 0 activity)
-  const stubDelUrl =
-    `${cleanBase}/rest/v1/player_match_stats` +
-    `?season=eq.${encodeURIComponent(season)}` +
-    `&team=eq.${encodeURIComponent(team)}` +
-    `&batted=eq.false&bowled=eq.false&catches=eq.0&run_outs=eq.0&stumpings=eq.0`;
-  await fetchWithRetry(stubDelUrl, { method: 'DELETE', headers }).catch(() => {});
+  // 2. Reconcile player_match_stats rows for this (season, team):
+  //    Deletes any orphaned/stale (match_key, player_name) rows (e.g. old un-aliased names like
+  //    "Theodore Edwards" after aliasing to "Theo Edwards", or legacy short-name stubs).
+  if (validStatsRows.length > 0) {
+    const pmsUrl = `${cleanBase}/rest/v1/player_match_stats?select=match_key,player_name&season=eq.${encodeURIComponent(season)}&team=eq.${encodeURIComponent(team)}&limit=10000`;
+    const pmsRes = await fetchWithRetry(pmsUrl, { headers });
+    if (pmsRes.ok) {
+      const existingRows = await pmsRes.json();
+      const validPairs = new Set(validStatsRows.map(r => `${r.match_key}:::${r.player_name}`));
+      const stalePlayersByName = new Set();
+      const stalePairs = [];
+      for (const ex of existingRows) {
+        if (!validPairs.has(`${ex.match_key}:::${ex.player_name}`)) {
+          stalePairs.push(ex);
+          stalePlayersByName.add(ex.player_name);
+        }
+      }
+      if (stalePairs.length > 0) {
+        // Fast path: if an entire player_name has zero valid rows for this (season, team), delete by player_name in 1 call
+        const validNames = new Set(validStatsRows.map(r => r.player_name));
+        const whollyStaleNames = [...stalePlayersByName].filter(n => !validNames.has(n));
+        for (const staleName of whollyStaleNames) {
+          const delUrl =
+            `${cleanBase}/rest/v1/player_match_stats` +
+            `?season=eq.${encodeURIComponent(season)}` +
+            `&team=eq.${encodeURIComponent(team)}` +
+            `&player_name=eq.${encodeURIComponent(staleName)}`;
+          const delRes = await fetchWithRetry(delUrl, { method: 'DELETE', headers });
+          if (delRes.ok) console.log(`  Pruned stale/aliased player "${staleName}" from ${season}/${team}`);
+        }
+        const whollyStaleSet = new Set(whollyStaleNames);
+        for (const pair of stalePairs) {
+          if (whollyStaleSet.has(pair.player_name)) continue;
+          const delUrl =
+            `${cleanBase}/rest/v1/player_match_stats` +
+            `?match_key=eq.${encodeURIComponent(pair.match_key)}` +
+            `&team=eq.${encodeURIComponent(team)}` +
+            `&player_name=eq.${encodeURIComponent(pair.player_name)}`;
+          await fetchWithRetry(delUrl, { method: 'DELETE', headers }).catch(() => {});
+        }
+      }
+    }
+  }
 }
 
 function getChangedTeamKeysSince(gitRef) {
@@ -610,7 +646,8 @@ async function main() {
         serviceKey,
         teamCfg.librarySeason,
         teamCfg.libraryTeam,
-        matches.map(m => m.id)
+        matches.map(m => m.id),
+        stats
       );
     }
 
