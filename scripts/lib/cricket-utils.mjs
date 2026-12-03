@@ -144,17 +144,26 @@ export function computeMaxSpellsInInnings(deliveries, resolveName = cleanPlayerN
 }
 
 /**
+ * Detect whether a match is Stage 1 junior cricket (pairs batting where batters
+ * keep batting after being dismissed, so multiple dismissals per innings are possible).
+ */
+export function isStage1Match(game, teamSlug = '') {
+  const hay = `${teamSlug} ${game?.team || ''} ${game?.match?.grade || ''} ${game?.match?.comp || ''} ${game?.match?.title || ''}`;
+  if (/\b(stage\s*1|s1)\b/i.test(hay)) return true;
+  if ((game?.innings || []).some(inn => Boolean(inn?.isStage1))) return true;
+  return false;
+}
+
+/**
  * Determine the fast-bowler max spell length for a match under CA junior guidelines:
  *   - T20 / 20-over / Stage 1 games: returns null (skip — T20s have no 40/50-over spell-cap signal)
  *   - U14 / U15+ (50-over formats: Moore Shield, Weblin Shield, etc.): 5 overs (>5 = spin)
  *   - U13 and under (40-over / 30-over formats: Gee, Creak, Cawsey, Cooper): 4 overs (>4 = spin)
  */
 export function getPaceMaxSpellForMatch(game, teamSlug = '') {
+  if (isStage1Match(game, teamSlug)) return null;
   const hay = `${teamSlug} ${game?.team || ''} ${game?.match?.grade || ''} ${game?.match?.comp || ''} ${game?.match?.title || ''} ${game?.match?.format || ''}`;
-  if (/\b(t20|twenty\s*20|20\/20|20\s*overs?|stage\s*1|s1)\b/i.test(hay)) {
-    return null;
-  }
-  if ((game?.innings || []).some(inn => Boolean(inn?.isStage1))) {
+  if (/\b(t20|twenty\s*20|20\/20|20\s*overs?)\b/i.test(hay)) {
     return null;
   }
   if (/\b(u\s*1[4-9]|1[4-9]s|moore|weblin|foster|peden|green\s*shield|50\s*over)/i.test(hay)) {
@@ -401,32 +410,150 @@ export function parseBowlerWicket(dismissal, keeperNamesSet = new Set()) {
   return null;
 }
 
-export function parsePlayhqWicketLine(line, keeperNamesSet = new Set()) {
-  const s = String(line || '').trim();
-  if (!s || /retired|run out/i.test(s)) return null;
+function parseBowlerBatterContext(prevLine) {
+  const p = String(prevLine || '').trim();
+  if (!p) return { bowler: '', batter: '' };
+  const m = p.match(/^(.+?)\s+to\s+(.+?)(?:\s*[:(]|$)/i);
+  if (!m) return { bowler: '', batter: '' };
+  return { bowler: cleanPlayerName(m[1]), batter: cleanPlayerName(m[2]) };
+}
 
-  let m = s.match(/was\s+caught\s+and\s+bowled\s+by\s+(.+?)(?:\s*\(|$)/i);
-  if (m) return { bowler: cleanPlayerName(m[1]), type: 'caught_and_bowled' };
+/**
+ * Parse a single PlayHQ or PlayCricket commentary wicket line (with optional preceding
+ * "<bowler> to <batter>" context line) into { batter, bowler, type, isBowlerWicket }.
+ * Returns null if the line is not a dismissal (e.g. retired not out, normal runs).
+ */
+export function parsePlayhqDismissalLine(line, keeperNamesSet = new Set(), prevLine = '') {
+  const s = String(line || '').trim();
+  if (!s || /\bretired\s+not\s+out\b/i.test(s)) return null;
+
+  // Format A: PlayCricket live commentary ("Out! Caught. T Hinchey to A Packwood : A Packwood dismissed")
+  let m = s.match(/^Out!\s*([^.]+)\.\s*(.+?)\s+to\s+(.+?)\s*:\s*(.+?)\s+dismissed\b/i);
+  if (m) {
+    const rawKind = m[1].trim().toLowerCase();
+    const bowler = cleanPlayerName(m[2]);
+    const striker = cleanPlayerName(m[3]);
+    const dismissed = cleanPlayerName(m[4]) || striker;
+    if (/caught\s*(&|and)\s*bowled/.test(rawKind)) {
+      return { batter: dismissed, bowler, type: 'caught_and_bowled', isBowlerWicket: true };
+    }
+    if (rawKind === 'caught') {
+      return { batter: dismissed, bowler, type: 'caught_field', isBowlerWicket: true };
+    }
+    if (rawKind === 'bowled') {
+      return { batter: dismissed, bowler, type: 'bowled', isBowlerWicket: true };
+    }
+    if (rawKind === 'lbw') {
+      return { batter: dismissed, bowler, type: 'lbw', isBowlerWicket: true };
+    }
+    if (rawKind === 'stumped') {
+      return { batter: dismissed, bowler, type: 'stumped', isBowlerWicket: true };
+    }
+    if (/hit\s*wicket/.test(rawKind)) {
+      return { batter: dismissed, bowler, type: 'hit_wicket', isBowlerWicket: true };
+    }
+    if (/run\s*out/.test(rawKind)) {
+      return { batter: dismissed, bowler: '', type: 'run_out', isBowlerWicket: false };
+    }
+    return { batter: dismissed, bowler: '', type: 'other', isBowlerWicket: false };
+  }
+
+  // Format B: PlayHQ descriptive commentary ("<Batter> [made X and] was <dismissal> ...")
+  const ctx = parseBowlerBatterContext(prevLine);
+  const batterMatch = s.match(/^(.+?)\s+(?:made\s+.+?\s+and\s+)?was\s+/i);
+  const batter = batterMatch ? cleanPlayerName(batterMatch[1]) : ctx.batter;
+
+  if (/\bwas\s+run\s+out\b/i.test(s)) {
+    return { batter, bowler: '', type: 'run_out', isBowlerWicket: false };
+  }
+
+  m = s.match(/was\s+caught\s+and\s+bowled\s+by\s+(.+?)(?:\s*\(|$)/i);
+  if (m) {
+    return { batter, bowler: cleanPlayerName(m[1]), type: 'caught_and_bowled', isBowlerWicket: true };
+  }
 
   m = s.match(/was\s+caught\s+by\s+(.+?)\s+(?:off|bowled\s+by)\s+(.+?)(?:\s*\(|$)/i);
   if (m) {
-    const isWk = /\(wk\)/i.test(m[1]) || keeperNamesSet.has(normName(m[1]));
-    return { bowler: cleanPlayerName(m[2]), type: isWk ? 'caught_behind' : 'caught_field' };
+    const catcher = cleanPlayerName(m[1]);
+    const bowler = cleanPlayerName(m[2]);
+    const isSelf = bowler && normName(catcher) === normName(bowler);
+    const isWk = /\(wk\)/i.test(m[1]) || keeperNamesSet.has(normName(catcher));
+    const type = isSelf ? 'caught_and_bowled' : (isWk ? 'caught_behind' : 'caught_field');
+    return { batter, bowler, type, isBowlerWicket: true };
+  }
+
+  // PlayHQ Stage 1 / standard format without "off <bowler>" — bowler comes from prevLine
+  m = s.match(/was\s+caught\s+by\s+(.+?)(?:\s+(?:on\s+a|with\s+\d)|\s*\(|$)/i);
+  if (m) {
+    const catcher = cleanPlayerName(m[1]);
+    const bowler = ctx.bowler;
+    const isSelf = bowler && normName(catcher) === normName(bowler);
+    const isWk = /\(wk\)/i.test(m[1]) || keeperNamesSet.has(normName(catcher));
+    const type = isSelf ? 'caught_and_bowled' : (isWk ? 'caught_behind' : 'caught_field');
+    return { batter, bowler, type, isBowlerWicket: true };
+  }
+
+  if (/\bwas\s+caught\b/i.test(s)) {
+    return { batter, bowler: ctx.bowler, type: 'caught_field', isBowlerWicket: true };
   }
 
   m = s.match(/was\s+stumped\s+by\s+(.+?)\s+(?:off|bowled\s+by)\s+(.+?)(?:\s*\(|$)/i);
-  if (m) return { bowler: cleanPlayerName(m[2]), type: 'stumped' };
+  if (m) {
+    return { batter, bowler: cleanPlayerName(m[2]), type: 'stumped', isBowlerWicket: true };
+  }
 
-  m = s.match(/was\s+lbw(?:\s+by|\s+off)?\s+(.+?)(?:\s*\(|$)/i);
-  if (m) return { bowler: cleanPlayerName(m[1]), type: 'lbw' };
+  m = s.match(/was\s+stumped\s+by\s+(.+?)(?:\s+(?:on\s+a|with\s+\d)|\s*\(|$)/i);
+  if (m) {
+    return { batter, bowler: ctx.bowler, type: 'stumped', isBowlerWicket: true };
+  }
 
-  m = s.match(/was\s+hit\s+wicket\s+(?:off|bowled\s+by)\s+(.+?)(?:\s*\(|$)/i);
-  if (m) return { bowler: cleanPlayerName(m[1]), type: 'hit_wicket' };
+  m = s.match(/was\s+lbw(?:\s+(?:by|off)\s+(.+?))?(?:\s*\(|$)/i);
+  if (m) {
+    const bowler = m[1] ? cleanPlayerName(m[1]) : ctx.bowler;
+    return { batter, bowler, type: 'lbw', isBowlerWicket: true };
+  }
+
+  m = s.match(/was\s+hit\s+wicket(?:\s+(?:off|bowled\s+by|by)\s+(.+?))?(?:\s*\(|$)/i);
+  if (m) {
+    const bowler = m[1] ? cleanPlayerName(m[1]) : ctx.bowler;
+    return { batter, bowler, type: 'hit_wicket', isBowlerWicket: true };
+  }
+
+  m = s.match(/^(.+?)\s+hit\s+(?:their|his|her)\s+wicket\b/i);
+  if (m) {
+    return { batter: cleanPlayerName(m[1]), bowler: ctx.bowler, type: 'hit_wicket', isBowlerWicket: true };
+  }
 
   m = s.match(/was\s+bowled\s+by\s+(.+?)(?:\s*\(|$)/i);
-  if (m) return { bowler: cleanPlayerName(m[1]), type: 'bowled' };
+  if (m) {
+    return { batter, bowler: cleanPlayerName(m[1]), type: 'bowled', isBowlerWicket: true };
+  }
 
   return null;
+}
+
+/**
+ * Backwards-compatible wrapper returning only bowler-credited wickets ({ bowler, type }).
+ */
+export function parsePlayhqWicketLine(line, keeperNamesSet = new Set(), prevLine = '') {
+  const ev = parsePlayhqDismissalLine(line, keeperNamesSet, prevLine);
+  if (!ev || !ev.isBowlerWicket || !ev.bowler) return null;
+  return { bowler: ev.bowler, type: ev.type };
+}
+
+/**
+ * Parse all dismissal events from a PlayHQ / PlayCricket commentary block,
+ * automatically tracking preceding "<bowler> to <batter>" lines.
+ */
+export function parsePlayhqDismissalEvents(playhqText, keeperNamesSet = new Set()) {
+  const lines = String(playhqText || '').split(/\r?\n/);
+  const events = [];
+  for (let i = 0; i < lines.length; i++) {
+    const prev = i > 0 ? lines[i - 1] : '';
+    const ev = parsePlayhqDismissalLine(lines[i], keeperNamesSet, prev);
+    if (ev) events.push(ev);
+  }
+  return events;
 }
 
 export function classifyBatterDismissal(dismissal, notOut, didNotBat, oppKeeperNamesSet = new Set()) {

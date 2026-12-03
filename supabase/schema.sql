@@ -43,6 +43,8 @@ create table if not exists public.player_match_stats (
   dismissal text not null default '',
   dismissal_type text not null default '',
   not_out boolean not null default false,
+  times_out integer not null default 0,
+  dismissals_detail jsonb not null default '{}'::jsonb,
 
   -- Bowling
   bowled boolean not null default false,
@@ -88,7 +90,9 @@ alter table public.player_match_stats
   add column if not exists dot_balls_bowled integer not null default 0,
   add column if not exists wickets_detail jsonb not null default '{}'::jsonb,
   add column if not exists dismissal_type text not null default '',
-  add column if not exists bowling_type text not null default '';
+  add column if not exists bowling_type text not null default '',
+  add column if not exists times_out integer not null default 0,
+  add column if not exists dismissals_detail jsonb not null default '{}'::jsonb;
 
 create index if not exists idx_pms_season_bowling_type
   on public.player_match_stats (season, bowling_type);
@@ -110,10 +114,10 @@ select
   coalesce(sum(fours) filter (where batted), 0)::integer as fours,
   coalesce(sum(sixes) filter (where batted), 0)::integer as sixes,
   case
-    when count(*) filter (where batted and not not_out) > 0
+    when coalesce(sum(times_out) filter (where batted), 0) > 0
       then round(
         (sum(runs) filter (where batted))::numeric
-        / (count(*) filter (where batted and not not_out))::numeric,
+        / (sum(times_out) filter (where batted))::numeric,
         2
       )
     else null
@@ -182,7 +186,8 @@ select
     when bool_or(bowling_type = 'spin') then 'spin'
     when bool_or(bowled) then 'pace'
     else ''
-  end as bowling_type
+  end as bowling_type,
+  coalesce(sum(times_out) filter (where batted), 0)::integer as times_out
 from public.player_match_stats
 group by season, team, player_name;
 

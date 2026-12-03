@@ -24,9 +24,10 @@ import {
   oversToBalls,
   teamNameMatches,
   inferCompetitionLevel,
+  isStage1Match,
   parseScorecardText,
   parseBowlerWicket,
-  parsePlayhqWicketLine,
+  parsePlayhqDismissalEvents,
   classifyBatterDismissal,
   buildPlayerMatcher,
   buildShortToFullMap,
@@ -45,7 +46,7 @@ function getArg(argv, flag, fallback = '') {
   return (idx !== -1 && argv[idx + 1]) ? argv[idx + 1].trim() : fallback;
 }
 
-function extractInningsAndDeliveries(game, matchKey, season, nameResolver, spinnerSet = new Set()) {
+function extractInningsAndDeliveries(game, matchKey, season, nameResolver, spinnerSet = new Set(), isStage1 = false) {
   const inningsRows = [];
   const deliveryRows = [];
   const rawArr = [game.raw?.innings1, game.raw?.innings2];
@@ -78,7 +79,7 @@ function extractInningsAndDeliveries(game, matchKey, season, nameResolver, spinn
       no_balls: Number(extras.noBalls) || 0,
       penalty_extras: Number(extras.penalty) || 0,
       total_extras: Number(extras.total) || 0,
-      is_stage_1: Boolean(inn?.isStage1),
+      is_stage_1: Boolean(inn?.isStage1) || Boolean(isStage1),
       raw_scorecard: String(rawInn?.scorecard || '')
     });
 
@@ -186,6 +187,8 @@ export function extractTeamData(teamCfg, defaultPlayers, opts = {}) {
           dismissal: '',
           dismissal_type: '',
           not_out: false,
+          times_out: 0,
+          dismissals_detail: {},
           bowled: false,
           bowling_type: '',
           overs: '0',
@@ -251,6 +254,10 @@ export function extractTeamData(teamCfg, defaultPlayers, opts = {}) {
           row.dismissal = b.dismissal;
           row.dismissal_type = classifyBatterDismissal(b.dismissal, b.notOut, !b.batted, oppKeepers);
           row.not_out = b.notOut;
+          row.times_out = (b.batted && !b.notOut) ? 1 : 0;
+          if (row.times_out === 1 && row.dismissal_type && row.dismissal_type !== 'not_out' && row.dismissal_type !== 'did_not_bat') {
+            row.dismissals_detail = { [row.dismissal_type]: 1 };
+          }
         }
       }
       if (isOurBowling) {
@@ -302,34 +309,64 @@ export function extractTeamData(teamCfg, defaultPlayers, opts = {}) {
       return mapped || cleaned;
     };
 
-    // Pass 2: attribute opposition dismissals to bowler wickets_detail (using full-name resolver)
-    for (const { rInn, parsed, isOurBowling } of parsedInningsList) {
-      if (!isOurBowling) continue;
-      const keeperNames = buildKeeperNameSet(parsed.fielders);
-      for (const oppBat of parsed.batters) {
-        const wkt = parseBowlerWicket(oppBat.dismissal, keeperNames);
-        if (!wkt) continue;
-        const canon = resolveOurExisting(wkt.bowler);
-        if (!canon) continue;
-        const row = getRow(canon);
-        row.wickets_detail[wkt.type] = (row.wickets_detail[wkt.type] || 0) + 1;
-      }
-      if (rInn.playhqText) {
-        const textWktsByBowler = new Map();
-        for (const ln of rInn.playhqText.split(/\r?\n/)) {
-          const wkt = parsePlayhqWicketLine(ln, keeperNames);
+    // Pass 2: attribute opposition dismissals to bowler wickets_detail AND Stage 1 batting dismissals
+    const stage1 = isStage1Match(game, teamSlug);
+    for (const { rInn, parsed, isOurBatting, isOurBowling } of parsedInningsList) {
+      if (isOurBowling) {
+        const keeperNames = buildKeeperNameSet(parsed.fielders);
+        for (const oppBat of parsed.batters) {
+          const wkt = parseBowlerWicket(oppBat.dismissal, keeperNames);
           if (!wkt) continue;
           const canon = resolveOurExisting(wkt.bowler);
           if (!canon) continue;
-          if (!textWktsByBowler.has(canon)) textWktsByBowler.set(canon, {});
-          const map = textWktsByBowler.get(canon);
-          map[wkt.type] = (map[wkt.type] || 0) + 1;
-        }
-        for (const [canon, detail] of textWktsByBowler.entries()) {
           const row = getRow(canon);
-          if (Object.keys(row.wickets_detail).length === 0) {
-            row.wickets_detail = detail;
+          row.wickets_detail[wkt.type] = (row.wickets_detail[wkt.type] || 0) + 1;
+        }
+        if (rInn.playhqText) {
+          const textWktsByBowler = new Map();
+          for (const ev of parsePlayhqDismissalEvents(rInn.playhqText, keeperNames)) {
+            if (!ev.isBowlerWicket || !ev.bowler) continue;
+            const canon = resolveOurExisting(ev.bowler);
+            if (!canon) continue;
+            if (!textWktsByBowler.has(canon)) textWktsByBowler.set(canon, {});
+            const map = textWktsByBowler.get(canon);
+            map[ev.type] = (map[ev.type] || 0) + 1;
           }
+          for (const [canon, detail] of textWktsByBowler.entries()) {
+            const row = getRow(canon);
+            if (Object.keys(row.wickets_detail).length === 0) {
+              row.wickets_detail = detail;
+            }
+          }
+        }
+      }
+
+      // Stage 1 pairs batting: batters keep batting after getting out, so scorecard shows "retired not out".
+      // Extract actual per-batter dismissals from PlayHQ / PlayCricket ball-by-ball commentary.
+      if (isOurBatting && stage1 && rInn.playhqText) {
+        const oppKeepers = buildKeeperNameSet(parsed.fielders);
+        const batDismByPlayer = new Map();
+        for (const ev of parsePlayhqDismissalEvents(rInn.playhqText, oppKeepers)) {
+          if (!ev.batter) continue;
+          const canon = resolveOurExisting(ev.batter);
+          if (!canon) continue;
+          if (!batDismByPlayer.has(canon)) batDismByPlayer.set(canon, { total: 0, detail: {} });
+          const entry = batDismByPlayer.get(canon);
+          entry.total += 1;
+          entry.detail[ev.type] = (entry.detail[ev.type] || 0) + 1;
+        }
+        for (const [canon, { total, detail }] of batDismByPlayer.entries()) {
+          const row = getRow(canon);
+          if (!row.batted || total <= 0) continue;
+          row.times_out = total;
+          row.dismissals_detail = detail;
+          row.not_out = false;
+          const sortedTypes = Object.entries(detail).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+          row.dismissal_type = sortedTypes[0][0];
+          const summary = sortedTypes
+            .map(([t, c]) => (c > 1 ? `${t.replace(/_/g, ' ')} x${c}` : t.replace(/_/g, ' ')))
+            .join(', ');
+          row.dismissal = `${summary} (Stage 1)`;
         }
       }
     }
@@ -350,6 +387,7 @@ export function extractTeamData(teamCfg, defaultPlayers, opts = {}) {
             row.sixes = b.sixes || 0;
             row.not_out = Boolean(b.notOut);
             row.dismissal_type = b.notOut ? 'not_out' : '';
+            row.times_out = b.notOut ? 0 : 1;
           });
         }
         if (teamNameMatches(inn.against, teamCfg.libraryTeam)) {
@@ -406,7 +444,7 @@ export function extractTeamData(teamCfg, defaultPlayers, opts = {}) {
     }
 
     if (!opts.skipInnings) {
-      const { inningsRows, deliveryRows } = extractInningsAndDeliveries(game, matchKey, teamCfg.librarySeason, resolveDeliveryName, spinnerSet);
+      const { inningsRows, deliveryRows } = extractInningsAndDeliveries(game, matchKey, teamCfg.librarySeason, resolveDeliveryName, spinnerSet, stage1);
       innings.push(...inningsRows);
       if (!opts.skipDeliveries) deliveries.push(...deliveryRows);
     }
@@ -481,6 +519,11 @@ async function supabaseUpsert(baseUrl, serviceKey, table, onConflict, rows, { ba
       if (table === 'player_match_stats' && txt.includes('bowling_type')) {
         const stripped = rows.map(({ bowling_type, ...rest }) => rest);
         console.warn('[WARN] player_match_stats.bowling_type not in Supabase yet — retrying without it.');
+        return supabaseUpsert(baseUrl, serviceKey, table, onConflict, stripped, { batchSize, optional });
+      }
+      if (table === 'player_match_stats' && (txt.includes('times_out') || txt.includes('dismissals_detail'))) {
+        const stripped = rows.map(({ times_out, dismissals_detail, ...rest }) => rest);
+        console.warn('[WARN] player_match_stats.times_out / dismissals_detail not in Supabase yet — retrying without them.');
         return supabaseUpsert(baseUrl, serviceKey, table, onConflict, stripped, { batchSize, optional });
       }
       if (table === 'deliveries' && txt.includes('bowler_type')) {

@@ -14,8 +14,10 @@ import {
   cleanPlayerName,
   oversToBalls,
   inferCompetitionLevel,
+  isStage1Match,
   parseScorecardText,
   parseBowlerWicket,
+  parsePlayhqDismissalEvents,
   classifyBatterDismissal,
   buildShortToFullMap,
   buildKeeperNameSet,
@@ -94,6 +96,30 @@ function runUnitTests() {
   assert.equal(getPaceMaxSpellForMatch({ team: 'Custom 50 Over Team', innings: [{ totalOvers: 46 }] }, 'custom'), 5);
   assert.equal(getPaceMaxSpellForMatch({ team: 'Mosman U14/15 Border', match: { grade: 'Saturday 3.30pm U15 S3 20 Over' } }, 'mosman-u14-15-border'), null);
   assert.equal(getPaceMaxSpellForMatch({ team: 'Mosman U10 Boland', match: { grade: 'Saturday U10 North Stage 1' } }, 'mosman-u10-boland'), null);
+  assert.equal(isStage1Match({ team: 'Mosman U10 Boland', match: { grade: 'Saturday U10 North Stage 1' } }, 'mosman-u10-boland'), true);
+  assert.equal(isStage1Match({ team: 'North Shore U13/1' }, 'north-shore-u13-1'), false);
+
+  // Stage 1 PlayHQ & PlayCricket commentary dismissal parsing (caught w/ prevLine, hit their wicket, Out! format, run out)
+  const samplePhq = [
+    'Henry Corbett to Evan Day',
+    'Evan Day was caught by Gustaaf Rots',
+    'Theodore Edwards to Jonathan Abboud',
+    'Jonathan Abboud hit their wicket',
+    'Nicholas Susans to Harry Engelbrecht',
+    'Harry Engelbrecht was caught by Nicholas Susans',
+    'Austin Carroll to Gustaaf Rots',
+    'Gustaaf Rots made 1 run and was run out by Austin Carroll',
+    'Out! Caught. T Hinchey to A Packwood : A Packwood dismissed',
+    'Out! Run Out. N Barry to T Hinchey : A Varma dismissed'
+  ].join('\n');
+  const phqEvents = parsePlayhqDismissalEvents(samplePhq, new Set(['gustaaf rots']));
+  assert.equal(phqEvents.length, 6);
+  assert.deepEqual(phqEvents[0], { batter: 'Evan Day', bowler: 'Henry Corbett', type: 'caught_behind', isBowlerWicket: true });
+  assert.deepEqual(phqEvents[1], { batter: 'Jonathan Abboud', bowler: 'Theodore Edwards', type: 'hit_wicket', isBowlerWicket: true });
+  assert.deepEqual(phqEvents[2], { batter: 'Harry Engelbrecht', bowler: 'Nicholas Susans', type: 'caught_and_bowled', isBowlerWicket: true });
+  assert.deepEqual(phqEvents[3], { batter: 'Gustaaf Rots', bowler: '', type: 'run_out', isBowlerWicket: false });
+  assert.deepEqual(phqEvents[4], { batter: 'A Packwood', bowler: 'T Hinchey', type: 'caught_field', isBowlerWicket: true });
+  assert.deepEqual(phqEvents[5], { batter: 'A Varma', bowler: '', type: 'run_out', isBowlerWicket: false });
   console.log('PASS: Unit tests');
 }
 
