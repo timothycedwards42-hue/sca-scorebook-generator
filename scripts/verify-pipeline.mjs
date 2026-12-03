@@ -19,6 +19,8 @@ import {
   classifyBatterDismissal,
   buildShortToFullMap,
   buildKeeperNameSet,
+  computeMaxSpellsInInnings,
+  buildGlobalSpinnerSet,
   loadTrackedConfig,
   discoverLibraryTeams
 } from './lib/cricket-utils.mjs';
@@ -74,6 +76,17 @@ function runUnitTests() {
   assert.equal(parsed.batters[1].runs, 32);
   assert.equal(parsed.batters[1].notOut, true);
   assert.equal(parsed.bowlers.length, 1); // 0-over Non Bowler omitted
+
+  // Spell-length spinner detection (>4 consecutive overs from one end = spin, <=4 = pace)
+  const testDelivs = [
+    ...[1, 3, 5, 7, 9].map(over => ({ over, bowler: 'Spin Bowler' })),
+    ...[2, 4, 6, 8].map(over => ({ over, bowler: 'Pace Bowler' })),
+    ...[10, 12, 14, 20, 22, 24].map(over => ({ over, bowler: 'Two Spell Pace' }))
+  ];
+  const spells = computeMaxSpellsInInnings(testDelivs);
+  assert.equal(spells.get('Spin Bowler'), 5);
+  assert.equal(spells.get('Pace Bowler'), 4);
+  assert.equal(spells.get('Two Spell Pace'), 3);
   console.log('PASS: Unit tests');
 }
 
@@ -149,9 +162,15 @@ function verifyLibraryAndExtraction() {
   assert.ok(asherBowlDots > 100, `Asher Augustine dot_balls_bowled should be >100, got ${asherBowlDots}`);
   assert.equal(ns12Data.stats.filter(r => r.player_name === 'A Augustine').length, 0, 'A Augustine short-name stub leaked!');
 
-  const ns13Data = extractTeamData(ns13, cfg.players || [], { syncAllPlayers: true });
+  const ns13Data = extractTeamData(ns13, cfg.players || [], { syncAllPlayers: true, spinnerSet: buildGlobalSpinnerSet(repoRoot, { trackedConfig: cfg }) });
   const romanRows = ns13Data.stats.filter(r => r.player_name === 'Roman Edwards');
   assert.ok(romanRows.some(r => r.dismissal_type === 'bowled'), 'Roman Edwards bowled dismissal_type missing');
+  const rayaanRows = ns13Data.stats.filter(r => r.player_name === 'Rayaan Bhandari');
+  const harveyRows = ns13Data.stats.filter(r => r.player_name === 'Harvey Atkinson');
+  assert.ok(rayaanRows.length > 0 && rayaanRows.every(r => r.bowling_type === 'spin'), 'Rayaan Bhandari should be classified as spin in all games');
+  assert.ok(harveyRows.length > 0 && harveyRows.every(r => r.bowling_type === 'pace'), 'Harvey Atkinson should be classified as pace in all games');
+  assert.ok(ns13Data.deliveries.some(d => d.bowler_name === 'Rayaan Bhandari' && d.bowler_type === 'spin'), 'Rayaan deliveries should be marked spin');
+  assert.ok(ns13Data.deliveries.some(d => d.bowler_name === 'Harvey Atkinson' && d.bowler_type === 'pace'), 'Harvey deliveries should be marked pace');
 
   const fullPct = checkedDeliveries > 0 ? ((fullNameDeliveries * 100) / checkedDeliveries).toFixed(1) : '0.0';
   console.log(

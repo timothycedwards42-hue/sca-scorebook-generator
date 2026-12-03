@@ -101,6 +101,101 @@ export function inferCompetitionLevel({ club = '', comp = '', grade = '', team =
 }
 
 /**
+ * Compute each bowler's longest consecutive spell (in overs bowled from one end,
+ * i.e. consecutive over numbers differing by 2) within a single innings.
+ */
+export function computeMaxSpellsInInnings(deliveries, resolveName = cleanPlayerName) {
+  const seenOver = new Map();
+  for (const d of (deliveries || [])) {
+    if (!d.bowler || !d.over) continue;
+    const ov = Number(d.over);
+    if (!Number.isFinite(ov) || ov <= 0) continue;
+    const bowler = resolveName(d.bowler);
+    if (!bowler) continue;
+    if (!seenOver.has(ov)) seenOver.set(ov, new Map());
+    const counts = seenOver.get(ov);
+    counts.set(bowler, (counts.get(bowler) || 0) + 1);
+  }
+
+  const oversByBowler = new Map();
+  for (const [ov, counts] of seenOver.entries()) {
+    // Majority bowler for that over (handles rare mid-over injury replacements)
+    const topBowler = [...counts.entries()].sort((a, b) => b[1] - a[1])[0][0];
+    if (!oversByBowler.has(topBowler)) oversByBowler.set(topBowler, []);
+    oversByBowler.get(topBowler).push(ov);
+  }
+
+  const maxSpell = new Map();
+  for (const [bowler, overs] of oversByBowler.entries()) {
+    overs.sort((a, b) => a - b);
+    let best = 1;
+    let cur = 1;
+    for (let i = 1; i < overs.length; i++) {
+      if (overs[i] - overs[i - 1] === 2) {
+        cur++;
+        if (cur > best) best = cur;
+      } else if (overs[i] !== overs[i - 1]) {
+        cur = 1;
+      }
+    }
+    maxSpell.set(bowler, best);
+  }
+  return maxSpell;
+}
+
+/**
+ * Scan all games in data/seasons/ and return a Set of normalized bowler names who have
+ * bowled a spell of > 4 consecutive overs (i.e. >= 5 overs from one end) in any match.
+ * Under Cricket Australia junior guidelines, pace bowlers are capped at 4 overs/spell,
+ * so > 4 consecutive overs reliably identifies spinners across all their games.
+ */
+export function buildGlobalSpinnerSet(repoRoot, { trackedConfig = null, minOversExclusive = 4 } = {}) {
+  const cfg = trackedConfig || loadTrackedConfig(repoRoot);
+  const aliasResolve = buildPlayerMatcher(cfg.players || [], true);
+  const spinners = new Set();
+  const seasonsRoot = path.join(repoRoot, 'data', 'seasons');
+  if (!fs.existsSync(seasonsRoot)) return spinners;
+
+  for (const season of fs.readdirSync(seasonsRoot).filter(s => !s.startsWith('.'))) {
+    const sDir = path.join(seasonsRoot, season);
+    if (!fs.statSync(sDir).isDirectory()) continue;
+    for (const teamSlug of fs.readdirSync(sDir).filter(t => !t.startsWith('.'))) {
+      const tDir = path.join(sDir, teamSlug);
+      if (!fs.statSync(tDir).isDirectory()) continue;
+      for (const f of fs.readdirSync(tDir).filter(x => x.endsWith('.json'))) {
+        try {
+          const g = JSON.parse(fs.readFileSync(path.join(tDir, f), 'utf8'));
+          const scNames = new Set();
+          for (const r of [g.raw?.innings1, g.raw?.innings2]) {
+            if (r?.scorecard) {
+              const p = parseScorecardText(r.scorecard);
+              for (const b of p.batters) scNames.add(aliasResolve(b.name));
+              for (const bw of p.bowlers) scNames.add(aliasResolve(bw.name));
+            }
+          }
+          const sMap = buildShortToFullMap(scNames);
+          const resolveName = (raw) => {
+            const c = aliasResolve(raw);
+            if (!c) return '';
+            if (scNames.has(c)) return c;
+            return sMap.get(normName(c)) || c;
+          };
+          for (const inn of (g.innings || [])) {
+            const spells = computeMaxSpellsInInnings(inn.deliveries, resolveName);
+            for (const [bowler, maxOv] of spells.entries()) {
+              if (maxOv > minOversExclusive) {
+                spinners.add(normName(bowler));
+              }
+            }
+          }
+        } catch {}
+      }
+    }
+  }
+  return spinners;
+}
+
+/**
  * Parse a PlayCricket scraped scorecard string into { batters, bowlers, fielders }.
  */
 export function parseScorecardText(scText) {

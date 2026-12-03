@@ -46,6 +46,7 @@ create table if not exists public.player_match_stats (
 
   -- Bowling
   bowled boolean not null default false,
+  bowling_type text not null default '',
   overs text not null default '0',
   balls_bowled integer not null default 0,
   dot_balls_bowled integer not null default 0,
@@ -86,7 +87,11 @@ alter table public.player_match_stats
   add column if not exists dot_balls_faced integer not null default 0,
   add column if not exists dot_balls_bowled integer not null default 0,
   add column if not exists wickets_detail jsonb not null default '{}'::jsonb,
-  add column if not exists dismissal_type text not null default '';
+  add column if not exists dismissal_type text not null default '',
+  add column if not exists bowling_type text not null default '';
+
+create index if not exists idx_pms_season_bowling_type
+  on public.player_match_stats (season, bowling_type);
 
 -- 3. Live season-aggregated view per player
 create or replace view public.player_season_stats as
@@ -172,7 +177,12 @@ select
   coalesce(sum((wickets_detail->>'caught_behind')::integer), 0)::integer as wickets_caught_behind,
   coalesce(sum((wickets_detail->>'caught_and_bowled')::integer), 0)::integer as wickets_caught_and_bowled,
   coalesce(sum((wickets_detail->>'stumped')::integer), 0)::integer as wickets_stumped,
-  coalesce(sum((wickets_detail->>'hit_wicket')::integer), 0)::integer as wickets_hit_wicket
+  coalesce(sum((wickets_detail->>'hit_wicket')::integer), 0)::integer as wickets_hit_wicket,
+  case
+    when bool_or(bowling_type = 'spin') then 'spin'
+    when bool_or(bowled) then 'pace'
+    else ''
+  end as bowling_type
 from public.player_match_stats
 group by season, team, player_name;
 
@@ -204,4 +214,19 @@ drop policy if exists "Public can read player_match_stats" on public.player_matc
 create policy "Public can read player_match_stats"
   on public.player_match_stats for select
   to anon
+  using (true);
+
+-- 5. Optional canonical player name aliases (e.g. 'R Edwards' -> 'Roman Edwards', 'Thomas Brownie' -> 'Tom Brownie')
+create table if not exists public.player_aliases (
+  alias_name text primary key,
+  canonical_name text not null,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.player_aliases enable row level security;
+
+drop policy if exists "Public can read player_aliases" on public.player_aliases;
+create policy "Public can read player_aliases"
+  on public.player_aliases for select
+  to anon, authenticated
   using (true);

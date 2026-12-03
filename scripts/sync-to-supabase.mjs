@@ -31,6 +31,7 @@ import {
   buildPlayerMatcher,
   buildShortToFullMap,
   buildKeeperNameSet,
+  buildGlobalSpinnerSet,
   loadTrackedConfig,
   discoverLibraryTeams
 } from './lib/cricket-utils.mjs';
@@ -44,7 +45,7 @@ function getArg(argv, flag, fallback = '') {
   return (idx !== -1 && argv[idx + 1]) ? argv[idx + 1].trim() : fallback;
 }
 
-function extractInningsAndDeliveries(game, matchKey, season, nameResolver) {
+function extractInningsAndDeliveries(game, matchKey, season, nameResolver, spinnerSet = new Set()) {
   const inningsRows = [];
   const deliveryRows = [];
   const rawArr = [game.raw?.innings1, game.raw?.innings2];
@@ -84,6 +85,7 @@ function extractInningsAndDeliveries(game, matchKey, season, nameResolver) {
     const delivs = Array.isArray(inn?.deliveries) ? inn.deliveries : [];
     for (let i = 0; i < delivs.length; i++) {
       const d = delivs[i];
+      const resolvedBowler = nameResolver(d.bowler || '');
       deliveryRows.push({
         match_key: matchKey,
         innings_number: inningsNumber,
@@ -94,7 +96,8 @@ function extractInningsAndDeliveries(game, matchKey, season, nameResolver) {
         over_number: Number(d.over) || 0,
         ball_label: String(d.ball || ''),
         score_after: String(d.score || ''),
-        bowler_name: nameResolver(d.bowler || ''),
+        bowler_name: resolvedBowler,
+        bowler_type: spinnerSet.has(normName(resolvedBowler)) ? 'spin' : 'pace',
         batter_name: nameResolver(d.batter || ''),
         batter_runs: Number(d.batterRuns) || 0,
         wide_runs: Number(d.wideRuns) || 0,
@@ -184,6 +187,7 @@ export function extractTeamData(teamCfg, defaultPlayers, opts = {}) {
           dismissal_type: '',
           not_out: false,
           bowled: false,
+          bowling_type: '',
           overs: '0',
           balls_bowled: 0,
           dot_balls_bowled: 0,
@@ -387,7 +391,8 @@ export function extractTeamData(teamCfg, defaultPlayers, opts = {}) {
       }
     }
 
-    // Guardrail clamps: never exceed scorecard balls faced/bowled on occasional PlayHQ scorer drift
+    // Guardrail clamps + spin/pace classification across all games
+    const spinnerSet = opts.spinnerSet || new Set();
     for (const row of perPlayer.values()) {
       if (row.batted && row.balls > 0 && row.dot_balls_faced > row.balls) {
         row.dot_balls_faced = row.balls;
@@ -395,11 +400,13 @@ export function extractTeamData(teamCfg, defaultPlayers, opts = {}) {
       if (row.bowled && row.balls_bowled > 0 && row.dot_balls_bowled > row.balls_bowled) {
         row.dot_balls_bowled = row.balls_bowled;
       }
+      const isSpinner = spinnerSet.has(normName(row.player_name));
+      row.bowling_type = isSpinner ? 'spin' : (row.bowled ? 'pace' : '');
       stats.push(row);
     }
 
     if (!opts.skipInnings) {
-      const { inningsRows, deliveryRows } = extractInningsAndDeliveries(game, matchKey, teamCfg.librarySeason, resolveDeliveryName);
+      const { inningsRows, deliveryRows } = extractInningsAndDeliveries(game, matchKey, teamCfg.librarySeason, resolveDeliveryName, spinnerSet);
       innings.push(...inningsRows);
       if (!opts.skipDeliveries) deliveries.push(...deliveryRows);
     }
@@ -465,10 +472,20 @@ async function supabaseUpsert(baseUrl, serviceKey, table, onConflict, rows, { ba
         console.warn(`[WARN] Skipping optional table "${table}" (run supabase/explorer-schema.sql first).`);
         return false;
       }
-      // Graceful fallback if matches.competition_level column hasn't been added in Supabase yet
+      // Graceful fallback if optional newer columns haven't been migrated in Supabase yet
       if (table === 'matches' && (txt.includes('competition_level') || txt.includes('PGRST204'))) {
         const stripped = rows.map(({ competition_level, ...rest }) => rest);
         console.warn('[WARN] matches.competition_level not in Supabase yet — retrying without it.');
+        return supabaseUpsert(baseUrl, serviceKey, table, onConflict, stripped, { batchSize, optional });
+      }
+      if (table === 'player_match_stats' && txt.includes('bowling_type')) {
+        const stripped = rows.map(({ bowling_type, ...rest }) => rest);
+        console.warn('[WARN] player_match_stats.bowling_type not in Supabase yet — retrying without it.');
+        return supabaseUpsert(baseUrl, serviceKey, table, onConflict, stripped, { batchSize, optional });
+      }
+      if (table === 'deliveries' && txt.includes('bowler_type')) {
+        const stripped = rows.map(({ bowler_type, ...rest }) => rest);
+        console.warn('[WARN] deliveries.bowler_type not in Supabase yet — retrying without it.');
         return supabaseUpsert(baseUrl, serviceKey, table, onConflict, stripped, { batchSize, optional });
       }
       throw new Error(`Supabase upsert into ${table} failed (${res.status}): ${txt}`);
@@ -536,6 +553,8 @@ async function main() {
   const cfg = loadTrackedConfig(repoRoot);
   const defaultPlayers = Array.isArray(cfg.players) ? cfg.players : [];
   const syncAllPlayers = syncAll || cfg.syncAllPlayers !== false;
+  const spinnerSet = buildGlobalSpinnerSet(repoRoot, { trackedConfig: cfg });
+  console.log(`Identified ${spinnerSet.size} spinner(s) globally (>4 consecutive overs in any spell).`);
 
   let teams = discoverLibraryTeams(repoRoot, {
     seasonFilter,
@@ -567,7 +586,8 @@ async function main() {
     const teamCfg = teams[i];
     const { matches, innings, stats, deliveries } = extractTeamData(teamCfg, defaultPlayers, {
       skipDeliveries,
-      syncAllPlayers
+      syncAllPlayers,
+      spinnerSet
     });
     totalMatches += matches.length;
     totalInnings += innings.length;

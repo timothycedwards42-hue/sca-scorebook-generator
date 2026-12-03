@@ -45,6 +45,7 @@ create table if not exists public.deliveries (
   ball_label text not null default '',
   score_after text not null default '',
   bowler_name text not null default '',
+  bowler_type text not null default 'pace',
   batter_name text not null default '',
   batter_runs smallint not null default 0,
   wide_runs smallint not null default 0,
@@ -64,6 +65,12 @@ create index if not exists idx_deliveries_season_bowler
   on public.deliveries (season, bowler_name);
 create index if not exists idx_deliveries_match_over
   on public.deliveries (match_key, innings_number, over_number);
+
+alter table public.deliveries
+  add column if not exists bowler_type text not null default 'pace';
+
+create index if not exists idx_deliveries_season_bowler_type
+  on public.deliveries (season, bowler_type);
 
 -- Fuzzy trigram indexes for fast ILIKE / similarity() searches at 10k+ games
 create index if not exists idx_matches_team_trgm
