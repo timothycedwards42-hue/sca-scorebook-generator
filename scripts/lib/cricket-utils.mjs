@@ -207,7 +207,14 @@ export function buildGlobalSpinnerSet(repoRoot, { trackedConfig = null } = {}) {
           }
           const sMap = buildShortToFullMap(scNames);
           const resolveName = (raw) => {
-            const c = aliasResolve(raw);
+            const rawClean = cleanPlayerName(raw);
+            if (!rawClean) return '';
+            // Resolve short names against this match's own scorecard FIRST before global aliases
+            // (prevents e.g. another team's "T Edwards" / Tom Edwards from aliasing to "Theo Edwards")
+            const fromCard = sMap.get(normName(rawClean));
+            if (fromCard) return fromCard;
+            if (scNames.has(rawClean)) return rawClean;
+            const c = aliasResolve(rawClean);
             if (!c) return '';
             if (scNames.has(c)) return c;
             return sMap.get(normName(c)) || c;

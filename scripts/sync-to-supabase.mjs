@@ -293,7 +293,11 @@ export function extractTeamData(teamCfg, defaultPlayers, opts = {}) {
     const allShortMap = buildShortToFullMap(allScorecardNames);
 
     const resolveOurExisting = (rawName) => {
-      const canon = resolvePlayer(rawName);
+      const rawClean = cleanPlayerName(rawName);
+      if (!rawClean) return null;
+      const fromCard = teamShortMap.get(normName(rawClean));
+      if (fromCard && perPlayer.has(fromCard)) return fromCard;
+      const canon = resolvePlayer(rawClean);
       if (!canon) return null;
       if (perPlayer.has(canon)) return canon;
       const mapped = teamShortMap.get(normName(canon));
@@ -302,7 +306,13 @@ export function extractTeamData(teamCfg, defaultPlayers, opts = {}) {
     };
 
     const resolveDeliveryName = (rawName) => {
-      const cleaned = resolveAnyAlias(rawName);
+      const rawClean = cleanPlayerName(rawName);
+      if (!rawClean) return '';
+      // Resolve against this match's own scorecard first to avoid short-name alias collisions across teams
+      const fromCard = allShortMap.get(normName(rawClean));
+      if (fromCard) return fromCard;
+      if (allScorecardNames.has(rawClean)) return rawClean;
+      const cleaned = resolveAnyAlias(rawClean);
       if (!cleaned) return '';
       if (allScorecardNames.has(cleaned)) return cleaned;
       const mapped = allShortMap.get(normName(cleaned));
