@@ -23,7 +23,8 @@ import {
   buildKeeperNameSet,
   computeMaxSpellsInInnings,
   getPaceMaxSpellForMatch,
-  buildGlobalSpinnerSet,
+  buildGlobalBowlerSets,
+  classifyBowlerType,
   loadTrackedConfig,
   discoverLibraryTeams
 } from './lib/cricket-utils.mjs';
@@ -98,6 +99,13 @@ function runUnitTests() {
   assert.equal(getPaceMaxSpellForMatch({ team: 'Mosman U10 Boland', match: { grade: 'Saturday U10 North Stage 1' } }, 'mosman-u10-boland'), null);
   assert.equal(isStage1Match({ team: 'Mosman U10 Boland', match: { grade: 'Saturday U10 North Stage 1' } }, 'mosman-u10-boland'), true);
   assert.equal(isStage1Match({ team: 'North Shore U13/1' }, 'north-shore-u13-1'), false);
+
+  // Bowler classification: T20-only / Stage 1-only players remain '' (unclassified)
+  const testSpinners = new Set(['spin bowler']);
+  const testEligible = new Set(['spin bowler', 'pace bowler']);
+  assert.equal(classifyBowlerType('Spin Bowler', testSpinners, testEligible), 'spin');
+  assert.equal(classifyBowlerType('Pace Bowler', testSpinners, testEligible), 'pace');
+  assert.equal(classifyBowlerType('T20 Only Bowler', testSpinners, testEligible), '');
 
   // Stage 1 PlayHQ & PlayCricket commentary dismissal parsing (caught w/ prevLine, hit their wicket, Out! format, run out)
   const samplePhq = [
@@ -195,7 +203,11 @@ function verifyLibraryAndExtraction() {
   assert.ok(asherBowlDots > 100, `Asher Augustine dot_balls_bowled should be >100, got ${asherBowlDots}`);
   assert.equal(ns12Data.stats.filter(r => r.player_name === 'A Augustine').length, 0, 'A Augustine short-name stub leaked!');
 
-  const ns13Data = extractTeamData(ns13, cfg.players || [], { syncAllPlayers: true, spinnerSet: buildGlobalSpinnerSet(repoRoot, { trackedConfig: cfg }) });
+  const { spinners: globalSpinners, eligibleBowlers: globalEligible } = buildGlobalBowlerSets(repoRoot, { trackedConfig: cfg });
+  const bolandChecked = extractTeamData(boland, cfg.players || [], { syncAllPlayers: true, spinnerSet: globalSpinners, eligibleBowlerSet: globalEligible });
+  assert.ok(bolandChecked.stats.every(r => r.bowling_type === ''), 'Stage 1-only Mosman U10 Boland players should have blank bowling_type');
+
+  const ns13Data = extractTeamData(ns13, cfg.players || [], { syncAllPlayers: true, spinnerSet: globalSpinners, eligibleBowlerSet: globalEligible });
   const romanRows = ns13Data.stats.filter(r => r.player_name === 'Roman Edwards');
   assert.ok(romanRows.some(r => r.dismissal_type === 'bowled'), 'Roman Edwards bowled dismissal_type missing');
   const rayaanRows = ns13Data.stats.filter(r => r.player_name === 'Rayaan Bhandari');

@@ -175,16 +175,20 @@ export function getPaceMaxSpellForMatch(game, teamSlug = '') {
 }
 
 /**
- * Scan all non-T20 games in data/seasons/ and return a Set of normalized bowler names who have
- * exceeded the fast-bowler max spell length in any match (>5 overs in U14/U15 50-over
- * games; >4 overs in U13 & under 40-over games).
+ * Scan all non-T20, non-Stage-1 games in data/seasons/ and return:
+ *   - spinners: Set of normalized bowler names who exceeded the fast-bowler max spell length
+ *               (>5 overs in U14/U15 50-over games; >4 overs in U13 & under 40-over games)
+ *   - eligibleBowlers: Set of normalized bowler names who have bowled in at least one
+ *               eligible (non-T20, non-Stage-1) game
+ * Bowlers who ONLY play T20 or Stage 1 cricket are in neither set and get '' (unclassified).
  */
-export function buildGlobalSpinnerSet(repoRoot, { trackedConfig = null } = {}) {
+export function buildGlobalBowlerSets(repoRoot, { trackedConfig = null } = {}) {
   const cfg = trackedConfig || loadTrackedConfig(repoRoot);
   const aliasResolve = buildPlayerMatcher(cfg.players || [], true);
   const spinners = new Set();
+  const eligibleBowlers = new Set();
   const seasonsRoot = path.join(repoRoot, 'data', 'seasons');
-  if (!fs.existsSync(seasonsRoot)) return spinners;
+  if (!fs.existsSync(seasonsRoot)) return { spinners, eligibleBowlers };
 
   for (const season of fs.readdirSync(seasonsRoot).filter(s => !s.startsWith('.'))) {
     const sDir = path.join(seasonsRoot, season);
@@ -202,7 +206,11 @@ export function buildGlobalSpinnerSet(repoRoot, { trackedConfig = null } = {}) {
             if (r?.scorecard) {
               const p = parseScorecardText(r.scorecard);
               for (const b of p.batters) scNames.add(aliasResolve(b.name));
-              for (const bw of p.bowlers) scNames.add(aliasResolve(bw.name));
+              for (const bw of p.bowlers) {
+                const resolved = aliasResolve(bw.name);
+                scNames.add(resolved);
+                eligibleBowlers.add(normName(resolved));
+              }
             }
           }
           const sMap = buildShortToFullMap(scNames);
@@ -222,8 +230,10 @@ export function buildGlobalSpinnerSet(repoRoot, { trackedConfig = null } = {}) {
           for (const inn of (g.innings || [])) {
             const spells = computeMaxSpellsInInnings(inn.deliveries, resolveName);
             for (const [bowler, maxOv] of spells.entries()) {
+              const nk = normName(bowler);
+              if (nk) eligibleBowlers.add(nk);
               if (maxOv > paceMaxSpell) {
-                spinners.add(normName(bowler));
+                spinners.add(nk);
               }
             }
           }
@@ -231,7 +241,22 @@ export function buildGlobalSpinnerSet(repoRoot, { trackedConfig = null } = {}) {
       }
     }
   }
-  return spinners;
+  return { spinners, eligibleBowlers };
+}
+
+export function buildGlobalSpinnerSet(repoRoot, opts = {}) {
+  return buildGlobalBowlerSets(repoRoot, opts).spinners;
+}
+
+/**
+ * Classify a bowler as 'spin', 'pace', or '' (unclassified, e.g. T20-only or Stage 1-only).
+ */
+export function classifyBowlerType(playerName, spinnerSet = new Set(), eligibleBowlerSet = null) {
+  const nk = normName(playerName);
+  if (!nk) return '';
+  if (spinnerSet.has(nk)) return 'spin';
+  if (eligibleBowlerSet === null || eligibleBowlerSet.has(nk)) return 'pace';
+  return '';
 }
 
 /**

@@ -184,7 +184,7 @@ select
   coalesce(sum((wickets_detail->>'hit_wicket')::integer), 0)::integer as wickets_hit_wicket,
   case
     when bool_or(bowling_type = 'spin') then 'spin'
-    when bool_or(bowled) then 'pace'
+    when bool_or(bowling_type = 'pace') then 'pace'
     else ''
   end as bowling_type,
   coalesce(sum(times_out) filter (where batted), 0)::integer as times_out

@@ -32,7 +32,8 @@ import {
   buildPlayerMatcher,
   buildShortToFullMap,
   buildKeeperNameSet,
-  buildGlobalSpinnerSet,
+  buildGlobalBowlerSets,
+  classifyBowlerType,
   loadTrackedConfig,
   discoverLibraryTeams
 } from './lib/cricket-utils.mjs';
@@ -46,7 +47,7 @@ function getArg(argv, flag, fallback = '') {
   return (idx !== -1 && argv[idx + 1]) ? argv[idx + 1].trim() : fallback;
 }
 
-function extractInningsAndDeliveries(game, matchKey, season, nameResolver, spinnerSet = new Set(), isStage1 = false) {
+function extractInningsAndDeliveries(game, matchKey, season, nameResolver, spinnerSet = new Set(), isStage1 = false, eligibleBowlerSet = null) {
   const inningsRows = [];
   const deliveryRows = [];
   const rawArr = [game.raw?.innings1, game.raw?.innings2];
@@ -98,7 +99,7 @@ function extractInningsAndDeliveries(game, matchKey, season, nameResolver, spinn
         ball_label: String(d.ball || ''),
         score_after: String(d.score || ''),
         bowler_name: resolvedBowler,
-        bowler_type: spinnerSet.has(normName(resolvedBowler)) ? 'spin' : 'pace',
+        bowler_type: classifyBowlerType(resolvedBowler, spinnerSet, eligibleBowlerSet),
         batter_name: nameResolver(d.batter || ''),
         batter_runs: Number(d.batterRuns) || 0,
         wide_runs: Number(d.wideRuns) || 0,
@@ -440,7 +441,9 @@ export function extractTeamData(teamCfg, defaultPlayers, opts = {}) {
     }
 
     // Guardrail clamps + spin/pace classification across all games
+    // Players who only bowl in T20 or Stage 1 games (not in eligibleBowlerSet) remain '' (unclassified)
     const spinnerSet = opts.spinnerSet || new Set();
+    const eligibleBowlerSet = opts.eligibleBowlerSet ?? null;
     for (const row of perPlayer.values()) {
       if (row.batted && row.balls > 0 && row.dot_balls_faced > row.balls) {
         row.dot_balls_faced = row.balls;
@@ -448,13 +451,13 @@ export function extractTeamData(teamCfg, defaultPlayers, opts = {}) {
       if (row.bowled && row.balls_bowled > 0 && row.dot_balls_bowled > row.balls_bowled) {
         row.dot_balls_bowled = row.balls_bowled;
       }
-      const isSpinner = spinnerSet.has(normName(row.player_name));
-      row.bowling_type = isSpinner ? 'spin' : (row.bowled ? 'pace' : '');
+      const bType = classifyBowlerType(row.player_name, spinnerSet, eligibleBowlerSet);
+      row.bowling_type = (bType === 'spin' || row.bowled) ? bType : '';
       stats.push(row);
     }
 
     if (!opts.skipInnings) {
-      const { inningsRows, deliveryRows } = extractInningsAndDeliveries(game, matchKey, teamCfg.librarySeason, resolveDeliveryName, spinnerSet, stage1);
+      const { inningsRows, deliveryRows } = extractInningsAndDeliveries(game, matchKey, teamCfg.librarySeason, resolveDeliveryName, spinnerSet, stage1, eligibleBowlerSet);
       innings.push(...inningsRows);
       if (!opts.skipDeliveries) deliveries.push(...deliveryRows);
     }
@@ -642,8 +645,8 @@ async function main() {
   const cfg = loadTrackedConfig(repoRoot);
   const defaultPlayers = Array.isArray(cfg.players) ? cfg.players : [];
   const syncAllPlayers = syncAll || cfg.syncAllPlayers !== false;
-  const spinnerSet = buildGlobalSpinnerSet(repoRoot, { trackedConfig: cfg });
-  console.log(`Identified ${spinnerSet.size} spinner(s) globally (>5 ov spell in U14/U15 50-over; >4 ov spell in U13 & under).`);
+  const { spinners: spinnerSet, eligibleBowlers: eligibleBowlerSet } = buildGlobalBowlerSets(repoRoot, { trackedConfig: cfg });
+  console.log(`Identified ${spinnerSet.size} spinner(s) across ${eligibleBowlerSet.size} eligible bowler(s) (excluding T20-only & Stage 1-only).`);
 
   let teams = discoverLibraryTeams(repoRoot, {
     seasonFilter,
@@ -676,7 +679,8 @@ async function main() {
     const { matches, innings, stats, deliveries } = extractTeamData(teamCfg, defaultPlayers, {
       skipDeliveries,
       syncAllPlayers,
-      spinnerSet
+      spinnerSet,
+      eligibleBowlerSet
     });
     totalMatches += matches.length;
     totalInnings += innings.length;
