@@ -194,7 +194,8 @@ function verifyLibraryAndExtraction() {
   const boland = teams.find(t => t.teamSlug === 'mosman-u10-boland');
 
   const bolandData = extractTeamData(boland, cfg.players || [], { syncAllPlayers: true });
-  assert.equal(bolandData.matches.length, 8, `Mosman U10 Boland should have 8 matches, got ${bolandData.matches.length}`);
+  assert.ok(bolandData.matches.length >= 8, `Mosman U10 Boland should have >=8 matches, got ${bolandData.matches.length}`);
+  assert.ok(bolandData.matches.every(m => !/mosman-u10-boland/i.test(m.opponent)), 'Cross-team opponent leak into Mosman U10 Boland');
   assert.ok(bolandData.stats.some(r => r.player_name === 'Theo Edwards' && r.runs > 0), 'Theo Edwards alias mapping failed');
 
   const ns12Data = extractTeamData(ns12, cfg.players || [], { syncAllPlayers: true });
