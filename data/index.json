@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-01T05:33:52.559Z",
+  "updatedAt": "2026-12-06T22:51:12.052Z",
   "games": [
     {
       "id": "2026-27/bankstown-u13s/rd01-vs-fairfield-liverpool-u13-div-1-27-09-2026",
@@ -615,6 +615,24 @@
       "savedAt": "2026-11-30T19:47:14.845Z"
     },
     {
+      "id": "2026-27/blacktown-district-u11-1/rd10-vs-ssjca-u11-colin-cooper-cup-06-12-2026",
+      "path": "data/seasons/2026-27/blacktown-district-u11-1/rd10-vs-ssjca-u11-colin-cooper-cup-06-12-2026.json",
+      "season": "2026-27",
+      "team": "Blacktown District U11/1",
+      "opponent": "SSJCA U11 Colin Cooper Cup",
+      "grade": "Colin Cooper",
+      "club": "Blacktown City & District Cricket Association - Rep Teams",
+      "comp": "",
+      "round": "10",
+      "date": "06/12/2026",
+      "result": "Blacktown District U11/1 won by 13 runs",
+      "title": "Rd 10: SSJCA U11 Colin Cooper Cup vs Blacktown District U11/1 (06/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-06T22:37:48.012Z"
+    },
+    {
       "id": "2026-27/blacktown-district-u12-1/rd01-vs-hawkesbury-u12-1-27-09-2026",
       "path": "data/seasons/2026-27/blacktown-district-u12-1/rd01-vs-hawkesbury-u12-1-27-09-2026.json",
       "season": "2026-27",
@@ -757,6 +775,24 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-11-30T19:47:30.824Z"
+    },
+    {
+      "id": "2026-27/blacktown-district-u12-1/rd09-vs-hornsby-ku-ring-gai-hills-district-u12-1-06-12-2026",
+      "path": "data/seasons/2026-27/blacktown-district-u12-1/rd09-vs-hornsby-ku-ring-gai-hills-district-u12-1-06-12-2026.json",
+      "season": "2026-27",
+      "team": "Blacktown District U12/1",
+      "opponent": "Hornsby Ku-ring-gai & Hills District U12/1",
+      "grade": "Cawsey Shield",
+      "club": "Blacktown City & District Cricket Association - Rep Teams",
+      "comp": "",
+      "round": "9",
+      "date": "06/12/2026",
+      "result": "Blacktown District U12/1 won by 6 runs",
+      "title": "Rd 9: Hornsby Ku-ring-gai & Hills District U12/1 vs Blacktown District U12/1 (06/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-06T22:38:04.963Z"
     },
     {
       "id": "2026-27/blacktown-district-u13-1/rd01-vs-hornsby-ku-ring-gai-hills-district-u13-1-27-09-2026",
@@ -921,6 +957,24 @@
       "savedAt": "2026-11-30T19:47:46.536Z"
     },
     {
+      "id": "2026-27/blacktown-district-u13-1/rd10-vs-hawkesbury-u13-1-06-12-2026",
+      "path": "data/seasons/2026-27/blacktown-district-u13-1/rd10-vs-hawkesbury-u13-1-06-12-2026.json",
+      "season": "2026-27",
+      "team": "Blacktown District U13/1",
+      "opponent": "Hawkesbury U13-1",
+      "grade": "Gee Shield",
+      "club": "Blacktown City & District Cricket Association - Rep Teams",
+      "comp": "",
+      "round": "10",
+      "date": "06/12/2026",
+      "result": "Blacktown District U13/1 won by 10 wickets",
+      "title": "Rd 10: Blacktown District U13/1 vs Hawkesbury U13-1 (06/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-06T22:38:21.456Z"
+    },
+    {
       "id": "2026-27/blacktown-district-u13-2/rd01-vs-parramatta-u13-div-2-29-11-2026",
       "path": "data/seasons/2026-27/blacktown-district-u13-2/rd01-vs-parramatta-u13-div-2-29-11-2026.json",
       "season": "2026-27",
@@ -937,6 +991,24 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-12-01T05:33:51.631Z"
+    },
+    {
+      "id": "2026-27/blacktown-district-u13-2/rd02-vs-northern-district-u13-2-06-12-2026",
+      "path": "data/seasons/2026-27/blacktown-district-u13-2/rd02-vs-northern-district-u13-2-06-12-2026.json",
+      "season": "2026-27",
+      "team": "Blacktown District U13/2",
+      "opponent": "Northern District U13/2",
+      "grade": "Creek Shield",
+      "club": "Blacktown City & District Cricket Association - Rep Teams",
+      "comp": "",
+      "round": "2",
+      "date": "06/12/2026",
+      "result": "Blacktown District - Black won by 8 wickets",
+      "title": "Rd 2: Blacktown District - Black vs Northern District U13/2 (06/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-06T22:38:37.418Z"
     },
     {
       "id": "2026-27/blacktown-district-u14-1/rd01-vs-fairfield-liverpool-u14-div-1-27-09-2026",
@@ -1099,6 +1171,24 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-11-30T19:48:02.519Z"
+    },
+    {
+      "id": "2026-27/blacktown-district-u14-1/rd10-vs-parramatta-u14-div-1-06-12-2026",
+      "path": "data/seasons/2026-27/blacktown-district-u14-1/rd10-vs-parramatta-u14-div-1-06-12-2026.json",
+      "season": "2026-27",
+      "team": "Blacktown District U14/1",
+      "opponent": "Parramatta U14 Div 1",
+      "grade": "Moore Shield",
+      "club": "Blacktown City & District Cricket Association - Rep Teams",
+      "comp": "",
+      "round": "10",
+      "date": "06/12/2026",
+      "result": "Blacktown District U14/1 won by 30 runs",
+      "title": "Rd 10: Parramatta U14 Div 1 vs Blacktown District U14/1 (06/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-06T22:38:53.705Z"
     },
     {
       "id": "2026-27/blacktown-district-u15-1/rd01-vs-u15-1-nepean-dca-27-09-2026",
@@ -2973,6 +3063,24 @@
       "savedAt": "2026-11-30T19:49:33.040Z"
     },
     {
+      "id": "2026-27/fairfield-liverpool-u12-div-1/rd09-vs-north-shore-u12-cawsey-06-12-2026",
+      "path": "data/seasons/2026-27/fairfield-liverpool-u12-div-1/rd09-vs-north-shore-u12-cawsey-06-12-2026.json",
+      "season": "2026-27",
+      "team": "Fairfield-Liverpool U12 DIV 1",
+      "opponent": "North Shore U12 Cawsey",
+      "grade": "Fairfield-Liverpool U12 DIV 1",
+      "club": "Fairfield-Liverpool Cricket Association - Representative Teams",
+      "comp": "",
+      "round": "9",
+      "date": "06/12/2026",
+      "result": "North Shore U12 Cawsey won by 8 wickets",
+      "title": "Rd 9: North Shore U12 Cawsey vs Fairfield-Liverpool U12 DIV 1 (06/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-06T22:40:27.646Z"
+    },
+    {
       "id": "2026-27/fairfield-liverpool-u13-div-1/rd01-vs-bankstown-u13s-27-09-2026",
       "path": "data/seasons/2026-27/fairfield-liverpool-u13-div-1/rd01-vs-bankstown-u13s-27-09-2026.json",
       "season": "2026-27",
@@ -3151,6 +3259,24 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-12-01T05:19:53.102Z"
+    },
+    {
+      "id": "2026-27/fairfield-liverpool-u13-div-2/rd02-vs-manly-warringah-u13-2-06-12-2026",
+      "path": "data/seasons/2026-27/fairfield-liverpool-u13-div-2/rd02-vs-manly-warringah-u13-2-06-12-2026.json",
+      "season": "2026-27",
+      "team": "Fairfield-Liverpool U13 DIV 2",
+      "opponent": "Manly Warringah U13/2",
+      "grade": "Fairfield-Liverpool U13 DIV 2",
+      "club": "Fairfield-Liverpool Cricket Association - Representative Teams",
+      "comp": "",
+      "round": "2",
+      "date": "06/12/2026",
+      "result": "Manly Warringah U13/2 won by 71 runs",
+      "title": "Rd 2: Fairfield-Liverpool  U13 DIV 2 vs Manly Warringah U13/2 (06/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-06T22:40:52.032Z"
     },
     {
       "id": "2026-27/fairfield-liverpool-u14-div-1/rd01-vs-blacktown-district-u14-1-27-09-2026",
@@ -3909,6 +4035,24 @@
       "savedAt": "2026-11-30T19:50:42.265Z"
     },
     {
+      "id": "2026-27/hawkesbury-u13-1/rd10-vs-blacktown-district-u13-1-06-12-2026",
+      "path": "data/seasons/2026-27/hawkesbury-u13-1/rd10-vs-blacktown-district-u13-1-06-12-2026.json",
+      "season": "2026-27",
+      "team": "Hawkesbury U13-1",
+      "opponent": "Blacktown District U13/1",
+      "grade": "Hawkesbury U13-1",
+      "club": "Hawkesbury District Cricket Association - Rep Teams",
+      "comp": "",
+      "round": "10",
+      "date": "06/12/2026",
+      "result": "Blacktown District U13/1 won by 10 wickets",
+      "title": "Rd 10: Blacktown District U13/1 vs Hawkesbury U13-1 (06/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-06T22:41:32.255Z"
+    },
+    {
       "id": "2026-27/hawkesbury-u14-1/rd01-vs-manly-warringah-u14-27-09-2026",
       "path": "data/seasons/2026-27/hawkesbury-u14-1/rd01-vs-manly-warringah-u14-27-09-2026.json",
       "season": "2026-27",
@@ -4359,6 +4503,24 @@
       "savedAt": "2026-11-30T19:51:08.072Z"
     },
     {
+      "id": "2026-27/hornsby-ku-ring-gai-hills-district-u11-1/rd10-vs-north-shore-u11-blue-06-12-2026",
+      "path": "data/seasons/2026-27/hornsby-ku-ring-gai-hills-district-u11-1/rd10-vs-north-shore-u11-blue-06-12-2026.json",
+      "season": "2026-27",
+      "team": "Hornsby Ku-ring-gai & Hills District U11/1",
+      "opponent": "North Shore U11 Blue",
+      "grade": "Hornsby Ku-ring-gai & Hills District U11/1",
+      "club": "Hornsby Ku-ring-gai & Hills District Cricket Association - Representative Teams",
+      "comp": "",
+      "round": "10",
+      "date": "06/12/2026",
+      "result": "North Shore U11 Blue won by 9 wickets",
+      "title": "Rd 10: North Shore U11 Blue vs Hornsby Ku-ring-gai & Hills District U11/1 (06/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-06T22:42:00.764Z"
+    },
+    {
       "id": "2026-27/hornsby-ku-ring-gai-hills-district-u12-1/rd01-vs-opponent-27-09-2026",
       "path": "data/seasons/2026-27/hornsby-ku-ring-gai-hills-district-u12-1/rd01-vs-opponent-27-09-2026.json",
       "season": "2026-27",
@@ -4521,6 +4683,24 @@
       "savedAt": "2026-11-30T19:51:23.595Z"
     },
     {
+      "id": "2026-27/hornsby-ku-ring-gai-hills-district-u12-1/rd10-vs-blacktown-district-u12-1-06-12-2026",
+      "path": "data/seasons/2026-27/hornsby-ku-ring-gai-hills-district-u12-1/rd10-vs-blacktown-district-u12-1-06-12-2026.json",
+      "season": "2026-27",
+      "team": "Hornsby Ku-ring-gai & Hills District U12/1",
+      "opponent": "Blacktown District U12/1",
+      "grade": "Hornsby Ku-ring-gai & Hills District U12/1",
+      "club": "Hornsby Ku-ring-gai & Hills District Cricket Association - Representative Teams",
+      "comp": "",
+      "round": "10",
+      "date": "06/12/2026",
+      "result": "Blacktown District U12/1 won by 6 runs",
+      "title": "Rd 10: Hornsby Ku-ring-gai & Hills District U12/1 vs Blacktown District U12/1 (06/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-06T22:42:16.318Z"
+    },
+    {
       "id": "2026-27/hornsby-ku-ring-gai-hills-district-u13-1/rd01-vs-opponent-27-09-2026",
       "path": "data/seasons/2026-27/hornsby-ku-ring-gai-hills-district-u13-1/rd01-vs-opponent-27-09-2026.json",
       "season": "2026-27",
@@ -4681,6 +4861,24 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-11-30T19:51:39.123Z"
+    },
+    {
+      "id": "2026-27/hornsby-ku-ring-gai-hills-district-u13-1/rd10-vs-manly-warringah-u13-1-06-12-2026",
+      "path": "data/seasons/2026-27/hornsby-ku-ring-gai-hills-district-u13-1/rd10-vs-manly-warringah-u13-1-06-12-2026.json",
+      "season": "2026-27",
+      "team": "Hornsby Ku-ring-gai & Hills District U13/1",
+      "opponent": "Manly Warringah U13/1",
+      "grade": "Hornsby Ku-ring-gai & Hills District U13/1",
+      "club": "Hornsby Ku-ring-gai & Hills District Cricket Association - Representative Teams",
+      "comp": "",
+      "round": "10",
+      "date": "06/12/2026",
+      "result": "Hornsby Ku-ring-gai & Hills District U13/1 won by 8 runs",
+      "title": "Rd 10: Manly Warringah U13/1 vs Hornsby Ku-ring-gai & Hills District U13/1 (06/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-06T22:42:32.646Z"
     },
     {
       "id": "2026-27/hornsby-ku-ring-gai-hills-district-u13-2/rd01-vs-fairfield-liverpool-u13-div-2-29-11-2026",
@@ -4861,6 +5059,24 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-11-30T19:51:54.700Z"
+    },
+    {
+      "id": "2026-27/hornsby-ku-ring-gai-hills-district-u14-1/rd10-vs-northern-district-u14-06-12-2026",
+      "path": "data/seasons/2026-27/hornsby-ku-ring-gai-hills-district-u14-1/rd10-vs-northern-district-u14-06-12-2026.json",
+      "season": "2026-27",
+      "team": "Hornsby Ku-ring-gai & Hills District U14/1",
+      "opponent": "Northern District U14",
+      "grade": "Hornsby Ku-ring-gai & Hills District U14",
+      "club": "Hornsby Ku-ring-gai & Hills District Cricket Association - Representative Teams",
+      "comp": "",
+      "round": "10",
+      "date": "06/12/2026",
+      "result": "Northern District U14 won by 91 runs",
+      "title": "Rd 10: Hornsby Ku-ring-gai & Hills District U14 vs Northern District U14 (06/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-06T22:43:03.979Z"
     },
     {
       "id": "2026-27/hornsby-ku-ring-gai-hills-district-u15-1/rd01-vs-opponent-27-09-2026",
@@ -5131,6 +5347,24 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-11-28T09:54:12.094Z"
+    },
+    {
+      "id": "2026-27/ldcc-u14-15-inglis/rd08-vs-mosman-u14-15-border-05-12-2026",
+      "path": "data/seasons/2026-27/ldcc-u14-15-inglis/rd08-vs-mosman-u14-15-border-05-12-2026.json",
+      "season": "2026-27",
+      "team": "LDCC U14/15 Inglis",
+      "opponent": "Mosman U14/15 Border",
+      "grade": "Saturday 3.30pm U15 S3 20 Over",
+      "club": "North Shore Junior Cricket Association",
+      "comp": "",
+      "round": "8",
+      "date": "05/12/2026",
+      "result": "Mosman U14/15 Border won by 5 wickets",
+      "title": "Rd 8: Mosman U14/15 Border vs LDCC U14/15 Inglis (05/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-06T22:43:34.427Z"
     },
     {
       "id": "2026-27/manly-warringah-u11-1/rd01-vs-opponent-27-09-2026",
@@ -5601,6 +5835,24 @@
       "savedAt": "2026-11-30T19:53:30.886Z"
     },
     {
+      "id": "2026-27/manly-warringah-u13-1/rd10-vs-hornsby-ku-ring-gai-hills-district-u13-1-06-12-2026",
+      "path": "data/seasons/2026-27/manly-warringah-u13-1/rd10-vs-hornsby-ku-ring-gai-hills-district-u13-1-06-12-2026.json",
+      "season": "2026-27",
+      "team": "Manly Warringah U13/1",
+      "opponent": "Hornsby Ku-ring-gai & Hills District U13/1",
+      "grade": "Manly Warringah U13/1",
+      "club": "Manly Warringah Junior Cricket Association - Rep Teams",
+      "comp": "",
+      "round": "10",
+      "date": "06/12/2026",
+      "result": "Hornsby Ku-ring-gai & Hills District U13/1 won by 8 runs",
+      "title": "Rd 10: Manly Warringah U13/1 vs Hornsby Ku-ring-gai & Hills District U13/1 (06/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-06T22:44:03.801Z"
+    },
+    {
       "id": "2026-27/manly-warringah-u13-2/rd01-vs-north-shore-u13-2-29-11-2026",
       "path": "data/seasons/2026-27/manly-warringah-u13-2/rd01-vs-north-shore-u13-2-29-11-2026.json",
       "season": "2026-27",
@@ -5617,6 +5869,24 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-12-01T05:20:23.904Z"
+    },
+    {
+      "id": "2026-27/manly-warringah-u13-2/rd02-vs-fairfield-liverpool-u13-div-2-06-12-2026",
+      "path": "data/seasons/2026-27/manly-warringah-u13-2/rd02-vs-fairfield-liverpool-u13-div-2-06-12-2026.json",
+      "season": "2026-27",
+      "team": "Manly Warringah U13/2",
+      "opponent": "Fairfield-Liverpool  U13 DIV 2",
+      "grade": "Manly Warringah U13/2",
+      "club": "Manly Warringah Junior Cricket Association - Rep Teams",
+      "comp": "",
+      "round": "2",
+      "date": "06/12/2026",
+      "result": "Manly Warringah U13/2 won by 71 runs",
+      "title": "Rd 2: Fairfield-Liverpool  U13 DIV 2 vs Manly Warringah U13/2 (06/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-06T22:44:20.306Z"
     },
     {
       "id": "2026-27/manly-warringah-u14/rd01-vs-hawkesbury-u14-1-27-09-2026",
@@ -5925,6 +6195,24 @@
       "savedAt": "2026-11-30T19:53:51.883Z"
     },
     {
+      "id": "2026-27/manly-warringah-u15/rd10-vs-parramatta-u15-div-1-06-12-2026",
+      "path": "data/seasons/2026-27/manly-warringah-u15/rd10-vs-parramatta-u15-div-1-06-12-2026.json",
+      "season": "2026-27",
+      "team": "Manly Warringah U15",
+      "opponent": "Parramatta U15 Div 1",
+      "grade": "Manly Warringah U15",
+      "club": "Manly Warringah Junior Cricket Association - Rep Teams",
+      "comp": "",
+      "round": "10",
+      "date": "06/12/2026",
+      "result": "Parramatta U15 Div 1 won by 89 runs",
+      "title": "Rd 10: Manly Warringah U15 vs Parramatta U15 Div 1 (06/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-06T22:44:42.636Z"
+    },
+    {
       "id": "2026-27/mosman-u10-boland/rd01-vs-sijcc-carey-u10-mixed-19-09-2026",
       "path": "data/seasons/2026-27/mosman-u10-boland/rd01-vs-sijcc-carey-u10-mixed-19-09-2026.json",
       "season": "2026-27",
@@ -6069,6 +6357,24 @@
       "savedAt": "2026-11-28T01:46:07.196Z"
     },
     {
+      "id": "2026-27/mosman-u10-boland/rd09-vs-ns-u10-mixed-smith-05-12-2026",
+      "path": "data/seasons/2026-27/mosman-u10-boland/rd09-vs-ns-u10-mixed-smith-05-12-2026.json",
+      "season": "2026-27",
+      "team": "Mosman U10 Boland",
+      "opponent": "NS U10 Mixed Smith",
+      "grade": "Saturday U10 North Stage 1",
+      "club": "North Shore Junior Cricket Association",
+      "comp": "",
+      "round": "9",
+      "date": "05/12/2026",
+      "result": "Mosman U10 Boland won by 47 runs",
+      "title": "Rd 9: NS U10 Mixed Smith vs Mosman U10 Boland (05/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-06T22:45:00.313Z"
+    },
+    {
       "id": "2026-27/mosman-u14-15-border/rd01-vs-ns-u15-mixed-avendano-19-09-2026",
       "path": "data/seasons/2026-27/mosman-u14-15-border/rd01-vs-ns-u15-mixed-avendano-19-09-2026.json",
       "season": "2026-27",
@@ -6175,6 +6481,24 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-11-28T09:54:12.102Z"
+    },
+    {
+      "id": "2026-27/mosman-u14-15-border/rd08-vs-ldcc-u14-15-inglis-05-12-2026",
+      "path": "data/seasons/2026-27/mosman-u14-15-border/rd08-vs-ldcc-u14-15-inglis-05-12-2026.json",
+      "season": "2026-27",
+      "team": "Mosman U14/15 Border",
+      "opponent": "LDCC U14/15 Inglis",
+      "grade": "Saturday 3.30pm U15 S3 20 Over",
+      "club": "North Shore Junior Cricket Association",
+      "comp": "",
+      "round": "8",
+      "date": "05/12/2026",
+      "result": "Mosman U14/15 Border won by 5 wickets",
+      "title": "Rd 8: Mosman U14/15 Border vs LDCC U14/15 Inglis (05/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-06T22:45:24.558Z"
     },
     {
       "id": "2026-27/north-shore-14s/rd01-vs-opponent-27-09-2026",
@@ -6645,6 +6969,24 @@
       "savedAt": "2026-11-30T19:54:53.798Z"
     },
     {
+      "id": "2026-27/north-shore-u11-blue/rd10-vs-hornsby-ku-ring-gai-hills-district-u11-1-06-12-2026",
+      "path": "data/seasons/2026-27/north-shore-u11-blue/rd10-vs-hornsby-ku-ring-gai-hills-district-u11-1-06-12-2026.json",
+      "season": "2026-27",
+      "team": "North Shore U11 Blue",
+      "opponent": "Hornsby Ku-ring-gai & Hills District U11/1",
+      "grade": "Blue",
+      "club": "North Shore Junior Cricket Association - Rep Teams",
+      "comp": "",
+      "round": "10",
+      "date": "06/12/2026",
+      "result": "North Shore U11 Blue won by 9 wickets",
+      "title": "Rd 10: North Shore U11 Blue vs Hornsby Ku-ring-gai & Hills District U11/1 (06/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-06T22:45:52.734Z"
+    },
+    {
       "id": "2026-27/north-shore-u12-cawsey/rd01-vs-opponent-27-09-2026",
       "path": "data/seasons/2026-27/north-shore-u12-cawsey/rd01-vs-opponent-27-09-2026.json",
       "season": "2026-27",
@@ -6807,6 +7149,24 @@
       "savedAt": "2026-11-30T19:55:09.030Z"
     },
     {
+      "id": "2026-27/north-shore-u12-cawsey/rd10-vs-fairfield-liverpool-u12-div-1-06-12-2026",
+      "path": "data/seasons/2026-27/north-shore-u12-cawsey/rd10-vs-fairfield-liverpool-u12-div-1-06-12-2026.json",
+      "season": "2026-27",
+      "team": "North Shore U12 Cawsey",
+      "opponent": "Fairfield-Liverpool U12 DIV 1",
+      "grade": "North Shore U12 Cawsey",
+      "club": "North Shore Junior Cricket Association - Rep Teams",
+      "comp": "",
+      "round": "10",
+      "date": "06/12/2026",
+      "result": "North Shore U12 Cawsey won by 8 wickets",
+      "title": "Rd 10: North Shore U12 Cawsey vs Fairfield-Liverpool U12 DIV 1 (06/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-06T22:46:09.377Z"
+    },
+    {
       "id": "2026-27/north-shore-u13-1/rd01-vs-sejca-u13-boys-gee-shield-27-09-2026",
       "path": "data/seasons/2026-27/north-shore-u13-1/rd01-vs-sejca-u13-boys-gee-shield-27-09-2026.json",
       "season": "2026-27",
@@ -6967,6 +7327,24 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-11-30T22:23:57.088Z"
+    },
+    {
+      "id": "2026-27/north-shore-u13-2/rd02-vs-parramatta-u13-div-2-06-12-2026",
+      "path": "data/seasons/2026-27/north-shore-u13-2/rd02-vs-parramatta-u13-div-2-06-12-2026.json",
+      "season": "2026-27",
+      "team": "North Shore U13/2",
+      "opponent": "Parramatta U13 Div 2",
+      "grade": "North Shore U13/2",
+      "club": "North Shore Junior Cricket Association - Rep Teams",
+      "comp": "",
+      "round": "2",
+      "date": "06/12/2026",
+      "result": "North Shore U13/2 won by 3 wickets",
+      "title": "Rd 2: North Shore U13/2 vs Parramatta U13 Div 2 (06/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-06T22:46:31.487Z"
     },
     {
       "id": "2026-27/northern-district-u11-1/rd01-vs-opponent-27-09-2026",
@@ -7437,6 +7815,24 @@
       "savedAt": "2026-12-01T05:20:39.786Z"
     },
     {
+      "id": "2026-27/northern-district-u13-2/rd02-vs-blacktown-district-black-06-12-2026",
+      "path": "data/seasons/2026-27/northern-district-u13-2/rd02-vs-blacktown-district-black-06-12-2026.json",
+      "season": "2026-27",
+      "team": "Northern District U13/2",
+      "opponent": "Blacktown District - Black",
+      "grade": "ND U13 Div 2",
+      "club": "Northern District Junior Cricket Association - Rep Teams",
+      "comp": "",
+      "round": "2",
+      "date": "06/12/2026",
+      "result": "Blacktown District - Black won by 8 wickets",
+      "title": "Rd 2: Blacktown District - Black vs Northern District U13/2 (06/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-06T22:47:05.986Z"
+    },
+    {
       "id": "2026-27/northern-district-u14-1/rd01-vs-opponent-27-09-2026",
       "path": "data/seasons/2026-27/northern-district-u14-1/rd01-vs-opponent-27-09-2026.json",
       "season": "2026-27",
@@ -7599,6 +7995,24 @@
       "savedAt": "2026-11-30T19:55:54.564Z"
     },
     {
+      "id": "2026-27/northern-district-u14-1/rd10-vs-hornsby-ku-ring-gai-hills-district-u14-06-12-2026",
+      "path": "data/seasons/2026-27/northern-district-u14-1/rd10-vs-hornsby-ku-ring-gai-hills-district-u14-06-12-2026.json",
+      "season": "2026-27",
+      "team": "Northern District U14/1",
+      "opponent": "Hornsby Ku-ring-gai & Hills District U14",
+      "grade": "ND U14 Div 1",
+      "club": "Northern District Junior Cricket Association - Rep Teams",
+      "comp": "",
+      "round": "10",
+      "date": "06/12/2026",
+      "result": "Northern District U14 won by 91 runs",
+      "title": "Rd 10: Hornsby Ku-ring-gai & Hills District U14 vs Northern District U14 (06/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-06T22:47:21.687Z"
+    },
+    {
       "id": "2026-27/northern-district-u15-1/rd01-vs-sejca-u15-boys-weblin-shield-27-09-2026",
       "path": "data/seasons/2026-27/northern-district-u15-1/rd01-vs-sejca-u15-boys-weblin-shield-27-09-2026.json",
       "season": "2026-27",
@@ -7759,6 +8173,24 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-11-30T19:56:08.917Z"
+    },
+    {
+      "id": "2026-27/northern-district-u15-1/rd10-vs-u15-st-george-weblin-06-12-2026",
+      "path": "data/seasons/2026-27/northern-district-u15-1/rd10-vs-u15-st-george-weblin-06-12-2026.json",
+      "season": "2026-27",
+      "team": "Northern District U15/1",
+      "opponent": "U15 St George WEBLIN",
+      "grade": "ND U15 Div 1",
+      "club": "Northern District Junior Cricket Association - Rep Teams",
+      "comp": "",
+      "round": "10",
+      "date": "06/12/2026",
+      "result": "Northern District U15 won by 75 runs",
+      "title": "Rd 10: U15 St George WEBLIN vs Northern District U15 (06/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-06T22:47:38.174Z"
     },
     {
       "id": "2026-27/ns-u15-mixed-avendano/rd01-vs-mosman-u14-15-border-19-09-2026",
@@ -7993,6 +8425,24 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-11-28T09:54:12.100Z"
+    },
+    {
+      "id": "2026-27/ns-u15-mixed-thomas/rd08-vs-u14-15-mixed-clubs-05-12-2026",
+      "path": "data/seasons/2026-27/ns-u15-mixed-thomas/rd08-vs-u14-15-mixed-clubs-05-12-2026.json",
+      "season": "2026-27",
+      "team": "NS U15 Mixed Thomas",
+      "opponent": "U14/15 MIXED CLUBS",
+      "grade": "Saturday 3.30pm U15 S3 20 Over",
+      "club": "North Shore Junior Cricket Association",
+      "comp": "",
+      "round": "8",
+      "date": "05/12/2026",
+      "result": "U14/15 MIXED CLUBS won by 10 runs",
+      "title": "Rd 8: NS U15 Mixed Thomas vs U14/15 MIXED CLUBS (05/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-06T22:48:14.758Z"
     },
     {
       "id": "2026-27/parramatta-moore-shield-u14/rd01-vs-opponent-27-09-2026",
@@ -8623,6 +9073,24 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-12-01T05:20:55.245Z"
+    },
+    {
+      "id": "2026-27/parramatta-u13-div-2/rd02-vs-north-shore-u13-2-06-12-2026",
+      "path": "data/seasons/2026-27/parramatta-u13-div-2/rd02-vs-north-shore-u13-2-06-12-2026.json",
+      "season": "2026-27",
+      "team": "Parramatta U13 Div 2",
+      "opponent": "North Shore U13/2",
+      "grade": "Parramatta U13 - 2 Creak Shield",
+      "club": "Parramatta District Cricket Association - Rep Teams",
+      "comp": "",
+      "round": "2",
+      "date": "06/12/2026",
+      "result": "North Shore U13/2 won by 3 wickets",
+      "title": "Rd 2: North Shore U13/2 vs Parramatta U13 Div 2 (06/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-06T22:49:03.907Z"
     },
     {
       "id": "2026-27/parramatta-weblin-shield-u15/rd01-vs-opponent-27-09-2026",
@@ -9723,6 +10191,24 @@
       "savedAt": "2026-11-30T19:59:06.744Z"
     },
     {
+      "id": "2026-27/ssjca-u11-colin-cooper-cup/rd10-vs-blacktown-district-u11-1-06-12-2026",
+      "path": "data/seasons/2026-27/ssjca-u11-colin-cooper-cup/rd10-vs-blacktown-district-u11-1-06-12-2026.json",
+      "season": "2026-27",
+      "team": "SSJCA U11 Colin Cooper Cup",
+      "opponent": "Blacktown District U11/1",
+      "grade": "SSJCA U11 Colin Cooper Cup",
+      "club": "Sutherland Shire Junior Cricket Association - Representative Teams",
+      "comp": "",
+      "round": "10",
+      "date": "06/12/2026",
+      "result": "Blacktown District U11/1 won by 13 runs",
+      "title": "Rd 10: SSJCA U11 Colin Cooper Cup vs Blacktown District U11/1 (06/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-06T22:50:03.635Z"
+    },
+    {
       "id": "2026-27/ssjca-u12-arch-cawsey-shield/rd01-vs-u12-div-1-st-george-cawsey-27-09-2026",
       "path": "data/seasons/2026-27/ssjca-u12-arch-cawsey-shield/rd01-vs-u12-div-1-st-george-cawsey-27-09-2026.json",
       "season": "2026-27",
@@ -9883,6 +10369,24 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-12-01T05:21:10.957Z"
+    },
+    {
+      "id": "2026-27/ssjca-u13-creak-shield/rd02-vs-hornsby-ku-ring-gai-hills-district-u13-2-06-12-2026",
+      "path": "data/seasons/2026-27/ssjca-u13-creak-shield/rd02-vs-hornsby-ku-ring-gai-hills-district-u13-2-06-12-2026.json",
+      "season": "2026-27",
+      "team": "SSJCA U13 Creak Shield",
+      "opponent": "Hornsby Ku-ring-gai & Hills District U13/2",
+      "grade": "SSJCA U13 Creak Shield",
+      "club": "Sutherland Shire Junior Cricket Association - Representative Teams",
+      "comp": "",
+      "round": "2",
+      "date": "06/12/2026",
+      "result": "Hornsby Ku-ring-gai & Hills District U13/2 won by 37 runs",
+      "title": "Rd 2: SSJCA  U13 Creak Shield vs Hornsby Ku-ring-gai & Hills District U13/2 (06/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-06T22:50:28.103Z"
     },
     {
       "id": "2026-27/ssjca-u13-ws-gee-shield/rd01-vs-u13-div-1-st-george-gee-27-09-2026",
@@ -10441,6 +10945,24 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-11-28T09:54:12.102Z"
+    },
+    {
+      "id": "2026-27/u14-15-mixed-clubs/rd08-vs-ns-u15-mixed-thomas-05-12-2026",
+      "path": "data/seasons/2026-27/u14-15-mixed-clubs/rd08-vs-ns-u15-mixed-thomas-05-12-2026.json",
+      "season": "2026-27",
+      "team": "U14/15 MIXED CLUBS",
+      "opponent": "NS U15 Mixed Thomas",
+      "grade": "Saturday 3.30pm U15 S3 20 Over",
+      "club": "North Shore Junior Cricket Association",
+      "comp": "",
+      "round": "8",
+      "date": "05/12/2026",
+      "result": "U14/15 MIXED CLUBS won by 10 runs",
+      "title": "Rd 8: NS U15 Mixed Thomas vs U14/15 MIXED CLUBS (05/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-06T22:51:10.908Z"
     },
     {
       "id": "2025-26/bankstown-u12s/rd01-vs-c-wsca-youth-championship-u12-boys-div-2-12-10-2025",
