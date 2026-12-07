@@ -2570,7 +2570,7 @@ async function init() {
 
     try {
       const prompt = buildAiPolishPrompt(sections, emptyPlayers);
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`, {
         method: 'POST',
         mode: 'cors',
         headers: { 'Content-Type': 'application/json' },
@@ -2578,8 +2578,7 @@ async function init() {
           contents: [{ parts: [{ text: prompt }] }],
           generationConfig: {
             responseMimeType: 'application/json',
-            temperature: 0.2,
-            thinkingConfig: { thinkingBudget: 0 }
+            temperature: 0.2
           }
         })
       });
