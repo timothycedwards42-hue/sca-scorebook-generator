@@ -969,7 +969,7 @@
     <div class="ai-dialog-controls">
       <div class="ai-key-row">
         <label for="geminiApiKeyInput">Gemini API Key:</label>
-        <input type="password" id="geminiApiKeyInput" placeholder="Paste Gemini API key (AIza...)" autocomplete="off">
+        <input type="password" id="geminiApiKeyInput" placeholder="Paste Gemini API key (saved locally in this browser only)" autocomplete="off">
         <button type="button" id="btnToggleKeyVis" class="btn-light" title="Show or hide API key">Show</button>
         <button type="button" id="btnRunAiPolish" class="btn-ai">Run AI Check</button>
         <button type="button" id="btnCopyAiPolishPrompt" class="btn-light" title="Copy the structured prompt to run in ChatGPT, Claude, or Gemini web without an API key">Copy Prompt (No Key)</button>
@@ -2549,13 +2549,13 @@ async function init() {
     }
     let apiKey = aiKeyInput.value.trim().replace(/^GEMINI_API_KEY\s*=\s*/i, '').replace(/^['"]|['"]$/g, '').trim();
     if (!apiKey) {
-      aiBody.innerHTML = `<div class="ai-status-banner error">Paste a Gemini API key above (starts with <code>AIza</code>, free at aistudio.google.com/apikey), or click <strong>Copy Prompt (No Key)</strong> to run this check in any AI chat.</div>`;
+      aiBody.innerHTML = `<div class="ai-status-banner error">Paste a Gemini API key above (free at aistudio.google.com/apikey), or click <strong>Copy Prompt (No Key)</strong> to run this check in any AI chat.</div>`;
       aiKeyInput.focus();
       return;
     }
-    if (!/^AIza[0-9A-Za-z_-]{20,80}$/.test(apiKey)) {
+    if (/\s/.test(apiKey) || apiKey.length < 16 || apiKey.length > 200) {
       try { localStorage.removeItem(GEMINI_KEY_STORAGE); } catch {}
-      aiBody.innerHTML = `<div class="ai-status-banner error">That doesn't look like a Gemini API key (found ${apiKey.length} characters). Gemini API keys start with <code>AIza</code> and are ~39 characters with no spaces. Click <strong>Show</strong> to check what was pasted, clear the box, and paste your <code>AIza...</code> key.</div>`;
+      aiBody.innerHTML = `<div class="ai-status-banner error">That doesn't look like an API key (found ${apiKey.length} characters${/\s/.test(apiKey) ? ' with spaces/newlines' : ''}). Click <strong>Show</strong> to check what was pasted, clear the box, and paste just your Gemini API key.</div>`;
       aiKeyInput.focus();
       aiKeyInput.select();
       return;
