@@ -797,11 +797,12 @@
   .tab-panel.active { display: block; }
 
   .print-only-header { display: none; }
+  .print-text-mirror { display: none; }
 
   @media print {
     @page { size: A4 portrait; margin: 12mm; }
     body { background: #fff; }
-    header, .tabs, .no-print, .toast { display: none !important; }
+    header, .tabs, .no-print, .toast, dialog { display: none !important; }
     main { margin: 0; padding: 0; max-width: none; }
     .print-only-header {
       display: block;
@@ -811,13 +812,27 @@
     }
     .print-only-header h1 { margin: 0; font-size: 20px; }
     .print-only-header p { margin: 4px 0 0; font-size: 12px; color: #475569; }
-    .tab-panel { display: block !important; page-break-inside: avoid; }
+    .tab-panel { display: block !important; }
     #panel-players { display: none !important; }
     .card { box-shadow: none; border: 1px solid #cbd5e1; margin-bottom: 12px; }
-    .report-section textarea, .report-section input[type="text"] {
+    .report-section textarea { display: none !important; }
+    .print-text-mirror {
+      display: block !important;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #0f172a;
+      padding: 2px 0;
+    }
+    .print-text-mirror:empty { display: none !important; }
+    .player-rec-wrap { max-width: none; }
+    .player-rec-wrap input[type="text"] { display: none !important; }
+    .player-rec-wrap .print-text-mirror { font-size: 12px; font-weight: 600; padding: 0; }
+    .report-section input[type="text"] {
       border: none;
       padding: 2px 0;
-      resize: none;
     }
   }
 </style>
@@ -1691,6 +1706,21 @@ function autoSizeTextarea(ta) {
 function autoSizeAllReportTextareas() {
   autoSizeTextarea(document.getElementById('coachOverview'));
   document.querySelectorAll('#playerNotesList textarea').forEach(autoSizeTextarea);
+}
+
+function syncPrintMirrors() {
+  const syncOne = (field) => {
+    if (!field || !field.parentElement) return;
+    let mirror = field.nextElementSibling;
+    if (!mirror || !mirror.classList.contains('print-text-mirror')) {
+      mirror = document.createElement('div');
+      mirror.className = 'print-text-mirror';
+      field.insertAdjacentElement('afterend', mirror);
+    }
+    mirror.textContent = field.value || '';
+  };
+  syncOne(document.getElementById('coachOverview'));
+  document.querySelectorAll('#playerNotesList textarea, #playerNotesList input[type="text"]').forEach(syncOne);
 }
 
 function collectCurrentReportNotes() {
@@ -2652,8 +2682,10 @@ async function init() {
     showToast(`Applied ${applied} AI edit${applied === 1 ? '' : 's'} and saved report!`);
   });
 
+  window.addEventListener('beforeprint', syncPrintMirrors);
   document.getElementById('btnPrintReport').addEventListener('click', () => {
     autoSizeAllReportTextareas();
+    syncPrintMirrors();
     window.print();
   });
 
