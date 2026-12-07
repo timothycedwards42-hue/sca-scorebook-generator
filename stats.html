@@ -1406,6 +1406,37 @@ function saveCoachNotes(notes) {
   }
 }
 
+const COACH_AUTOCORRECT_MAP = {
+  adn: 'and',
+  teh: 'the'
+};
+
+function matchWordCase(original, replacement) {
+  if (original === original.toUpperCase()) return replacement.toUpperCase();
+  if (original[0] === original[0].toUpperCase()) {
+    return replacement[0].toUpperCase() + replacement.slice(1);
+  }
+  return replacement;
+}
+
+function applyCoachAutocorrect(el) {
+  if (!el || typeof el.value !== 'string') return;
+  const pos = el.selectionStart;
+  if (pos == null || pos !== el.selectionEnd || pos < 2) return;
+  const before = el.value.slice(0, pos);
+  const m = before.match(/(^|[\s([{"'\u201c\u2018\/-])([A-Za-z]+)([\s.,!?;:)\]}"'\u201d\u2019\/-])$/);
+  if (!m) return;
+  const word = m[2];
+  const repl = COACH_AUTOCORRECT_MAP[word.toLowerCase()];
+  if (!repl) return;
+  const cased = matchWordCase(word, repl);
+  const start = pos - m[3].length - word.length;
+  const end = pos - m[3].length;
+  el.value = el.value.slice(0, start) + cased + el.value.slice(end);
+  const newPos = start + cased.length + m[3].length;
+  el.setSelectionRange(newPos, newPos);
+}
+
 function autoSizeTextarea(ta) {
   if (!ta) return;
   ta.style.height = 'auto';
@@ -1606,6 +1637,7 @@ function renderAll(data) {
     recInput.placeholder = 'e.g. Stage 2 / Div 1 / Award...';
     recInput.value = pRecsMap[p.name] || '';
     recInput.addEventListener('input', () => {
+      applyCoachAutocorrect(recInput);
       const cur = loadCoachNotes();
       cur.recommendations = cur.recommendations || {};
       cur.recommendations[p.name] = recInput.value;
@@ -1639,6 +1671,7 @@ function renderAll(data) {
     ta.placeholder = `Coach's note for ${p.name}...`;
     ta.value = pNotesMap[p.name] || '';
     ta.addEventListener('input', () => {
+      applyCoachAutocorrect(ta);
       autoSizeTextarea(ta);
       const cur = loadCoachNotes();
       cur.players = cur.players || {};
@@ -1657,12 +1690,14 @@ function renderAll(data) {
   });
 
   titleInput.oninput = () => {
+    applyCoachAutocorrect(titleInput);
     const cur = loadCoachNotes();
     cur.title = titleInput.value;
     saveCoachNotes(cur);
     document.getElementById('printTitle').textContent = titleInput.value;
   };
   overviewInput.oninput = () => {
+    applyCoachAutocorrect(overviewInput);
     autoSizeTextarea(overviewInput);
     const cur = loadCoachNotes();
     cur.overview = overviewInput.value;
@@ -1986,6 +2021,7 @@ async function init() {
   const expandDlg = document.getElementById('expandEditorDialog');
   const expandTa = document.getElementById('expandDialogTextarea');
   expandTa.addEventListener('input', () => {
+    applyCoachAutocorrect(expandTa);
     updateExpandCounts(expandTa.value);
     if (activeExpandSource) {
       activeExpandSource.value = expandTa.value;
