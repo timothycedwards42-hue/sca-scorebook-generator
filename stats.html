@@ -969,7 +969,8 @@
     <div class="ai-dialog-controls">
       <div class="ai-key-row">
         <label for="geminiApiKeyInput">Gemini API Key:</label>
-        <input type="password" id="geminiApiKeyInput" placeholder="Paste Gemini API key (saved locally in this browser only)" autocomplete="off">
+        <input type="password" id="geminiApiKeyInput" placeholder="Paste Gemini API key (AIza...)" autocomplete="off">
+        <button type="button" id="btnToggleKeyVis" class="btn-light" title="Show or hide API key">Show</button>
         <button type="button" id="btnRunAiPolish" class="btn-ai">Run AI Check</button>
         <button type="button" id="btnCopyAiPolishPrompt" class="btn-light" title="Copy the structured prompt to run in ChatGPT, Claude, or Gemini web without an API key">Copy Prompt (No Key)</button>
         <button type="button" id="btnToggleAiManual" class="btn-light">Paste AI JSON</button>
@@ -2295,6 +2296,12 @@ async function init() {
   aiKeyInput.addEventListener('change', () => {
     try { localStorage.setItem(GEMINI_KEY_STORAGE, aiKeyInput.value.trim()); } catch {}
   });
+  const btnToggleKeyVis = document.getElementById('btnToggleKeyVis');
+  btnToggleKeyVis.addEventListener('click', () => {
+    const show = aiKeyInput.type === 'password';
+    aiKeyInput.type = show ? 'text' : 'password';
+    btnToggleKeyVis.textContent = show ? 'Hide' : 'Show';
+  });
 
   function collectWrittenSectionsForAi() {
     const cur = collectCurrentReportNotes();
@@ -2542,8 +2549,15 @@ async function init() {
     }
     let apiKey = aiKeyInput.value.trim().replace(/^GEMINI_API_KEY\s*=\s*/i, '').replace(/^['"]|['"]$/g, '').trim();
     if (!apiKey) {
-      aiBody.innerHTML = `<div class="ai-status-banner error">Paste a Gemini API key above (free at aistudio.google.com/apikey), or click <strong>Copy Prompt (No Key)</strong> to run this check in any AI chat.</div>`;
+      aiBody.innerHTML = `<div class="ai-status-banner error">Paste a Gemini API key above (starts with <code>AIza</code>, free at aistudio.google.com/apikey), or click <strong>Copy Prompt (No Key)</strong> to run this check in any AI chat.</div>`;
       aiKeyInput.focus();
+      return;
+    }
+    if (!/^AIza[0-9A-Za-z_-]{20,80}$/.test(apiKey)) {
+      try { localStorage.removeItem(GEMINI_KEY_STORAGE); } catch {}
+      aiBody.innerHTML = `<div class="ai-status-banner error">That doesn't look like a Gemini API key (found ${apiKey.length} characters). Gemini API keys start with <code>AIza</code> and are ~39 characters with no spaces. Click <strong>Show</strong> to check what was pasted, clear the box, and paste your <code>AIza...</code> key.</div>`;
+      aiKeyInput.focus();
+      aiKeyInput.select();
       return;
     }
     aiKeyInput.value = apiKey;
