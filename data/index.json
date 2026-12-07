@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-06T22:51:12.052Z",
+  "updatedAt": "2026-12-07T20:57:00.929Z",
   "games": [
     {
       "id": "2026-27/bankstown-u13s/rd01-vs-fairfield-liverpool-u13-div-1-27-09-2026",
@@ -4899,6 +4899,24 @@
       "savedAt": "2026-12-01T05:20:08.609Z"
     },
     {
+      "id": "2026-27/hornsby-ku-ring-gai-hills-district-u13-2/rd02-vs-ssjca-u13-creak-shield-06-12-2026",
+      "path": "data/seasons/2026-27/hornsby-ku-ring-gai-hills-district-u13-2/rd02-vs-ssjca-u13-creak-shield-06-12-2026.json",
+      "season": "2026-27",
+      "team": "Hornsby Ku-ring-gai & Hills District U13/2",
+      "opponent": "SSJCA  U13 Creak Shield",
+      "grade": "Hornsby Ku-ring-gai & Hills District U13/2",
+      "club": "Hornsby Ku-ring-gai & Hills District Cricket Association - Representative Teams",
+      "comp": "",
+      "round": "2",
+      "date": "06/12/2026",
+      "result": "Hornsby Ku-ring-gai & Hills District U13/2 won by 37 runs",
+      "title": "Rd 2: SSJCA  U13 Creak Shield vs Hornsby Ku-ring-gai & Hills District U13/2 (06/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-07T20:50:59.634Z"
+    },
+    {
       "id": "2026-27/hornsby-ku-ring-gai-hills-district-u14-1/rd01-vs-cdca-u14-moore-shield-27-09-2026",
       "path": "data/seasons/2026-27/hornsby-ku-ring-gai-hills-district-u14-1/rd01-vs-cdca-u14-moore-shield-27-09-2026.json",
       "season": "2026-27",
@@ -8607,6 +8625,24 @@
       "savedAt": "2026-11-30T19:57:11.777Z"
     },
     {
+      "id": "2026-27/parramatta-moore-shield-u14/rd10-vs-blacktown-district-u14-1-06-12-2026",
+      "path": "data/seasons/2026-27/parramatta-moore-shield-u14/rd10-vs-blacktown-district-u14-1-06-12-2026.json",
+      "season": "2026-27",
+      "team": "Parramatta Moore Shield U14",
+      "opponent": "Blacktown District U14/1",
+      "grade": "Parramatta Moore Shield U14",
+      "club": "Parramatta District Cricket Association - Rep Teams",
+      "comp": "",
+      "round": "10",
+      "date": "06/12/2026",
+      "result": "Blacktown District U14/1 won by 30 runs",
+      "title": "Rd 10: Parramatta U14 Div 1 vs Blacktown District U14/1 (06/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-07T20:54:44.882Z"
+    },
+    {
       "id": "2026-27/parramatta-u11-colin-cooper-cup/rd01-vs-north-shore-u11-blue-27-09-2026",
       "path": "data/seasons/2026-27/parramatta-u11-colin-cooper-cup/rd01-vs-north-shore-u11-blue-27-09-2026.json",
       "season": "2026-27",
@@ -9253,6 +9289,24 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-11-30T19:57:49.364Z"
+    },
+    {
+      "id": "2026-27/parramatta-weblin-shield-u15/rd10-vs-manly-warringah-u15-06-12-2026",
+      "path": "data/seasons/2026-27/parramatta-weblin-shield-u15/rd10-vs-manly-warringah-u15-06-12-2026.json",
+      "season": "2026-27",
+      "team": "Parramatta Weblin Shield U15",
+      "opponent": "Manly Warringah U15",
+      "grade": "Parramatta Weblin Shield U15",
+      "club": "Parramatta District Cricket Association - Rep Teams",
+      "comp": "",
+      "round": "10",
+      "date": "06/12/2026",
+      "result": "Parramatta U15 Div 1 won by 89 runs",
+      "title": "Rd 10: Manly Warringah U15 vs Parramatta U15 Div 1 (06/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-07T20:55:38.623Z"
     },
     {
       "id": "2026-27/sejca-u11-colin-cooper-cup/rd01-vs-opponent-27-09-2026",
