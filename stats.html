@@ -579,6 +579,7 @@
     min-height: 0;
   }
   .ai-status-banner {
+    flex-shrink: 0;
     padding: 10px 12px;
     border-radius: 8px;
     font-size: 12.5px;
@@ -589,6 +590,7 @@
   .ai-status-banner.error { background: #fef2f2; color: #991b1b; border-color: #fecaca; }
   .ai-status-banner.ok { background: #f0fdf4; color: #166534; border-color: #bbf7d0; }
   .ai-notes-card {
+    flex-shrink: 0;
     background: #eff6ff;
     border: 1px solid #bfdbfe;
     border-radius: 8px;
@@ -599,6 +601,7 @@
   .ai-notes-card h4 { margin: 0 0 6px; font-size: 12.5px; }
   .ai-notes-card ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
   .ai-diff-card {
+    flex-shrink: 0;
     border: 1px solid #cbd5e1;
     border-radius: 8px;
     overflow: hidden;
@@ -665,7 +668,7 @@
   }
   .ai-diff-proposed {
     width: 100%;
-    min-height: 68px;
+    min-height: 80px;
     background: #f0fdf4;
     border: 1px solid #86efac;
     border-radius: 6px;
@@ -675,6 +678,8 @@
     line-height: 1.5;
     color: #14532d;
     resize: vertical;
+    field-sizing: content;
+    overflow-y: hidden;
   }
   .highlights-box {
     background: #f8fafc;
@@ -2476,7 +2481,10 @@ async function init() {
       propTa.className = 'ai-diff-proposed';
       propTa.dataset.proposedIdx = String(idx);
       propTa.value = item.proposed;
-      propTa.addEventListener('input', () => { aiProposedItems[idx].proposed = propTa.value; });
+      propTa.addEventListener('input', () => {
+        aiProposedItems[idx].proposed = propTa.value;
+        autoSizeTextarea(propTa);
+      });
       colProp.appendChild(propLbl);
       colProp.appendChild(propTa);
 
@@ -2487,6 +2495,9 @@ async function init() {
       aiBody.appendChild(card);
     });
 
+    requestAnimationFrame(() => {
+      aiBody.querySelectorAll('textarea.ai-diff-proposed').forEach(autoSizeTextarea);
+    });
     updateAiSelectionUI();
   }
 
