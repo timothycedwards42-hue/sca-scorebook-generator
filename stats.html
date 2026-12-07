@@ -343,7 +343,120 @@
     font-size: 13px;
     line-height: 1.5;
   }
-  .report-section textarea { min-height: 110px; resize: vertical; }
+  .report-section textarea {
+    min-height: 110px;
+    resize: vertical;
+    field-sizing: content;
+    overflow-y: hidden;
+  }
+  .report-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .report-label-row label {
+    margin-bottom: 0;
+  }
+  .btn-expand {
+    background: #f1f5f9;
+    color: #334155;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn-expand:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+  }
+  .report-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .save-status {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #64748b;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: #f1f5f9;
+    white-space: nowrap;
+  }
+  .save-status.saved {
+    background: #dcfce7;
+    color: #166534;
+  }
+  .expand-dialog {
+    width: min(920px, 94vw);
+    max-width: 94vw;
+    height: min(82vh, 780px);
+    padding: 0;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.28);
+    overflow: hidden;
+  }
+  .expand-dialog::backdrop {
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(2px);
+  }
+  .expand-dialog-inner {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: #fff;
+  }
+  .expand-dialog-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    background: #0f172a;
+    color: #fff;
+  }
+  .expand-dialog-header h3 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .expand-dialog-body {
+    flex: 1;
+    display: flex;
+    padding: 14px 16px;
+    min-height: 0;
+  }
+  .expand-dialog-body textarea {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    resize: none;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-y: auto;
+  }
+  .expand-dialog-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 16px;
+    border-top: 1px solid #e2e8f0;
+    background: #f8fafc;
+    font-size: 12px;
+    color: #475569;
+  }
   .highlights-box {
     background: #f8fafc;
     border: 1px solid #cbd5e1;
@@ -530,7 +643,12 @@
       <div class="card report-section">
         <div class="card-header">
           <h2>Coach's Season Report</h2>
-          <div class="no-print" style="display:flex; gap:6px;">
+          <div class="no-print report-actions">
+            <span id="reportSaveStatus" class="save-status">Not saved yet</span>
+            <button id="btnSaveReport" class="btn-primary" type="button" title="Save this Coach's Report permanently for this team and season">Save Report</button>
+            <button id="btnBackupReport" class="btn-light" type="button" title="Download a portable JSON backup of this team/season report">Backup (.json)</button>
+            <button id="btnRestoreReport" class="btn-light" type="button" title="Load a previously backed-up Coach's Report (.json)">Load Backup</button>
+            <input type="file" id="restoreReportFile" accept="application/json,.json" hidden>
             <button id="btnExportMarkdown" class="btn-light" type="button">Download Markdown (.md)</button>
           </div>
         </div>
@@ -539,7 +657,10 @@
           <input type="text" id="reportTitleInput" placeholder="e.g. North Shore U13/1 — 2026-27 Season Coach's Report">
         </div>
         <div>
-          <label for="coachOverview">Coach's Season Overview &amp; Reflection (saved automatically in your browser)</label>
+          <div class="report-label-row">
+            <label for="coachOverview">Coach's Season Overview &amp; Reflection (auto-saved per team/season in this browser)</label>
+            <button type="button" id="btnExpandOverview" class="btn-expand no-print" title="Open full-screen editor">Expand ⤢</button>
+          </div>
           <textarea id="coachOverview" placeholder="Write your season overview, team growth highlights, memorable moments, and thank-yous..."></textarea>
         </div>
         <div>
@@ -602,6 +723,22 @@
     </div>
   </div>
 </main>
+
+<dialog id="expandEditorDialog" class="expand-dialog" closedby="any" aria-labelledby="expandDialogTitle">
+  <div class="expand-dialog-inner">
+    <div class="expand-dialog-header">
+      <h3 id="expandDialogTitle">Coach's Report</h3>
+      <button type="button" id="btnCloseExpand" class="btn-secondary">Done</button>
+    </div>
+    <div class="expand-dialog-body">
+      <textarea id="expandDialogTextarea"></textarea>
+    </div>
+    <div class="expand-dialog-footer">
+      <span id="expandDialogCounts">0 words · 0 characters</span>
+      <span>Changes auto-save live to this team/season report</span>
+    </div>
+  </div>
+</dialog>
 
 <div id="toast" class="toast"></div>
 
@@ -1203,10 +1340,106 @@ function loadCoachNotes() {
   } catch { return {}; }
 }
 
+function updateSaveStatusBadge(savedAt) {
+  const el = document.getElementById('reportSaveStatus');
+  if (!el) return;
+  if (!savedAt) {
+    el.textContent = 'Not saved yet';
+    el.classList.remove('saved');
+    return;
+  }
+  const d = new Date(savedAt);
+  if (Number.isNaN(d.getTime())) {
+    el.textContent = 'Saved';
+    el.classList.add('saved');
+    return;
+  }
+  const sameDay = d.toDateString() === new Date().toDateString();
+  const timeStr = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  const label = sameDay
+    ? `Saved · ${timeStr}`
+    : `Saved · ${d.toLocaleDateString([], { month: 'short', day: 'numeric' })}, ${timeStr}`;
+  el.textContent = label;
+  el.classList.add('saved');
+}
+
 function saveCoachNotes(notes) {
+  const payload = {
+    ...notes,
+    season: currentSeason,
+    team: currentTeam,
+    savedAt: new Date().toISOString()
+  };
   try {
-    localStorage.setItem(notesStorageKey(), JSON.stringify(notes));
-  } catch {}
+    localStorage.setItem(notesStorageKey(), JSON.stringify(payload));
+    updateSaveStatusBadge(payload.savedAt);
+    return payload;
+  } catch {
+    showToast('Could not save to browser storage (storage quota exceeded). Use Backup (.json) instead.');
+    return null;
+  }
+}
+
+function autoSizeTextarea(ta) {
+  if (!ta) return;
+  ta.style.height = 'auto';
+  const minH = ta.id === 'coachOverview' ? 110 : 60;
+  if (ta.scrollHeight > 0) {
+    ta.style.height = Math.max(ta.scrollHeight + 2, minH) + 'px';
+  }
+}
+
+function autoSizeAllReportTextareas() {
+  autoSizeTextarea(document.getElementById('coachOverview'));
+  document.querySelectorAll('#playerNotesList textarea').forEach(autoSizeTextarea);
+}
+
+function collectCurrentReportNotes() {
+  const titleInput = document.getElementById('reportTitleInput');
+  const overviewInput = document.getElementById('coachOverview');
+  const players = {};
+  const recommendations = {};
+  document.querySelectorAll('#playerNotesList textarea[data-player]').forEach(ta => {
+    if (ta.value) players[ta.dataset.player] = ta.value;
+  });
+  document.querySelectorAll('#playerNotesList input[data-player]').forEach(inp => {
+    if (inp.value) recommendations[inp.dataset.player] = inp.value;
+  });
+  return {
+    title: titleInput ? titleInput.value : '',
+    overview: overviewInput ? overviewInput.value : '',
+    players,
+    recommendations
+  };
+}
+
+let activeExpandSource = null;
+function updateExpandCounts(text) {
+  const countsEl = document.getElementById('expandDialogCounts');
+  if (!countsEl) return;
+  const trimmed = String(text || '').trim();
+  const words = trimmed ? trimmed.split(/\s+/).length : 0;
+  const chars = String(text || '').length;
+  countsEl.textContent = `${words} word${words === 1 ? '' : 's'} · ${chars} character${chars === 1 ? '' : 's'}`;
+}
+
+function openExpandEditor(title, sourceTextarea) {
+  const dlg = document.getElementById('expandEditorDialog');
+  const dlgTitle = document.getElementById('expandDialogTitle');
+  const dlgTa = document.getElementById('expandDialogTextarea');
+  if (!dlg || !dlgTa || !sourceTextarea) return;
+  activeExpandSource = sourceTextarea;
+  dlgTitle.textContent = title;
+  dlgTa.placeholder = sourceTextarea.placeholder || '';
+  dlgTa.value = sourceTextarea.value || '';
+  updateExpandCounts(dlgTa.value);
+  if (typeof dlg.showModal === 'function') {
+    dlg.showModal();
+  } else {
+    dlg.setAttribute('open', '');
+  }
+  dlgTa.focus();
+  dlgTa.setSelectionRange(dlgTa.value.length, dlgTa.value.length);
 }
 
 function renderAll(data) {
@@ -1297,6 +1530,7 @@ function renderAll(data) {
   const overviewInput = document.getElementById('coachOverview');
   titleInput.value = notes.title || defaultTitle;
   overviewInput.value = notes.overview || '';
+  updateSaveStatusBadge(notes.savedAt || null);
   document.getElementById('printTitle').textContent = titleInput.value;
   document.getElementById('printSubtitle').textContent = `${data.team} · Season ${data.season} · ${s.played} Matches`;
 
@@ -1342,6 +1576,7 @@ function renderAll(data) {
     recLbl.textContent = 'Recommendation:';
     const recInput = document.createElement('input');
     recInput.type = 'text';
+    recInput.dataset.player = p.name;
     recInput.placeholder = 'e.g. Stage 2 / Div 1 / Award...';
     recInput.value = pRecsMap[p.name] || '';
     recInput.addEventListener('input', () => {
@@ -1361,18 +1596,36 @@ function renderAll(data) {
       `<div><strong>Bowling:</strong> ${bowlLine}</div>` +
       `<div><strong>Fielding:</strong> ${fieldLine}</div>`;
 
+    const noteHead = document.createElement('div');
+    noteHead.className = 'report-label-row';
+    const noteLbl = document.createElement('label');
+    noteLbl.textContent = `Coach's Note`;
+    const expandBtn = document.createElement('button');
+    expandBtn.type = 'button';
+    expandBtn.className = 'btn-expand no-print';
+    expandBtn.textContent = 'Expand ⤢';
+    expandBtn.title = `Open full-screen editor for ${p.name}`;
+    noteHead.appendChild(noteLbl);
+    noteHead.appendChild(expandBtn);
+
     const ta = document.createElement('textarea');
+    ta.dataset.player = p.name;
     ta.placeholder = `Coach's note for ${p.name}...`;
     ta.value = pNotesMap[p.name] || '';
     ta.addEventListener('input', () => {
+      autoSizeTextarea(ta);
       const cur = loadCoachNotes();
       cur.players = cur.players || {};
       cur.players[p.name] = ta.value;
       saveCoachNotes(cur);
     });
+    expandBtn.addEventListener('click', () => {
+      openExpandEditor(`${p.name} — Coach's Note (${data.team}, ${data.season})`, ta);
+    });
 
     row.appendChild(header);
     row.appendChild(statsBox);
+    row.appendChild(noteHead);
     row.appendChild(ta);
     pNotesEl.appendChild(row);
   });
@@ -1384,10 +1637,12 @@ function renderAll(data) {
     document.getElementById('printTitle').textContent = titleInput.value;
   };
   overviewInput.oninput = () => {
+    autoSizeTextarea(overviewInput);
     const cur = loadCoachNotes();
     cur.overview = overviewInput.value;
     saveCoachNotes(cur);
   };
+  requestAnimationFrame(autoSizeAllReportTextareas);
 }
 
 function downloadCsv(filename, headers, rows) {
@@ -1649,10 +1904,85 @@ async function init() {
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
       btn.classList.add('active');
       document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+      if (btn.dataset.tab === 'report') requestAnimationFrame(autoSizeAllReportTextareas);
     });
   });
 
-  document.getElementById('btnPrintReport').addEventListener('click', () => window.print());
+  document.getElementById('btnSaveReport').addEventListener('click', () => {
+    if (!currentSeason || !currentTeam) return;
+    const saved = saveCoachNotes(collectCurrentReportNotes());
+    if (saved) showToast(`Coach's Report saved for ${currentTeam} (${currentSeason})`);
+  });
+
+  document.getElementById('btnBackupReport').addEventListener('click', () => {
+    if (!currentSeason || !currentTeam) return;
+    const payload = saveCoachNotes(collectCurrentReportNotes()) || collectCurrentReportNotes();
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `coaches-report-${currentSeason}-${currentTeam.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Downloaded Coach\'s Report backup (.json)');
+  });
+
+  const restoreFileInput = document.getElementById('restoreReportFile');
+  document.getElementById('btnRestoreReport').addEventListener('click', () => {
+    if (!currentSeason || !currentTeam) return;
+    restoreFileInput.value = '';
+    restoreFileInput.click();
+  });
+  restoreFileInput.addEventListener('change', async () => {
+    const file = restoreFileInput.files && restoreFileInput.files[0];
+    if (!file || !aggData) return;
+    try {
+      const parsed = JSON.parse(await file.text());
+      if (!parsed || typeof parsed !== 'object') throw new Error('Invalid report file');
+      saveCoachNotes({
+        title: typeof parsed.title === 'string' ? parsed.title : '',
+        overview: typeof parsed.overview === 'string' ? parsed.overview : '',
+        players: (parsed.players && typeof parsed.players === 'object') ? parsed.players : {},
+        recommendations: (parsed.recommendations && typeof parsed.recommendations === 'object') ? parsed.recommendations : {}
+      });
+      renderAll(aggData);
+      showToast(`Loaded Coach's Report backup for ${currentTeam} (${currentSeason})`);
+    } catch {
+      showToast('Could not load backup — please select a valid Coach\'s Report .json file.');
+    }
+  });
+
+  document.getElementById('btnExpandOverview').addEventListener('click', () => {
+    const ov = document.getElementById('coachOverview');
+    openExpandEditor(`Season Overview — ${currentTeam || 'Team'} (${currentSeason || ''})`, ov);
+  });
+
+  const expandDlg = document.getElementById('expandEditorDialog');
+  const expandTa = document.getElementById('expandDialogTextarea');
+  expandTa.addEventListener('input', () => {
+    updateExpandCounts(expandTa.value);
+    if (activeExpandSource) {
+      activeExpandSource.value = expandTa.value;
+      activeExpandSource.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+  });
+  const closeExpand = () => {
+    if (typeof expandDlg.close === 'function') expandDlg.close();
+    else expandDlg.removeAttribute('open');
+    if (activeExpandSource) {
+      autoSizeTextarea(activeExpandSource);
+      activeExpandSource.focus();
+    }
+  };
+  document.getElementById('btnCloseExpand').addEventListener('click', closeExpand);
+  expandDlg.addEventListener('click', (e) => {
+    if (e.target === expandDlg) closeExpand();
+  });
+
+  document.getElementById('btnPrintReport').addEventListener('click', () => {
+    autoSizeAllReportTextareas();
+    window.print();
+  });
 
   document.getElementById('btnCopyAI').addEventListener('click', async () => {
     const md = buildMarkdownReport();
