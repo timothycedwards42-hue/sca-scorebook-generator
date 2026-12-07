@@ -142,7 +142,8 @@
   header button:disabled { opacity: 0.45; cursor: not-allowed; }
   .btn-primary,
   .btn-secondary,
-  .btn-light {
+  .btn-light,
+  .btn-ai {
     font-family: inherit;
     font-size: 12px;
     font-weight: 600;
@@ -176,6 +177,15 @@
     border: 1px solid #cbd5e1;
   }
   .btn-light:hover:not(:disabled) { background: #f8fafc; border-color: #94a3b8; }
+  .btn-ai {
+    background: #6d28d9;
+    color: #fff;
+    border: 1px solid #6d28d9;
+  }
+  .btn-ai:hover:not(:disabled) { background: #5b21b6; border-color: #5b21b6; }
+  .btn-ai:disabled,
+  .btn-primary:disabled,
+  .btn-light:disabled { opacity: 0.5; cursor: not-allowed; }
   header .btn-primary,
   header .btn-secondary {
     height: 34px;
@@ -483,6 +493,189 @@
     font-size: 12px;
     color: #475569;
   }
+  .ai-dialog {
+    width: min(980px, 95vw);
+    max-width: 95vw;
+    height: min(88vh, 840px);
+    padding: 0;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.32);
+    overflow: hidden;
+  }
+  .ai-dialog::backdrop {
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(2px);
+  }
+  .ai-dialog-inner {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: #fff;
+  }
+  .ai-dialog-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px 16px;
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .ai-key-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .ai-key-row label {
+    font-size: 12px;
+    font-weight: 700;
+    color: #334155;
+    white-space: nowrap;
+  }
+  .ai-key-row input[type="password"] {
+    flex: 1;
+    min-width: 210px;
+    height: 32px;
+    padding: 0 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 12px;
+    background: #fff;
+  }
+  .ai-key-hint {
+    font-size: 11.5px;
+    color: #64748b;
+  }
+  .ai-key-hint a { color: #2563eb; text-decoration: none; }
+  .ai-key-hint a:hover { text-decoration: underline; }
+  .ai-manual-box {
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed #cbd5e1;
+  }
+  .ai-manual-box.open { display: flex; }
+  .ai-manual-box textarea {
+    width: 100%;
+    min-height: 90px;
+    max-height: 160px;
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11.5px;
+    resize: vertical;
+  }
+  .ai-dialog-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 0;
+  }
+  .ai-status-banner {
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    background: #f1f5f9;
+    color: #334155;
+    border: 1px solid #e2e8f0;
+  }
+  .ai-status-banner.error { background: #fef2f2; color: #991b1b; border-color: #fecaca; }
+  .ai-status-banner.ok { background: #f0fdf4; color: #166534; border-color: #bbf7d0; }
+  .ai-notes-card {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 12.5px;
+    color: #1e3a8a;
+  }
+  .ai-notes-card h4 { margin: 0 0 6px; font-size: 12.5px; }
+  .ai-notes-card ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+  .ai-diff-card {
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #fff;
+  }
+  .ai-diff-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 12px;
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+    flex-wrap: wrap;
+  }
+  .ai-diff-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #0f172a;
+    cursor: pointer;
+  }
+  .ai-diff-reason {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #ede9fe;
+    color: #5b21b6;
+  }
+  .ai-diff-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 10px 12px;
+  }
+  @media (max-width: 720px) {
+    .ai-diff-grid { grid-template-columns: 1fr; }
+  }
+  .ai-diff-col {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .ai-diff-col-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    color: #64748b;
+  }
+  .ai-diff-original {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: #7f1d1d;
+    white-space: pre-wrap;
+    min-height: 54px;
+  }
+  .ai-diff-proposed {
+    width: 100%;
+    min-height: 68px;
+    background: #f0fdf4;
+    border: 1px solid #86efac;
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-family: inherit;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: #14532d;
+    resize: vertical;
+  }
   .highlights-box {
     background: #f8fafc;
     border: 1px solid #cbd5e1;
@@ -672,6 +865,7 @@
           <div class="no-print report-actions">
             <span id="reportSaveStatus" class="save-status">Not saved yet</span>
             <button id="btnSaveReport" class="btn-primary" type="button" title="Save this Coach's Report permanently for this team and season">Save Report</button>
+            <button id="btnAiPolish" class="btn-ai" type="button" title="Use AI to check grammar, punctuation, and consistency across all written sections and propose edits">✨ AI Polish</button>
             <button id="btnBackupReport" class="btn-light" type="button" title="Download a portable JSON backup of this team/season report">Backup (.json)</button>
             <button id="btnRestoreReport" class="btn-light" type="button" title="Load a previously backed-up Coach's Report (.json)">Load Backup</button>
             <input type="file" id="restoreReportFile" accept="application/json,.json" hidden>
@@ -762,6 +956,47 @@
     <div class="expand-dialog-footer">
       <span id="expandDialogCounts">0 words · 0 characters</span>
       <span>Changes auto-save live to this team/season report</span>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="aiPolishDialog" class="ai-dialog" closedby="any" aria-labelledby="aiDialogTitle">
+  <div class="ai-dialog-inner">
+    <div class="expand-dialog-header">
+      <h3 id="aiDialogTitle">✨ AI Polish &amp; Consistency Check</h3>
+      <button type="button" id="btnCloseAiDialog" class="btn-secondary">Close</button>
+    </div>
+    <div class="ai-dialog-controls">
+      <div class="ai-key-row">
+        <label for="geminiApiKeyInput">Gemini API Key:</label>
+        <input type="password" id="geminiApiKeyInput" placeholder="Paste Gemini API key (saved locally in this browser only)" autocomplete="off">
+        <button type="button" id="btnRunAiPolish" class="btn-ai">Run AI Check</button>
+        <button type="button" id="btnCopyAiPolishPrompt" class="btn-light" title="Copy the structured prompt to run in ChatGPT, Claude, or Gemini web without an API key">Copy Prompt (No Key)</button>
+        <button type="button" id="btnToggleAiManual" class="btn-light">Paste AI JSON</button>
+      </div>
+      <div class="ai-key-hint">
+        Checks spelling, punctuation, grammar, tense, tone, and consistency across your Season Overview, Player Notes, and Recommendations.
+        Need a free key? <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Get a Gemini API key</a> (stored only in your browser).
+      </div>
+      <div id="aiManualBox" class="ai-manual-box">
+        <textarea id="aiManualJsonInput" placeholder="Paste the JSON response from Gemini, ChatGPT, or Claude here, then click Preview Changes..."></textarea>
+        <div style="display:flex; justify-content:flex-end;">
+          <button type="button" id="btnParseManualAi" class="btn-primary">Preview Changes</button>
+        </div>
+      </div>
+    </div>
+    <div id="aiPolishBody" class="ai-dialog-body">
+      <div class="ai-status-banner">
+        Click <strong>Run AI Check</strong> to review all written sections of this Coach's Report, or click <strong>Copy Prompt (No Key)</strong> to run it in any AI chat and paste the JSON result back.
+      </div>
+    </div>
+    <div class="expand-dialog-footer">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span id="aiSelectionSummary">No proposed changes yet</span>
+        <button type="button" id="btnAiSelectAll" class="btn-light" hidden>Select All</button>
+        <button type="button" id="btnAiSelectNone" class="btn-light" hidden>Select None</button>
+      </div>
+      <button type="button" id="btnApplyAiChanges" class="btn-primary" disabled>Apply Selected Changes</button>
     </div>
   </div>
 </dialog>
@@ -2040,6 +2275,350 @@ async function init() {
   document.getElementById('btnCloseExpand').addEventListener('click', closeExpand);
   expandDlg.addEventListener('click', (e) => {
     if (e.target === expandDlg) closeExpand();
+  });
+
+  // --- AI Polish & Consistency Check ---
+  const GEMINI_KEY_STORAGE = 'sca_gemini_api_key_v1';
+  const aiDlg = document.getElementById('aiPolishDialog');
+  const aiKeyInput = document.getElementById('geminiApiKeyInput');
+  const aiBody = document.getElementById('aiPolishBody');
+  const aiManualBox = document.getElementById('aiManualBox');
+  const aiManualInput = document.getElementById('aiManualJsonInput');
+  const aiSelSummary = document.getElementById('aiSelectionSummary');
+  const btnAiApply = document.getElementById('btnApplyAiChanges');
+  const btnAiSelAll = document.getElementById('btnAiSelectAll');
+  const btnAiSelNone = document.getElementById('btnAiSelectNone');
+  const btnRunAi = document.getElementById('btnRunAiPolish');
+  let aiProposedItems = [];
+
+  try { aiKeyInput.value = localStorage.getItem(GEMINI_KEY_STORAGE) || ''; } catch {}
+  aiKeyInput.addEventListener('change', () => {
+    try { localStorage.setItem(GEMINI_KEY_STORAGE, aiKeyInput.value.trim()); } catch {}
+  });
+
+  function collectWrittenSectionsForAi() {
+    const cur = collectCurrentReportNotes();
+    const sections = [];
+    if (cur.title && cur.title.trim()) {
+      sections.push({ id: 'title', label: 'Report Title', kind: 'title', current: cur.title });
+    }
+    if (cur.overview && cur.overview.trim()) {
+      sections.push({ id: 'overview', label: "Coach's Season Overview", kind: 'overview', current: cur.overview });
+    }
+    const emptyPlayers = [];
+    const playersList = aggData ? [...aggData.players].sort((a, b) => a.name.localeCompare(b.name)) : [];
+    for (const p of playersList) {
+      const note = cur.players[p.name] || '';
+      const rec = cur.recommendations[p.name] || '';
+      const statHint = `${p.matchCount}m` +
+        (p.batInn > 0 ? `, ${p.batRuns} runs (HS ${p.batHSDisplay}, Avg ${p.batAvgDisplay})` : '') +
+        (p.bowlBalls > 0 ? `, ${p.bowlWkts}/${p.bowlRuns} (${p.bowlOversDisplay} ov, Econ ${p.bowlEconDisplay})` : '') +
+        (p.fieldTotal > 0 ? `, ${p.catches}ct/${p.runOuts}ro/${p.stumpings}st` : '');
+      if (note.trim()) {
+        sections.push({ id: `note::${p.name}`, label: `${p.name} — Coach's Note`, kind: 'note', player: p.name, stats: statHint, current: note });
+      } else {
+        emptyPlayers.push(p.name);
+      }
+      if (rec.trim()) {
+        sections.push({ id: `rec::${p.name}`, label: `${p.name} — Recommendation`, kind: 'rec', player: p.name, current: rec });
+      }
+    }
+    return { sections, emptyPlayers };
+  }
+
+  function buildAiPolishPrompt(sections, emptyPlayers) {
+    const payload = sections.map(s => ({
+      id: s.id,
+      label: s.label,
+      ...(s.stats ? { stats: s.stats } : {}),
+      text: s.current
+    }));
+    return [
+      `You are an Australian junior cricket coach editor reviewing a Coach's Season Report for ${currentTeam} (${currentSeason}).`,
+      `Your job is to:`,
+      `1. Fix spelling, punctuation, and grammar in each written section while keeping the coach's authentic, warm, encouraging voice and Australian cricket terminology (overs, wickets, keeper, crease, fielding).`,
+      `2. Check consistency ACROSS all sections: tense (consistent past tense for the season), tone, player name spelling/capitalisation, alignment between each player's note and recommendation, and any stat discrepancy against the provided stats.`,
+      `3. Only include a section in "changes" if you are proposing an actual improvement (skip unchanged sections). Do NOT invent notes for players who have no written text.`,
+      emptyPlayers.length ? `Note: these players currently have blank notes (do not fabricate notes for them, only mention if relevant in consistencyNotes): ${emptyPlayers.join(', ')}.` : '',
+      ``,
+      `Return ONLY valid JSON matching this exact schema (no markdown fences, no commentary outside JSON):`,
+      `{`,
+      `  "consistencyNotes": ["Brief bullet-point observations about cross-section consistency, tone balance, tense, or stat mismatches"],`,
+      `  "changes": [`,
+      `    {`,
+      `      "id": "<exact id from input>",`,
+      `      "proposed": "<cleaned-up replacement text>",`,
+      `      "reason": "<short 3-8 word summary of what changed>"`,
+      `    }`,
+      `  ]`,
+      `}`,
+      ``,
+      `Written sections to review:`,
+      JSON.stringify(payload, null, 2)
+    ].filter(Boolean).join('\n');
+  }
+
+  function updateAiSelectionUI() {
+    const checkboxes = [...aiBody.querySelectorAll('input[type="checkbox"][data-change-idx]')];
+    const checked = checkboxes.filter(cb => cb.checked).length;
+    const total = checkboxes.length;
+    if (total === 0) {
+      aiSelSummary.textContent = 'No proposed changes to apply';
+      btnAiApply.disabled = true;
+      btnAiSelAll.hidden = true;
+      btnAiSelNone.hidden = true;
+      return;
+    }
+    aiSelSummary.textContent = `${checked} of ${total} change${total === 1 ? '' : 's'} selected`;
+    btnAiApply.disabled = checked === 0;
+    btnAiSelAll.hidden = false;
+    btnAiSelNone.hidden = false;
+  }
+
+  function renderAiPolishResult(rawJsonText, sections) {
+    let cleaned = String(rawJsonText || '').trim();
+    const fence = cleaned.match(/```(?:json)?\s*([\s\S]*?)```/i);
+    if (fence) cleaned = fence[1].trim();
+    const parsed = JSON.parse(cleaned);
+    const sectionById = new Map(sections.map(s => [s.id, s]));
+    const consistencyNotes = Array.isArray(parsed.consistencyNotes) ? parsed.consistencyNotes.filter(Boolean) : [];
+    const rawChanges = Array.isArray(parsed.changes) ? parsed.changes : [];
+
+    aiProposedItems = [];
+    for (const ch of rawChanges) {
+      const sec = sectionById.get(ch.id);
+      if (!sec || typeof ch.proposed !== 'string') continue;
+      if (ch.proposed.trim() === sec.current.trim()) continue;
+      aiProposedItems.push({
+        ...sec,
+        proposed: ch.proposed,
+        reason: String(ch.reason || 'Grammar & consistency').trim()
+      });
+    }
+
+    aiBody.innerHTML = '';
+    if (consistencyNotes.length > 0) {
+      const notesCard = document.createElement('div');
+      notesCard.className = 'ai-notes-card';
+      const h4 = document.createElement('h4');
+      h4.textContent = 'Cross-Section Consistency Notes';
+      const ul = document.createElement('ul');
+      for (const note of consistencyNotes) {
+        const li = document.createElement('li');
+        li.textContent = String(note);
+        ul.appendChild(li);
+      }
+      notesCard.appendChild(h4);
+      notesCard.appendChild(ul);
+      aiBody.appendChild(notesCard);
+    }
+
+    if (aiProposedItems.length === 0) {
+      const ok = document.createElement('div');
+      ok.className = 'ai-status-banner ok';
+      ok.textContent = 'Everything looks clean and consistent — no text edits proposed!';
+      aiBody.appendChild(ok);
+      updateAiSelectionUI();
+      return;
+    }
+
+    aiProposedItems.forEach((item, idx) => {
+      const card = document.createElement('div');
+      card.className = 'ai-diff-card';
+
+      const head = document.createElement('div');
+      head.className = 'ai-diff-head';
+      const lbl = document.createElement('label');
+      lbl.className = 'ai-diff-check';
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = true;
+      cb.dataset.changeIdx = String(idx);
+      cb.addEventListener('change', updateAiSelectionUI);
+      const titleSpan = document.createElement('span');
+      titleSpan.textContent = item.label;
+      lbl.appendChild(cb);
+      lbl.appendChild(titleSpan);
+
+      const reasonSpan = document.createElement('span');
+      reasonSpan.className = 'ai-diff-reason';
+      reasonSpan.textContent = item.reason;
+      head.appendChild(lbl);
+      head.appendChild(reasonSpan);
+
+      const grid = document.createElement('div');
+      grid.className = 'ai-diff-grid';
+
+      const colOrig = document.createElement('div');
+      colOrig.className = 'ai-diff-col';
+      const origLbl = document.createElement('div');
+      origLbl.className = 'ai-diff-col-label';
+      origLbl.textContent = 'Current';
+      const origBox = document.createElement('div');
+      origBox.className = 'ai-diff-original';
+      origBox.textContent = item.current;
+      colOrig.appendChild(origLbl);
+      colOrig.appendChild(origBox);
+
+      const colProp = document.createElement('div');
+      colProp.className = 'ai-diff-col';
+      const propLbl = document.createElement('div');
+      propLbl.className = 'ai-diff-col-label';
+      propLbl.textContent = 'Proposed (editable)';
+      const propTa = document.createElement('textarea');
+      propTa.className = 'ai-diff-proposed';
+      propTa.dataset.proposedIdx = String(idx);
+      propTa.value = item.proposed;
+      propTa.addEventListener('input', () => { aiProposedItems[idx].proposed = propTa.value; });
+      colProp.appendChild(propLbl);
+      colProp.appendChild(propTa);
+
+      grid.appendChild(colOrig);
+      grid.appendChild(colProp);
+      card.appendChild(head);
+      card.appendChild(grid);
+      aiBody.appendChild(card);
+    });
+
+    updateAiSelectionUI();
+  }
+
+  document.getElementById('btnAiPolish').addEventListener('click', () => {
+    if (!currentSeason || !currentTeam) return;
+    aiProposedItems = [];
+    aiManualBox.classList.remove('open');
+    aiBody.innerHTML = `<div class="ai-status-banner">Click <strong>Run AI Check</strong> to review all written sections of this Coach's Report, or click <strong>Copy Prompt (No Key)</strong> to run it in any AI chat and paste the JSON result back.</div>`;
+    updateAiSelectionUI();
+    if (typeof aiDlg.showModal === 'function') aiDlg.showModal();
+    else aiDlg.setAttribute('open', '');
+  });
+
+  const closeAiDialog = () => {
+    if (typeof aiDlg.close === 'function') aiDlg.close();
+    else aiDlg.removeAttribute('open');
+  };
+  document.getElementById('btnCloseAiDialog').addEventListener('click', closeAiDialog);
+  aiDlg.addEventListener('click', (e) => { if (e.target === aiDlg) closeAiDialog(); });
+
+  document.getElementById('btnToggleAiManual').addEventListener('click', () => {
+    aiManualBox.classList.toggle('open');
+    if (aiManualBox.classList.contains('open')) aiManualInput.focus();
+  });
+
+  document.getElementById('btnCopyAiPolishPrompt').addEventListener('click', async () => {
+    const { sections, emptyPlayers } = collectWrittenSectionsForAi();
+    if (sections.length === 0) {
+      aiBody.innerHTML = `<div class="ai-status-banner error">Write at least one section (Season Overview or a Player Note) before running AI Polish.</div>`;
+      return;
+    }
+    const prompt = buildAiPolishPrompt(sections, emptyPlayers);
+    try {
+      await navigator.clipboard.writeText(prompt);
+      aiManualBox.classList.add('open');
+      showToast('Copied AI Polish prompt! Paste it into Gemini/ChatGPT, then paste the JSON response back.');
+    } catch {
+      aiManualBox.classList.add('open');
+      aiManualInput.value = prompt;
+      showToast('Could not access clipboard — prompt placed in the text box to copy manually.');
+    }
+  });
+
+  document.getElementById('btnParseManualAi').addEventListener('click', () => {
+    const { sections } = collectWrittenSectionsForAi();
+    try {
+      renderAiPolishResult(aiManualInput.value, sections);
+      aiManualBox.classList.remove('open');
+    } catch (err) {
+      aiBody.innerHTML = `<div class="ai-status-banner error">Could not parse JSON response: ${err.message}. Make sure you pasted the full JSON block returned by the AI.</div>`;
+      updateAiSelectionUI();
+    }
+  });
+
+  btnRunAi.addEventListener('click', async () => {
+    const { sections, emptyPlayers } = collectWrittenSectionsForAi();
+    if (sections.length === 0) {
+      aiBody.innerHTML = `<div class="ai-status-banner error">Write at least one section (Season Overview or a Player Note) before running AI Polish.</div>`;
+      return;
+    }
+    const apiKey = aiKeyInput.value.trim();
+    if (!apiKey) {
+      aiBody.innerHTML = `<div class="ai-status-banner error">Paste a Gemini API key above (free at aistudio.google.com/apikey), or click <strong>Copy Prompt (No Key)</strong> to run this check in any AI chat.</div>`;
+      aiKeyInput.focus();
+      return;
+    }
+    try { localStorage.setItem(GEMINI_KEY_STORAGE, apiKey); } catch {}
+
+    btnRunAi.disabled = true;
+    btnRunAi.textContent = 'Checking...';
+    aiBody.innerHTML = `<div class="ai-status-banner">Reviewing ${sections.length} written section${sections.length === 1 ? '' : 's'} for grammar, punctuation, and consistency...</div>`;
+    updateAiSelectionUI();
+
+    try {
+      const prompt = buildAiPolishPrompt(sections, emptyPlayers);
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            responseMimeType: 'application/json',
+            temperature: 0.2
+          }
+        })
+      });
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData?.error?.message || `HTTP ${res.status}`);
+      }
+      const data = await res.json();
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      if (!text) throw new Error('Empty response from Gemini');
+      renderAiPolishResult(text, sections);
+    } catch (err) {
+      aiBody.innerHTML = `<div class="ai-status-banner error">AI check failed: ${err.message}</div>`;
+      updateAiSelectionUI();
+    } finally {
+      btnRunAi.disabled = false;
+      btnRunAi.textContent = 'Run AI Check';
+    }
+  });
+
+  btnAiSelAll.addEventListener('click', () => {
+    aiBody.querySelectorAll('input[type="checkbox"][data-change-idx]').forEach(cb => { cb.checked = true; });
+    updateAiSelectionUI();
+  });
+  btnAiSelNone.addEventListener('click', () => {
+    aiBody.querySelectorAll('input[type="checkbox"][data-change-idx]').forEach(cb => { cb.checked = false; });
+    updateAiSelectionUI();
+  });
+
+  btnAiApply.addEventListener('click', () => {
+    const selectedIdxs = [...aiBody.querySelectorAll('input[type="checkbox"][data-change-idx]:checked')]
+      .map(cb => Number(cb.dataset.changeIdx));
+    if (selectedIdxs.length === 0) return;
+
+    let applied = 0;
+    for (const idx of selectedIdxs) {
+      const item = aiProposedItems[idx];
+      if (!item) continue;
+      if (item.kind === 'title') {
+        const el = document.getElementById('reportTitleInput');
+        if (el) { el.value = item.proposed; document.getElementById('printTitle').textContent = item.proposed; applied++; }
+      } else if (item.kind === 'overview') {
+        const el = document.getElementById('coachOverview');
+        if (el) { el.value = item.proposed; applied++; }
+      } else if (item.kind === 'note') {
+        const el = [...document.querySelectorAll('#playerNotesList textarea[data-player]')].find(t => t.dataset.player === item.player);
+        if (el) { el.value = item.proposed; applied++; }
+      } else if (item.kind === 'rec') {
+        const el = [...document.querySelectorAll('#playerNotesList input[data-player]')].find(t => t.dataset.player === item.player);
+        if (el) { el.value = item.proposed; applied++; }
+      }
+    }
+    saveCoachNotes(collectCurrentReportNotes());
+    requestAnimationFrame(autoSizeAllReportTextareas);
+    closeAiDialog();
+    showToast(`Applied ${applied} AI edit${applied === 1 ? '' : 's'} and saved report!`);
   });
 
   document.getElementById('btnPrintReport').addEventListener('click', () => {
