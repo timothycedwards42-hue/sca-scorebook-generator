@@ -2540,12 +2540,13 @@ async function init() {
       aiBody.innerHTML = `<div class="ai-status-banner error">Write at least one section (Season Overview or a Player Note) before running AI Polish.</div>`;
       return;
     }
-    const apiKey = aiKeyInput.value.trim();
+    let apiKey = aiKeyInput.value.trim().replace(/^GEMINI_API_KEY\s*=\s*/i, '').replace(/^['"]|['"]$/g, '').trim();
     if (!apiKey) {
       aiBody.innerHTML = `<div class="ai-status-banner error">Paste a Gemini API key above (free at aistudio.google.com/apikey), or click <strong>Copy Prompt (No Key)</strong> to run this check in any AI chat.</div>`;
       aiKeyInput.focus();
       return;
     }
+    aiKeyInput.value = apiKey;
     try { localStorage.setItem(GEMINI_KEY_STORAGE, apiKey); } catch {}
 
     btnRunAi.disabled = true;
@@ -2557,12 +2558,14 @@ async function init() {
       const prompt = buildAiPolishPrompt(sections, emptyPlayers);
       const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
         method: 'POST',
+        mode: 'cors',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           contents: [{ parts: [{ text: prompt }] }],
           generationConfig: {
             responseMimeType: 'application/json',
-            temperature: 0.2
+            temperature: 0.2,
+            thinkingConfig: { thinkingBudget: 0 }
           }
         })
       });
@@ -2575,7 +2578,11 @@ async function init() {
       if (!text) throw new Error('Empty response from Gemini');
       renderAiPolishResult(text, sections);
     } catch (err) {
-      aiBody.innerHTML = `<div class="ai-status-banner error">AI check failed: ${err.message}</div>`;
+      const isNetworkErr = /failed to fetch|networkerror|load failed/i.test(String(err?.message || ''));
+      const extraHint = isNetworkErr
+        ? `<br><br><strong>Why this happens:</strong> Your browser, an ad-blocker/privacy extension, or a corporate VPN/firewall blocked the request to <code>generativelanguage.googleapis.com</code>${window.location.protocol === 'file:' ? ' (or this page was opened directly as a local <code>file://</code> instead of GitHub Pages)' : ''}.<br><strong>Quick workaround:</strong> Click <strong>Copy Prompt (No Key)</strong> above, paste it into Gemini/ChatGPT/Claude, then paste the JSON response back into <strong>Paste AI JSON</strong>.`
+        : '';
+      aiBody.innerHTML = `<div class="ai-status-banner error">AI check failed: ${err.message}${extraHint}</div>`;
       updateAiSelectionUI();
     } finally {
       btnRunAi.disabled = false;
