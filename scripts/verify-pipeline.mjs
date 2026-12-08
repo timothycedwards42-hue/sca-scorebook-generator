@@ -159,7 +159,7 @@ function verifyLibraryAndExtraction() {
 
     const seenMids = new Set();
     for (const m of matches) {
-      assert.ok(m.competition_level === 'rep' || m.competition_level === 'club', `Invalid competition_level on ${m.id}`);
+      assert.ok(m.competition_level === 'rep' || m.competition_level === 'club' || m.competition_level === 'premier', `Invalid competition_level on ${m.id}`);
       if (m.match_id) {
         if (seenMids.has(m.match_id)) dupMatchIds++;
         seenMids.add(m.match_id);

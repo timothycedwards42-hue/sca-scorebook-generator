@@ -1,7 +1,25 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-07T20:57:00.929Z",
+  "updatedAt": "2026-12-08T12:42:12.318Z",
   "games": [
+    {
+      "id": "2026-27/bankstown-1st-grade/rd01-vs-gordon-1st-grade-03-10-2026",
+      "path": "data/seasons/2026-27/bankstown-1st-grade/rd01-vs-gordon-1st-grade-03-10-2026.json",
+      "season": "2026-27",
+      "team": "Bankstown 1st Grade",
+      "opponent": "Gordon 1st Grade",
+      "grade": "First Grade (Belvidere Cup)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "03/10/2026",
+      "result": "Bankstown 1st won by 9 wickets (DLS Method)",
+      "title": "Rd 1: Gordon 1st vs Bankstown 1st (03/10/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-08T12:42:11.462Z"
+    },
     {
       "id": "2026-27/bankstown-u13s/rd01-vs-fairfield-liverpool-u13-div-1-27-09-2026",
       "path": "data/seasons/2026-27/bankstown-u13s/rd01-vs-fairfield-liverpool-u13-div-1-27-09-2026.json",
@@ -3601,6 +3619,24 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-11-30T19:50:16.334Z"
+    },
+    {
+      "id": "2026-27/gordon-1st-grade/rd01-vs-bankstown-1st-grade-03-10-2026",
+      "path": "data/seasons/2026-27/gordon-1st-grade/rd01-vs-bankstown-1st-grade-03-10-2026.json",
+      "season": "2026-27",
+      "team": "Gordon 1st Grade",
+      "opponent": "Bankstown 1st Grade",
+      "grade": "First Grade (Belvidere Cup)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "03/10/2026",
+      "result": "Bankstown 1st won by 9 wickets (DLS Method)",
+      "title": "Rd 1: Gordon 1st vs Bankstown 1st (03/10/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-08T12:42:11.462Z"
     },
     {
       "id": "2026-27/hawkesbury-u11-1/rd01-vs-fairfield-liverpool-u11-div-1-27-09-2026",
@@ -7365,6 +7401,24 @@
       "savedAt": "2026-12-06T22:46:31.487Z"
     },
     {
+      "id": "2026-27/northern-district-1st-grade/rd01-vs-western-suburbs-1st-grade-03-10-2026",
+      "path": "data/seasons/2026-27/northern-district-1st-grade/rd01-vs-western-suburbs-1st-grade-03-10-2026.json",
+      "season": "2026-27",
+      "team": "Northern District 1st Grade",
+      "opponent": "Western Suburbs 1st Grade",
+      "grade": "First Grade (Belvidere Cup)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "03/10/2026",
+      "result": "Northern District 1st won by 48 runs (DLS Method)",
+      "title": "Rd 1: Northern District 1st vs Western Suburbs 1st (03/10/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": false,
+      "savedAt": "2026-12-08T12:42:11.466Z"
+    },
+    {
       "id": "2026-27/northern-district-u11-1/rd01-vs-opponent-27-09-2026",
       "path": "data/seasons/2026-27/northern-district-u11-1/rd01-vs-opponent-27-09-2026.json",
       "season": "2026-27",
@@ -11017,6 +11071,24 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-12-06T22:51:10.908Z"
+    },
+    {
+      "id": "2026-27/western-suburbs-1st-grade/rd01-vs-northern-district-1st-grade-03-10-2026",
+      "path": "data/seasons/2026-27/western-suburbs-1st-grade/rd01-vs-northern-district-1st-grade-03-10-2026.json",
+      "season": "2026-27",
+      "team": "Western Suburbs 1st Grade",
+      "opponent": "Northern District 1st Grade",
+      "grade": "First Grade (Belvidere Cup)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "03/10/2026",
+      "result": "Northern District 1st won by 48 runs (DLS Method)",
+      "title": "Rd 1: Northern District 1st vs Western Suburbs 1st (03/10/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": false,
+      "savedAt": "2026-12-08T12:42:11.466Z"
     },
     {
       "id": "2025-26/bankstown-u12s/rd01-vs-c-wsca-youth-championship-u12-boys-div-2-12-10-2025",

@@ -94,10 +94,25 @@ export function teamNameMatches(candidate, targetTeam) {
 
 export function inferCompetitionLevel({ club = '', comp = '', grade = '', team = '' } = {}) {
   const hay = `${club} ${comp} ${grade} ${team}`;
-  if (/\b(rep\s*teams?|representative|shield|gee|cawsey|moore|weblin|colin\s*cooper|creak|archdale|mollie|watson|presidents?\s*cup|aw\s*green|green\s*shield)\b/i.test(hay)) {
+  if (/\b(nsw\s*premier|premier\s*cricket|belvidere|albert\s*cup|mitchell\s*cup|reid\s*cup|david\s*sherwood|poidevin[\s-]*gray|aw\s*green|green\s*shield|brewer\s*shield|ruth\s*preddey|kingsgrove\s*sports|first\s*grade|second\s*grade|third\s*grade|fourth\s*grade|fifth\s*grade|1st\s*grade|2nd\s*grade|3rd\s*grade)\b/i.test(hay)) {
+    return 'premier';
+  }
+  if (/\b(rep\s*teams?|representative|shield|gee|cawsey|moore|weblin|colin\s*cooper|creak|archdale|mollie|watson|presidents?\s*cup)\b/i.test(hay)) {
     return 'rep';
   }
   return 'club';
+}
+
+/**
+ * Return all raw innings objects from a match JSON in order (innings1..innings4+).
+ */
+export function getRawInningsList(game) {
+  const raw = game?.raw;
+  if (!raw || typeof raw !== 'object') return [];
+  const keys = Object.keys(raw)
+    .filter(k => /^innings\d+$/i.test(k))
+    .sort((a, b) => parseInt(a.replace(/\D/g, ''), 10) - parseInt(b.replace(/\D/g, ''), 10));
+  return keys.map(k => raw[k]).filter(Boolean);
 }
 
 /**
@@ -162,6 +177,14 @@ export function isStage1Match(game, teamSlug = '') {
  */
 export function getPaceMaxSpellForMatch(game, teamSlug = '') {
   if (isStage1Match(game, teamSlug)) return null;
+  if (inferCompetitionLevel({
+    club: game?.match?.club || '',
+    comp: game?.match?.comp || '',
+    grade: game?.match?.grade || '',
+    team: `${teamSlug} ${game?.team || ''}`
+  }) === 'premier') {
+    return null;
+  }
   const hay = `${teamSlug} ${game?.team || ''} ${game?.match?.grade || ''} ${game?.match?.comp || ''} ${game?.match?.title || ''} ${game?.match?.format || ''}`;
   if (/\b(t20|twenty\s*20|20\/20|20\s*overs?)\b/i.test(hay)) {
     return null;
@@ -202,7 +225,7 @@ export function buildGlobalBowlerSets(repoRoot, { trackedConfig = null } = {}) {
           const paceMaxSpell = getPaceMaxSpellForMatch(g, teamSlug);
           if (paceMaxSpell === null) continue;
           const scNames = new Set();
-          for (const r of [g.raw?.innings1, g.raw?.innings2]) {
+          for (const r of getRawInningsList(g)) {
             if (r?.scorecard) {
               const p = parseScorecardText(r.scorecard);
               for (const b of p.batters) scNames.add(aliasResolve(b.name));

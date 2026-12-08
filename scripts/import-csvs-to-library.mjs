@@ -21,7 +21,7 @@ const __dirname = path.dirname(__filename);
 const repoRoot = path.resolve(__dirname, '..');
 
 function parseArgs(argv) {
-  const args = { dir: '', season: '', team: '', comp: '', club: '', grade: '', forceTeam: false, splitByTeam: false, overwrite: false };
+  const args = { dir: '', season: '', team: '', comp: '', club: '', grade: '', teamSuffix: '', forceTeam: false, splitByTeam: false, overwrite: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--force-team') args.forceTeam = true;
@@ -33,8 +33,24 @@ function parseArgs(argv) {
     else if (a === '--comp' && argv[i + 1]) args.comp = argv[++i];
     else if (a === '--club' && argv[i + 1]) args.club = argv[++i];
     else if (a === '--grade' && argv[i + 1]) args.grade = argv[++i];
+    else if (a === '--team-suffix' && argv[i + 1]) args.teamSuffix = argv[++i];
   }
   return args;
+}
+
+function applyTeamSuffix(rawTeamName, suffix) {
+  const base = String(rawTeamName || '').trim();
+  const suf = String(suffix || '').trim();
+  if (!base || !suf) return base;
+  const sLow = suf.toLowerCase();
+  let stripped = base;
+  if (sLow === '1st grade') stripped = base.replace(/\s+(?:1st|first)(?:\s+grade)?\s*$/i, '').trim();
+  else if (sLow === '2nd grade') stripped = base.replace(/\s+(?:2nd|second)(?:\s+grade)?\s*$/i, '').trim();
+  else if (sLow === '3rd grade') stripped = base.replace(/\s+(?:3rd|third)(?:\s+grade)?\s*$/i, '').trim();
+  else if (sLow === 'pgs') stripped = base.replace(/\s+(?:pgs?|poidevin[\s-]*gray(?:\s+shield)?)\s*$/i, '').trim();
+  else if (sLow === 'green shield') stripped = base.replace(/\s+(?:(?:aw\s*)?green\s*shield|gs|u16)\s*$/i, '').trim();
+  else if (base.toLowerCase().endsWith(sLow)) return base;
+  return `${stripped || base} ${suf}`.trim();
 }
 
 function getTeamCountsFromCsvs(srcDir, csvFiles) {
@@ -352,19 +368,26 @@ function main() {
       if (sidecarObj && hasSc) {
         try {
           const existing = JSON.parse(fs.readFileSync(destPath, 'utf8'));
-          const needsInn2 = Boolean((existing.raw?.innings2?.csv || '').trim());
-          const alreadyEnriched = Boolean((existing.raw?.innings1?.scorecard || '').trim())
-            && (!needsInn2 || Boolean((existing.raw?.innings2?.scorecard || '').trim()));
+          const payloadInnKeys = Object.keys(payloadObj.raw || {}).filter(k => /^innings\d+$/i.test(k));
+          const alreadyEnriched = payloadInnKeys.length > 0 && payloadInnKeys.every(k => {
+            const hasCsv = Boolean((existing.raw?.[k]?.csv || '').trim());
+            const hasSc = Boolean((existing.raw?.[k]?.scorecard || '').trim());
+            return !hasCsv || hasSc;
+          });
           if (!alreadyEnriched) {
             existing.matchId = sidecarObj.matchId || existing.matchId || '';
             if (sidecarObj.result && existing.match && !existing.match.result) existing.match.result = sidecarObj.result;
-            if (existing.raw?.innings1) {
-              existing.raw.innings1.scorecard = payloadObj.raw.innings1.scorecard;
-              if (!existing.raw.innings1.playhqText) existing.raw.innings1.playhqText = payloadObj.raw.innings1.playhqText;
+            existing.raw = existing.raw || {};
+            for (const k of payloadInnKeys) {
+              if (!existing.raw[k]) {
+                existing.raw[k] = payloadObj.raw[k];
+              } else {
+                existing.raw[k].scorecard = payloadObj.raw[k].scorecard;
+                if (!existing.raw[k].playhqText) existing.raw[k].playhqText = payloadObj.raw[k].playhqText;
+              }
             }
-            if (existing.raw?.innings2) {
-              existing.raw.innings2.scorecard = payloadObj.raw.innings2.scorecard;
-              if (!existing.raw.innings2.playhqText) existing.raw.innings2.playhqText = payloadObj.raw.innings2.playhqText;
+            if (Array.isArray(payloadObj.innings) && payloadObj.innings.length > (existing.innings || []).length) {
+              existing.innings = payloadObj.innings;
             }
             existing.savedAt = new Date().toISOString();
             fs.writeFileSync(destPath, JSON.stringify(existing, null, 2) + '\n', 'utf8');
@@ -411,17 +434,32 @@ function main() {
       });
     }
 
-    // PlayCricket lists 2nd innings first in reverse-chronological CSVs; sort so 1st Innings is Side 1
+    // PlayCricket lists innings in reverse-chronological order in CSVs; sort chronologically
+    // (1st innings before 2nd innings, reversing arrival order within the same innings number)
+    const innOrderNum = (lbl) => {
+      const m = String(lbl || '').match(/^(\d+)(?:st|nd|rd|th)\b/i);
+      return m ? parseInt(m[1], 10) : 9;
+    };
+    const origIdx = new Map(sideOrder.map((k, i) => [k, i]));
     sideOrder.sort((a, b) => {
-      const a1 = /^1st\b/i.test(a) ? 0 : (/^2nd\b/i.test(a) ? 1 : 2);
-      const b1 = /^1st\b/i.test(b) ? 0 : (/^2nd\b/i.test(b) ? 1 : 2);
-      return a1 - b1;
+      const da = innOrderNum(a);
+      const db = innOrderNum(b);
+      if (da !== db) return da - db;
+      // Within the same innings number (e.g. both "1st Innings - TeamA" and "1st Innings - TeamB"),
+      // PlayCricket CSV is reverse-chronological so later-occurring innings appeared earlier in the CSV
+      return origIdx.get(b) - origIdx.get(a);
     });
 
-    const inn1Key = sideOrder[0] || '';
-    const inn2Key = sideOrder[1] || '';
-    const team1 = cleanInningsLabel(inn1Key) || args.team;
-    const team2 = cleanInningsLabel(inn2Key) || 'Opponent';
+    // Identify the two distinct teams across all innings labels
+    const distinctTeams = [];
+    for (const k of sideOrder) {
+      const nm = cleanInningsLabel(k);
+      if (nm && !distinctTeams.some(t => t.toLowerCase() === nm.toLowerCase())) {
+        distinctTeams.push(nm);
+      }
+    }
+    const team1 = distinctTeams[0] || args.team;
+    const team2 = distinctTeams[1] || 'Opponent';
 
     const { round, date } = parseFilenameMeta(fileName);
     const rdPrefix = round ? `Rd ${round}: ` : '';
@@ -440,8 +478,19 @@ function main() {
     const jsonFileName = `${rdSlug}-vs-${oppSlug}${dateSlug}.json`;
     const id = `${seasonSlug}/${teamSlug}/${jsonFileName.replace(/\.json$/, '')}`;
 
-    const b1 = sideBuckets.get(inn1Key) || { lines: [header], rows: [] };
-    const b2 = sideBuckets.get(inn2Key) || { lines: [], rows: [] };
+    // Build per-innings bucket list (supports 1, 2, 3, or 4 innings for 2-day matches)
+    const innBuckets = sideOrder.map(k => {
+      const batTeam = cleanInningsLabel(k) || team1;
+      const bowlTeam = batTeam.toLowerCase() === team1.toLowerCase() ? team2 : team1;
+      const b = sideBuckets.get(k) || { lines: [header], rows: [] };
+      return { key: k, batTeam, bowlTeam, lines: b.lines, rows: b.rows };
+    });
+    if (innBuckets.length === 0) {
+      innBuckets.push({ key: '', batTeam: team1, bowlTeam: team2, lines: [header], rows: [] });
+    }
+    if (innBuckets.length === 1) {
+      innBuckets.push({ key: '', batTeam: team2, bowlTeam: team1, lines: [], rows: [] });
+    }
 
     // Load optional auto-scraped PlayCricket match sidecar (.playhq.json) if present
     let sidecar = null;
@@ -451,36 +500,57 @@ function main() {
         sidecar = JSON.parse(fs.readFileSync(sidecarPath, 'utf8'));
       } catch {}
     }
-    let scInn1 = (sidecar && sidecar.innings && sidecar.innings[0]) || {};
-    let scInn2 = (sidecar && sidecar.innings && sidecar.innings[1]) || {};
 
-    // PlayCricket's match page lists 2nd innings first (just like the CSV); align sidecar innings
-    // with b1/b2 by matching CSV batter surnames against each sidecar scorecard!
-    if (sidecar && Array.isArray(sidecar.innings) && sidecar.innings.length >= 2) {
-      const csvSurnames = (rows) => {
-        const set = new Set();
-        for (const r of rows || []) {
-          const m = String(r.outcome || '').match(/\bto\s+([^:,]+?)\s*:/i);
-          if (m) {
-            const last = m[1].trim().split(/\s+/).pop().toLowerCase();
-            if (last.length > 2) set.add(last);
+    // Align sidecar innings scorecards with CSV innings buckets by batter surname overlap
+    const csvSurnames = (rows) => {
+      const set = new Set();
+      for (const r of rows || []) {
+        const m = String(r.outcome || '').match(/\bto\s+([^:,]+?)\s*:/i);
+        if (m) {
+          const last = m[1].trim().split(/\s+/).pop().toLowerCase();
+          if (last.length > 2) set.add(last);
+        }
+      }
+      return set;
+    };
+    const overlapScore = (surnames, text) => {
+      const batOnly = String(text || '').split(/\r?\n[^\r\n]+\bBowling\b/i)[0].toLowerCase();
+      let hits = 0;
+      for (const s of surnames) if (batOnly.includes(s)) hits++;
+      return hits;
+    };
+
+    const sidecarInnings = Array.isArray(sidecar?.innings) ? sidecar.innings : [];
+    const matchedSidecars = new Array(innBuckets.length).fill(null);
+    if (sidecarInnings.length === 2 && innBuckets.length === 2) {
+      const b1S = csvSurnames(innBuckets[0].rows);
+      const b2S = csvSurnames(innBuckets[1].rows);
+      const straight = overlapScore(b1S, sidecarInnings[0].scorecard) + overlapScore(b2S, sidecarInnings[1].scorecard);
+      const flipped = overlapScore(b1S, sidecarInnings[1].scorecard) + overlapScore(b2S, sidecarInnings[0].scorecard);
+      matchedSidecars[0] = flipped > straight ? sidecarInnings[1] : sidecarInnings[0];
+      matchedSidecars[1] = flipped > straight ? sidecarInnings[0] : sidecarInnings[1];
+    } else if (sidecarInnings.length > 0) {
+      const usedSc = new Set();
+      for (let i = 0; i < innBuckets.length; i++) {
+        const bS = csvSurnames(innBuckets[i].rows);
+        const bOrd = innOrderNum(innBuckets[i].key);
+        let bestIdx = -1;
+        let bestScore = -1;
+        for (let j = 0; j < sidecarInnings.length; j++) {
+          if (usedSc.has(j)) continue;
+          let sc = overlapScore(bS, sidecarInnings[j].scorecard) * 10;
+          const scLabel = String(sidecarInnings[j].label || '');
+          if (bOrd === 1 && /\b1st\b/i.test(scLabel)) sc += 5;
+          if (bOrd === 2 && /\b2nd\b/i.test(scLabel)) sc += 5;
+          if (sc > bestScore) {
+            bestScore = sc;
+            bestIdx = j;
           }
         }
-        return set;
-      };
-      const overlap = (surnames, text) => {
-        // Match only against the Batting section (before Bowling/Fielders) so Stage 1 all-rounders don't tie!
-        const batOnly = String(text || '').split(/\r?\n[^\r\n]+\bBowling\b/i)[0].toLowerCase();
-        let hits = 0;
-        for (const s of surnames) if (batOnly.includes(s)) hits++;
-        return hits;
-      };
-      const b1S = csvSurnames(b1.rows);
-      const b2S = csvSurnames(b2.rows);
-      const straight = overlap(b1S, scInn1.scorecard) + overlap(b2S, scInn2.scorecard);
-      const flipped = overlap(b1S, scInn2.scorecard) + overlap(b2S, scInn1.scorecard);
-      if (flipped > straight) {
-        [scInn1, scInn2] = [scInn2, scInn1];
+        if (bestIdx !== -1) {
+          usedSc.add(bestIdx);
+          matchedSidecars[i] = sidecarInnings[bestIdx];
+        }
       }
     }
 
@@ -491,6 +561,24 @@ function main() {
         .replace(/^.*?\s+Batting$/m, `${batTeam} Batting`)
         .replace(/^.*?\s+Bowling$/m, `${bowlTeam} Bowling`);
     };
+
+    const rawInningsObj = {};
+    innBuckets.forEach((b, idx) => {
+      const scInn = matchedSidecars[idx] || {};
+      rawInningsObj[`innings${idx + 1}`] = {
+        label: b.batTeam,
+        team: b.batTeam,
+        against: b.bowlTeam,
+        csv: b.lines.length > 1 ? b.lines.join('\n') : '',
+        scorecard: fixHeaders(scInn.scorecard || '', b.batTeam, b.bowlTeam),
+        playhqText: scInn.playhqText || '',
+        matchFormat: 'auto',
+        overRule: 'auto',
+        dotFormat: 'individual',
+        preSplit: true,
+        dismissalCount: 0
+      };
+    });
 
     const payload = {
       schemaVersion: 1,
@@ -512,52 +600,25 @@ function main() {
         result: (sidecar && sidecar.result) || '',
         scorers: sidecar ? 'PlayCricket Auto-Sync' : 'PlayCricket Ball-by-Ball CSV'
       },
-      innings: [
-        summarizeSideFromRows(1, team1, team2, b1.rows),
-        summarizeSideFromRows(2, team2, team1, b2.rows)
-      ],
-      raw: {
-        innings1: {
-          label: team1,
-          team: team1,
-          against: team2,
-          csv: b1.lines.join('\n'),
-          scorecard: fixHeaders(scInn1.scorecard || '', team1, team2),
-          playhqText: scInn1.playhqText || '',
-          matchFormat: 'auto',
-          overRule: 'auto',
-          dotFormat: 'individual',
-          preSplit: true,
-          dismissalCount: 0
-        },
-        innings2: {
-          label: team2,
-          team: team2,
-          against: team1,
-          csv: b2.lines.length > 1 ? b2.lines.join('\n') : '',
-          scorecard: fixHeaders(scInn2.scorecard || '', team2, team1),
-          playhqText: scInn2.playhqText || '',
-          matchFormat: 'auto',
-          overRule: 'auto',
-          dotFormat: 'individual',
-          preSplit: true,
-          dismissalCount: 0
-        }
-      }
+      innings: innBuckets.map((b, idx) => summarizeSideFromRows(idx + 1, b.batTeam, b.bowlTeam, b.rows)),
+      raw: rawInningsObj
     };
 
+    const hasAnySc = matchedSidecars.some(s => Boolean(s && s.scorecard));
     if (shouldSplitByTeam) {
-      for (const [myTeam, oppTeam] of [[team1, team2], [team2, team1]]) {
-        if (!myTeam || /^opponent$/i.test(myTeam)) continue;
+      for (const [rawMyTeam, rawOppTeam] of [[team1, team2], [team2, team1]]) {
+        if (!rawMyTeam || /^opponent$/i.test(rawMyTeam)) continue;
+        const myTeam = applyTeamSuffix(rawMyTeam, args.teamSuffix);
+        const oppTeam = applyTeamSuffix(rawOppTeam || 'Opponent', args.teamSuffix);
         if (!splitBuckets.has(myTeam)) splitBuckets.set(myTeam, []);
         splitBuckets.get(myTeam).push({
           payload,
           sidecar,
-          hasSc: Boolean(scInn1.scorecard || scInn2.scorecard),
+          hasSc: hasAnySc,
           team1,
           team2,
           myTeam,
-          oppTeam: oppTeam || 'Opponent',
+          oppTeam,
           date,
           fileName
         });
@@ -565,7 +626,7 @@ function main() {
       continue;
     }
 
-    writeOrEnrichGame(destDir, jsonFileName, payload, sidecar, Boolean(scInn1.scorecard || scInn2.scorecard));
+    writeOrEnrichGame(destDir, jsonFileName, payload, sidecar, hasAnySc);
   }
 
   if (shouldSplitByTeam) {

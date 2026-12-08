@@ -1,0 +1,103 @@
+{
+  "org": "NSW Premier Cricket",
+  "grades": [
+    {
+      "librarySeason": "2026-27",
+      "season": "Summer 2026/27",
+      "grade": "First Grade (Belvidere Cup)",
+      "teamSuffix": "1st Grade",
+      "gradeUrl": "https://play.cricket.com.au/grade/4fd709c2-3b40-475e-845e-d04b726037d3"
+    },
+    {
+      "librarySeason": "2026-27",
+      "season": "Summer 2026/27",
+      "grade": "First Grade Limited-Overs Cup",
+      "teamSuffix": "1st Grade",
+      "gradeUrl": "https://play.cricket.com.au/grade/b55079a3-8662-48ea-8e41-1820f73e6280"
+    },
+    {
+      "librarySeason": "2026-27",
+      "season": "Summer 2026/27",
+      "grade": "Men's Kingsgrove Sports T20",
+      "teamSuffix": "1st Grade",
+      "gradeUrl": "https://play.cricket.com.au/grade/7e8b418e-ee25-47e2-bbdb-6686a34ec16a"
+    },
+    {
+      "librarySeason": "2026-27",
+      "season": "Summer 2026/27",
+      "grade": "Second Grade (Albert Cup)",
+      "teamSuffix": "2nd Grade",
+      "gradeUrl": "https://play.cricket.com.au/grade/6853f35b-c05e-493c-bb19-e00ddb578184"
+    },
+    {
+      "librarySeason": "2026-27",
+      "season": "Summer 2026/27",
+      "grade": "Third Grade (Mitchell Cup)",
+      "teamSuffix": "3rd Grade",
+      "gradeUrl": "https://play.cricket.com.au/grade/05683d66-66a1-429d-9c0d-0e56d2cce884"
+    },
+    {
+      "librarySeason": "2026-27",
+      "season": "Summer 2026/27",
+      "grade": "Kingsgrove Sports Poidevin-Gray Shield",
+      "teamSuffix": "PGs",
+      "gradeUrl": "https://play.cricket.com.au/grade/a4e47251-78a8-41d5-9ace-b3611093c722"
+    },
+    {
+      "librarySeason": "2026-27",
+      "season": "Summer 2026/27",
+      "grade": "Kingsgrove Sports AW Green Shield (U16)",
+      "teamSuffix": "Green Shield",
+      "gradeUrl": "https://play.cricket.com.au/grade/5f1b1ebc-27c8-4d17-993d-6a7743072853"
+    },
+    {
+      "librarySeason": "2025-26",
+      "season": "Summer 2025/26",
+      "grade": "First Grade (Belvidere Cup)",
+      "teamSuffix": "1st Grade",
+      "gradeUrl": "https://play.cricket.com.au/grade/57fb8123-4b5e-4ede-a03e-9dab7e93f2ca"
+    },
+    {
+      "librarySeason": "2025-26",
+      "season": "Summer 2025/26",
+      "grade": "First Grade Limited-Overs Cup",
+      "teamSuffix": "1st Grade",
+      "gradeUrl": "https://play.cricket.com.au/grade/da345fcc-3836-4e90-9294-ef9f5d7f2ced"
+    },
+    {
+      "librarySeason": "2025-26",
+      "season": "Summer 2025/26",
+      "grade": "Men's Kingsgrove Sports T20",
+      "teamSuffix": "1st Grade",
+      "gradeUrl": "https://play.cricket.com.au/grade/4ec64438-8174-4e5b-955c-15ac82250408"
+    },
+    {
+      "librarySeason": "2025-26",
+      "season": "Summer 2025/26",
+      "grade": "Second Grade (Albert Cup)",
+      "teamSuffix": "2nd Grade",
+      "gradeUrl": "https://play.cricket.com.au/grade/d3214e24-00ed-4344-98f5-033d21787022"
+    },
+    {
+      "librarySeason": "2025-26",
+      "season": "Summer 2025/26",
+      "grade": "Third Grade (Mitchell Cup)",
+      "teamSuffix": "3rd Grade",
+      "gradeUrl": "https://play.cricket.com.au/grade/a64ead01-f6e1-4ca4-a145-a720fa9d96fa"
+    },
+    {
+      "librarySeason": "2025-26",
+      "season": "Summer 2025/26",
+      "grade": "Poidevin-Gray Shield",
+      "teamSuffix": "PGs",
+      "gradeUrl": "https://play.cricket.com.au/grade/d7599019-cfe9-43db-a72d-4d0656e945e1"
+    },
+    {
+      "librarySeason": "2025-26",
+      "season": "Summer 2025/26",
+      "grade": "AW Green Shield (U16)",
+      "teamSuffix": "Green Shield",
+      "gradeUrl": "https://play.cricket.com.au/grade/18da8207-d4e9-4089-8992-1a6242a02284"
+    }
+  ]
+}

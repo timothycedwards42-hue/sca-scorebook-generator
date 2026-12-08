@@ -1,0 +1,92 @@
+name: Sync NSW Premier Cricket & Push to Supabase
+
+on:
+  schedule:
+    # Weekly Tuesday 7:30 AM AEDT (UTC+11) incremental sync for 2026-27 Premier Cricket
+    - cron: '30 20 * * 1'
+  workflow_dispatch:
+    inputs:
+      season:
+        description: 'Which Premier Cricket season to sync'
+        type: choice
+        default: '2026-27'
+        options:
+          - '2026-27'
+          - '2025-26'
+          - 'all'
+      grade_filter:
+        description: 'Optional grade filter (e.g. Belvidere, Albert, Mitchell, Limited-Overs, T20, Poidevin-Gray, Green Shield — leave blank for all 7 grades)'
+        type: string
+        default: ''
+      skip_supabase:
+        description: 'Skip Supabase upload after committing matches'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: scorebook-main-sync
+  cancel-in-progress: false
+
+jobs:
+  sync-premier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      TZ: Australia/Sydney
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Playwright Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install chromium
+
+      - name: Download & import NSW Premier Cricket grades
+        run: |
+          SEASON="${{ inputs.season || '2026-27' }}"
+          ARGS="--season $SEASON"
+          if [ -n "${{ inputs.grade_filter }}" ]; then
+            ARGS="$ARGS --grade \"${{ inputs.grade_filter }}\""
+          fi
+          eval node scripts/sync-premier-cricket.mjs $ARGS
+
+      - name: Verify data integrity before committing or syncing
+        run: npm test
+
+      - name: Commit and push new Premier Cricket matches to main
+        run: |
+          SEASON="${{ inputs.season || '2026-27' }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/seasons/ data/index.json
+          if git diff --cached --quiet; then
+            echo "No new Premier Cricket matches found."
+          else
+            git commit -m "Sync NSW Premier Cricket ($SEASON)"
+            git pull --rebase origin main
+            git push origin main
+          fi
+
+      - name: Upsert new Premier Cricket stats & deliveries to Supabase
+        if: ${{ !inputs.skip_supabase && secrets.SUPABASE_URL != '' && secrets.SUPABASE_SERVICE_ROLE_KEY != '' }}
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          SEASON="${{ inputs.season || '2026-27' }}"
+          if [ "$SEASON" = "all" ]; then
+            node scripts/sync-to-supabase.mjs --all
+          else
+            node scripts/sync-to-supabase.mjs --all --season "$SEASON"
+          fi

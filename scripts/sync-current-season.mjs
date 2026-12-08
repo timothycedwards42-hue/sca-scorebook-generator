@@ -30,7 +30,7 @@ function main() {
   const teams = discoverLibraryTeams(repoRoot, {
     seasonFilter: librarySeason,
     playcricketSeason
-  }).filter(t => Boolean(t.org));
+  }).filter(t => Boolean(t.org) && !/^nsw\s*premier\s*cricket$/i.test(t.org));
 
   console.log(`Discovered ${teams.length} team(s) in ${librarySeason} for weekly sync.`);
 

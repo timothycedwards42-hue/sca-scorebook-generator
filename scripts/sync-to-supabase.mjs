@@ -24,6 +24,7 @@ import {
   oversToBalls,
   teamNameMatches,
   inferCompetitionLevel,
+  getRawInningsList,
   isStage1Match,
   parseScorecardText,
   parseBowlerWicket,
@@ -50,7 +51,7 @@ function getArg(argv, flag, fallback = '') {
 function extractInningsAndDeliveries(game, matchKey, season, nameResolver, spinnerSet = new Set(), isStage1 = false, eligibleBowlerSet = null) {
   const inningsRows = [];
   const deliveryRows = [];
-  const rawArr = [game.raw?.innings1, game.raw?.innings2];
+  const rawArr = getRawInningsList(game);
   const innArr = Array.isArray(game.innings) ? game.innings : [];
 
   for (let idx = 0; idx < Math.max(innArr.length, rawArr.length); idx++) {
@@ -212,7 +213,7 @@ export function extractTeamData(teamCfg, defaultPlayers, opts = {}) {
       return perPlayer.get(canonicalName);
     };
 
-    const rawInnings = [game.raw?.innings1, game.raw?.innings2].filter(Boolean);
+    const rawInnings = getRawInningsList(game);
     let parsedAnyScorecard = false;
     const allScorecardNames = new Set(); // Both teams' full scorecard names for delivery normalization
 
@@ -239,6 +240,7 @@ export function extractTeamData(teamCfg, defaultPlayers, opts = {}) {
     }
 
     // Populate batting, bowling, fielding rows from full scorecard names first
+    // Accumulates across 1st + 2nd innings in 2-day matches (identical to assignment for 1-day matches)
     for (const { parsed, isOurBatting, isOurBowling } of parsedInningsList) {
       if (isOurBatting) {
         const oppKeepers = buildKeeperNameSet(parsed.fielders);
@@ -246,18 +248,33 @@ export function extractTeamData(teamCfg, defaultPlayers, opts = {}) {
           const canon = resolvePlayer(b.name);
           if (!canon) continue;
           const row = getRow(canon);
-          row.batted = b.batted;
-          row.batting_order = b.battingOrder;
-          row.runs = b.runs;
-          row.balls = b.balls;
-          row.fours = b.fours;
-          row.sixes = b.sixes;
-          row.dismissal = b.dismissal;
-          row.dismissal_type = classifyBatterDismissal(b.dismissal, b.notOut, !b.batted, oppKeepers);
-          row.not_out = b.notOut;
-          row.times_out = (b.batted && !b.notOut) ? 1 : 0;
-          if (row.times_out === 1 && row.dismissal_type && row.dismissal_type !== 'not_out' && row.dismissal_type !== 'did_not_bat') {
-            row.dismissals_detail = { [row.dismissal_type]: 1 };
+          const dType = classifyBatterDismissal(b.dismissal, b.notOut, !b.batted, oppKeepers);
+          const wasOut = b.batted && !b.notOut;
+          if (!row.batted) {
+            row.batted = b.batted;
+            row.batting_order = b.battingOrder;
+            row.dismissal = b.dismissal;
+            row.dismissal_type = dType;
+            row.not_out = b.notOut;
+          } else if (b.batted) {
+            // Second batting innings in a 2-day match
+            if (b.dismissal) row.dismissal = row.dismissal ? `${row.dismissal} / ${b.dismissal}` : b.dismissal;
+            row.not_out = row.not_out && b.notOut;
+            if (wasOut && (!row.dismissal_type || row.dismissal_type === 'not_out' || row.dismissal_type === 'did_not_bat')) {
+              row.dismissal_type = dType;
+            }
+          }
+          if (b.batted) {
+            row.runs += b.runs;
+            row.balls += b.balls;
+            row.fours += b.fours;
+            row.sixes += b.sixes;
+            if (wasOut) {
+              row.times_out += 1;
+              if (dType && dType !== 'not_out' && dType !== 'did_not_bat') {
+                row.dismissals_detail[dType] = (row.dismissals_detail[dType] || 0) + 1;
+              }
+            }
           }
         }
       }
@@ -267,24 +284,26 @@ export function extractTeamData(teamCfg, defaultPlayers, opts = {}) {
           if (!canon) continue;
           const row = getRow(canon);
           row.bowled = true;
-          row.overs = bw.overs;
-          row.balls_bowled = bw.ballsBowled;
-          row.maidens = bw.maidens;
-          row.runs_conceded = bw.runsConceded;
-          row.wickets = bw.wickets;
-          row.wides = bw.wides;
-          row.no_balls = bw.noBalls;
+          row.balls_bowled += bw.ballsBowled;
+          const fullOv = Math.floor(row.balls_bowled / 6);
+          const remOv = row.balls_bowled % 6;
+          row.overs = remOv === 0 ? String(fullOv) : `${fullOv}.${remOv}`;
+          row.maidens += bw.maidens;
+          row.runs_conceded += bw.runsConceded;
+          row.wickets += bw.wickets;
+          row.wides += bw.wides;
+          row.no_balls += bw.noBalls;
         }
         for (const fl of parsed.fielders) {
           const canon = resolvePlayer(fl.name);
           if (!canon) continue;
           const row = getRow(canon);
-          row.catches = fl.catches;
-          row.catches_wk = fl.catchesWk;
-          row.run_outs = fl.runOuts;
-          row.run_outs_unassisted = fl.runOutsUnassisted;
-          row.run_outs_assisted = fl.runOutsAssisted;
-          row.stumpings = fl.stumpings;
+          row.catches += fl.catches;
+          row.catches_wk += fl.catchesWk;
+          row.run_outs += fl.runOuts;
+          row.run_outs_unassisted += fl.runOutsUnassisted;
+          row.run_outs_assisted += fl.runOutsAssisted;
+          row.stumpings += fl.stumpings;
         }
       }
     }

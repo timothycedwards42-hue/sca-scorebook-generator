@@ -35,6 +35,8 @@ function parseArgs(argv) {
     team: '',
     out: '',
     skipLibraryDir: '',
+    skipSeasonDir: '',
+    limit: 0,
     delay: 2000,
     headed: false,
     listOnly: false,
@@ -59,6 +61,8 @@ function parseArgs(argv) {
     else if (a === '--team' && argv[i + 1]) args.team = argv[++i];
     else if (a === '--out' && argv[i + 1]) args.out = argv[++i];
     else if (a === '--skip-library-dir' && argv[i + 1]) args.skipLibraryDir = argv[++i];
+    else if (a === '--skip-season-dir' && argv[i + 1]) args.skipSeasonDir = argv[++i];
+    else if (a === '--limit' && argv[i + 1]) args.limit = Math.max(0, parseInt(argv[++i], 10) || 0);
     else if (a === '--delay' && argv[i + 1]) args.delay = Math.max(500, parseInt(argv[++i], 10) || 2000);
   }
   return args;
@@ -641,16 +645,39 @@ async function main() {
           const dt = (j.match?.date || '').trim();
           const hasSc = Boolean((j.raw?.innings1?.scorecard || '').trim());
           const opp = normalizeMatchText(j.opponent || '');
-          if (dt && hasSc) existingLibraryEntries.push({ dt, opp });
+          if (dt && hasSc) existingLibraryEntries.push({ dt, opp, team: '' });
         } catch {}
       }
       if (existingLibraryEntries.length > 0) {
         console.log(`Found ${existingLibraryEntries.length} already-synced round(s) in ${args.skipLibraryDir} (will skip).`);
       }
     }
+    if (!args.overwrite && args.skipSeasonDir && fs.existsSync(args.skipSeasonDir)) {
+      const targetGradeNorm = normalizeMatchText(args.grade || chosenThird || '');
+      for (const sub of fs.readdirSync(args.skipSeasonDir).filter(d => !d.startsWith('.'))) {
+        const subDir = path.join(args.skipSeasonDir, sub);
+        if (!fs.statSync(subDir).isDirectory()) continue;
+        for (const f of fs.readdirSync(subDir).filter(x => x.endsWith('.json'))) {
+          try {
+            const j = JSON.parse(fs.readFileSync(path.join(subDir, f), 'utf8'));
+            const gNorm = normalizeMatchText(j.match?.grade || '');
+            if (targetGradeNorm && gNorm && gNorm !== targetGradeNorm) continue;
+            const dt = (j.match?.date || '').trim();
+            const hasSc = Boolean((j.raw?.innings1?.scorecard || '').trim());
+            const opp = normalizeMatchText(j.raw?.innings2?.team || j.opponent || '');
+            const tm = normalizeMatchText(j.raw?.innings1?.team || j.team || '');
+            if (dt && hasSc && tm && opp) existingLibraryEntries.push({ dt, opp, team: tm });
+          } catch {}
+        }
+      }
+      if (existingLibraryEntries.length > 0) {
+        console.log(`Found ${existingLibraryEntries.length} already-synced match entry(ies) across ${args.skipSeasonDir} (will skip).`);
+      }
+    }
 
     const todayEndMs = Date.now() + 24 * 60 * 60 * 1000;
-    for (let i = 0; i < matches.length; i++) {
+    const maxToProcess = args.limit > 0 ? Math.min(matches.length, args.limit) : matches.length;
+    for (let i = 0; i < maxToProcess; i++) {
       const matchName = matches[i];
       // Skip TBC or future-dated fixtures that haven't been played yet
       if (/^tbc\b/i.test(matchName.trim())) {
@@ -672,9 +699,14 @@ async function main() {
           const ddmmyyyy = `${dd}/${mm}/${md[3]}`;
           const normTitle = normalizeMatchText(matchName);
           const sameDate = existingLibraryEntries.filter(e => e.dt === ddmmyyyy);
-          const alreadySynced = sameDate.some(e =>
-            !e.opp || e.opp === 'opponent' || normTitle.includes(e.opp) || tokensMatchAll(normTitle, e.opp)
-          );
+          const alreadySynced = sameDate.some(e => {
+            if (e.team) {
+              const tMatch = normTitle.includes(e.team) || tokensMatchAll(normTitle, e.team);
+              const oMatch = normTitle.includes(e.opp) || tokensMatchAll(normTitle, e.opp);
+              return tMatch && oMatch;
+            }
+            return !e.opp || e.opp === 'opponent' || normTitle.includes(e.opp) || tokensMatchAll(normTitle, e.opp);
+          });
           if (alreadySynced) {
             console.log(`[${i + 1}/${matches.length}] [NOTICE] Already in Match Library (${ddmmyyyy}) — skipped: ${matchName}`);
             skipped++;
