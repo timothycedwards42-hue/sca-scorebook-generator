@@ -79,11 +79,15 @@ jobs:
           fi
 
       - name: Upsert new Premier Cricket stats & deliveries to Supabase
-        if: ${{ !inputs.skip_supabase && secrets.SUPABASE_URL != '' && secrets.SUPABASE_SERVICE_ROLE_KEY != '' }}
+        if: ${{ !inputs.skip_supabase }}
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then
+            echo "Supabase secrets not configured; skipping Supabase sync."
+            exit 0
+          fi
           SEASON="${{ inputs.season || '2026-27' }}"
           if [ "$SEASON" = "all" ]; then
             node scripts/sync-to-supabase.mjs --all
