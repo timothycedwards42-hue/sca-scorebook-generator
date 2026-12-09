@@ -861,7 +861,19 @@
   body.embed-stats main { margin: 0 auto; padding: 8px 10px 14px; max-width: none; }
   body.embed-stats .tab-btn[data-tab="report"],
   body.embed-stats .tab-btn[data-tab="players"],
-  body.embed-stats #panel-players { display: none; }
+  body.embed-stats #panel-players { display: none !important; }
+  #tblMatches th:nth-child(3),
+  #tblMatches td:nth-child(3),
+  #tblMatches th:nth-child(6),
+  #tblMatches td:nth-child(6) {
+    text-align: left;
+    white-space: normal;
+  }
+  #tblMatches th:nth-child(7),
+  #tblMatches td:nth-child(7) {
+    text-align: left;
+    white-space: nowrap;
+  }
   body.embed-stats .empty-banner { margin: 8px 0; padding: 20px 16px; }
   body.embed-loading #emptyState { display: none !important; }
 
