@@ -858,9 +858,81 @@
 
   /* Embedded modes when hosted inside Coach Portal */
   body.embed-stats header { display: none; }
-  body.embed-stats main { margin: 0 auto; padding: 10px 12px 16px; max-width: none; }
+  body.embed-stats main { margin: 0 auto; padding: 8px 10px 14px; max-width: none; }
   body.embed-stats .tab-btn[data-tab="report"] { display: none; }
-  body.embed-stats .empty-banner { margin: 12px 0; padding: 24px 16px; }
+  body.embed-stats .empty-banner { margin: 8px 0; padding: 20px 16px; }
+  body.embed-loading #emptyState { display: none !important; }
+
+  @media screen {
+    body.embed-stats {
+      background: #121318;
+      color: #f0f2f8;
+      color-scheme: dark;
+    }
+    body.embed-stats .empty-banner,
+    body.embed-stats .kpi-card,
+    body.embed-stats .card {
+      background: #1b1c24;
+      border-color: #2d3040;
+      color: #f0f2f8;
+      box-shadow: none;
+    }
+    body.embed-stats .empty-banner { color: #8e92a8; }
+    body.embed-stats .empty-banner strong { color: #f0f2f8; }
+    body.embed-stats .kpi-label,
+    body.embed-stats .kpi-sub,
+    body.embed-stats .p-rounds { color: #8e92a8; }
+    body.embed-stats .kpi-val { color: #f0f2f8; }
+    body.embed-stats .tabs { border-bottom-color: #2d3040; }
+    body.embed-stats .tab-btn {
+      background: #1b1c24;
+      color: #c7cbdc;
+      border-color: #2d3040;
+    }
+    body.embed-stats .tab-btn:hover {
+      background: #242531;
+      color: #f0f2f8;
+    }
+    body.embed-stats .tab-btn.active {
+      background: #2e7d32;
+      color: #ffffff;
+      border-color: #4caf50;
+    }
+    body.embed-stats .card-header h2 { color: #c7b088; }
+    body.embed-stats .btn-light {
+      background: #242531;
+      color: #f0f2f8;
+      border-color: #3e4258;
+    }
+    body.embed-stats .btn-light:hover:not(:disabled) {
+      background: #2b2d3b;
+      border-color: #4fc3f7;
+    }
+    body.embed-stats th {
+      background: #242531;
+      color: #c7cbdc;
+      border-bottom-color: #3e4258;
+    }
+    body.embed-stats th:hover { background: #2b2d3b; color: #f0f2f8; }
+    body.embed-stats td {
+      border-bottom-color: #2d3040;
+      color: #e2e6f3;
+    }
+    body.embed-stats tr:hover td { background: #242531; }
+    body.embed-stats td.player-name { color: #f0f2f8; }
+    body.embed-stats .num-strong { color: #4fc3f7; }
+    body.embed-stats a { color: #4fc3f7; }
+    body.embed-stats .player-card {
+      background: #242531;
+      border-color: #2d3040;
+    }
+    body.embed-stats .player-card h3 {
+      color: #f0f2f8;
+      border-bottom-color: #2d3040;
+    }
+    body.embed-stats .p-stat-row { color: #c7cbdc; }
+    body.embed-stats .p-stat-row strong { color: #f0f2f8; }
+  }
 
   body.embed-report header { padding: 10px 16px; }
   body.embed-report header h1 { font-size: 15px; }
@@ -873,6 +945,14 @@
 </style>
 </head>
 <body>
+<script>
+(function(){
+  var p = new URLSearchParams(location.search);
+  var m = (p.get('embed') || '').trim().toLowerCase();
+  if (m === 'stats') document.body.classList.add('embed-stats', 'embed-loading');
+  else if (m === 'report') document.body.classList.add('embed-report', 'embed-loading');
+})();
+</script>
 
 <header>
   <h1>Season Stats &amp; Coach's Report</h1>
@@ -2194,7 +2274,7 @@ async function init() {
     selTSearch.value = val;
     updateTeamClear();
     closeTeamList(false);
-    loadSelectedTeamStats();
+    return loadSelectedTeamStats();
   };
 
   selTSearch.addEventListener('focus', () => {
@@ -2840,7 +2920,8 @@ async function init() {
             const h1 = document.querySelector('header h1');
             if (h1) h1.textContent = `${matched.label} (${targetSeason}) — Coach's Report`;
           }
-          pickTeam(matched);
+          await pickTeam(matched);
+          document.body.classList.remove('embed-loading');
         } else {
           const es = document.getElementById('emptyState');
           if (es) {
@@ -2849,9 +2930,16 @@ async function init() {
             strong.textContent = paramTeam;
             es.append('No scorebook season data found yet for ', strong, ` (${targetSeason}). Matches will appear here once synced to the SCA Scorebook library.`);
           }
+          document.body.classList.remove('embed-loading');
         }
+      } else {
+        document.body.classList.remove('embed-loading');
       }
+    } else {
+      document.body.classList.remove('embed-loading');
     }
+  } else {
+    document.body.classList.remove('embed-loading');
   }
 }
 
