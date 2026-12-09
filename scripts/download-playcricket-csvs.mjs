@@ -354,7 +354,23 @@ async function scrapeMatchPage(matchPage, matchId) {
       const radioContainer = checkedRadio ? (checkedRadio.closest('label') || checkedRadio) : null;
       const radioLabel = radioContainer ? (radioContainer.innerText || checkedRadio.getAttribute('aria-label') || '').trim() : '';
 
-      return { batRows, bowlRows, fieldRows, extrasLine, totalLine, oversLine, radioLabel };
+      // Extract FrogBox wicket replay highlightId links from the active Scorecard batting table
+      const highlights = [];
+      const seenHl = new Set();
+      for (const a of document.querySelectorAll('a[href*="highlightId="]')) {
+        const href = a.href || a.getAttribute('href') || '';
+        const mHl = href.match(/highlightId=([0-9a-f-]{20,})/i);
+        if (!mHl) continue;
+        const highlightId = mHl[1];
+        if (seenHl.has(highlightId)) continue;
+        seenHl.add(highlightId);
+        const tr = a.closest('tr');
+        const firstTd = tr ? tr.querySelector('td') : null;
+        const batter = firstTd ? String(firstTd.innerText || '').split(/\r?\n/)[0].trim() : '';
+        highlights.push({ batter, highlightId, url: href });
+      }
+
+      return { batRows, bowlRows, fieldRows, extrasLine, totalLine, oversLine, radioLabel, highlights };
     });
   };
 
@@ -475,7 +491,8 @@ async function scrapeMatchPage(matchPage, matchId) {
     index: idx + 1,
     radioLabel: raw.radioLabel,
     scorecard: formatScorecardText(raw, raw.radioLabel || `Innings ${idx + 1}`, ''),
-    playhqText: bbbTexts[idx] || ''
+    playhqText: bbbTexts[idx] || '',
+    highlights: Array.isArray(raw.highlights) ? raw.highlights : []
   }));
 
   return {

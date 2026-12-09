@@ -15,6 +15,8 @@ create table if not exists public.matches (
   date_display text,
   result text,
   venue text,
+  highlights_url text,
+  video_url text,
   updated_at timestamptz not null default now()
 );
 
@@ -45,6 +47,7 @@ create table if not exists public.player_match_stats (
   not_out boolean not null default false,
   times_out integer not null default 0,
   dismissals_detail jsonb not null default '{}'::jsonb,
+  dismissal_highlight_id text not null default '',
 
   -- Bowling
   bowled boolean not null default false,
@@ -56,6 +59,7 @@ create table if not exists public.player_match_stats (
   runs_conceded integer not null default 0,
   wickets integer not null default 0,
   wickets_detail jsonb not null default '{}'::jsonb,
+  wicket_highlights jsonb not null default '[]'::jsonb,
   wides integer not null default 0,
   no_balls integer not null default 0,
 
@@ -80,7 +84,9 @@ create index if not exists idx_player_match_stats_season_team
 -- Safe migrations for existing installations
 alter table public.matches
   add column if not exists grade text,
-  add column if not exists competition_level text;
+  add column if not exists competition_level text,
+  add column if not exists highlights_url text,
+  add column if not exists video_url text;
 
 create index if not exists idx_matches_competition_level
   on public.matches (season, competition_level);
@@ -92,7 +98,9 @@ alter table public.player_match_stats
   add column if not exists dismissal_type text not null default '',
   add column if not exists bowling_type text not null default '',
   add column if not exists times_out integer not null default 0,
-  add column if not exists dismissals_detail jsonb not null default '{}'::jsonb;
+  add column if not exists dismissals_detail jsonb not null default '{}'::jsonb,
+  add column if not exists dismissal_highlight_id text not null default '',
+  add column if not exists wicket_highlights jsonb not null default '[]'::jsonb;
 
 create index if not exists idx_pms_season_bowling_type
   on public.player_match_stats (season, bowling_type);

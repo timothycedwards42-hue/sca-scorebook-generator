@@ -33,7 +33,7 @@ concurrency:
 jobs:
   sync-premier:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 240
     env:
       TZ: Australia/Sydney
     steps:
@@ -52,31 +52,37 @@ jobs:
           npm install --no-save playwright
           npx playwright install chromium
 
-      - name: Download & import NSW Premier Cricket grades
+      - name: Download, import & checkpoint-commit each NSW Premier Cricket grade
         run: |
           SEASON="${{ inputs.season || '2026-27' }}"
-          ARGS="--season $SEASON"
-          if [ -n "${{ inputs.grade_filter }}" ]; then
-            ARGS="$ARGS --grade \"${{ inputs.grade_filter }}\""
-          fi
-          eval node scripts/sync-premier-cricket.mjs $ARGS
-
-      - name: Verify data integrity before committing or syncing
-        run: npm test
-
-      - name: Commit and push new Premier Cricket matches to main
-        run: |
-          SEASON="${{ inputs.season || '2026-27' }}"
+          FILTER="${{ inputs.grade_filter }}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/seasons/ data/index.json
-          if git diff --cached --quiet; then
-            echo "No new Premier Cricket matches found."
-          else
-            git commit -m "Sync NSW Premier Cricket ($SEASON)"
-            git pull --rebase origin main
-            git push origin main
-          fi
+
+          GRADES=$(node -e "
+            const cfg = require('./data/premier-grades.json');
+            const s = process.argv[1];
+            const f = (process.argv[2] || '').toLowerCase();
+            const list = cfg.grades.filter(g => (s === 'all' || g.librarySeason === s) && (!f || g.grade.toLowerCase().includes(f) || g.teamSuffix.toLowerCase().includes(f)));
+            for (const g of list) console.log(g.librarySeason + '|||' + g.grade);
+          " "$SEASON" "$FILTER")
+
+          while IFS= read -r entry; do
+            [ -z "$entry" ] && continue
+            G_SEASON="${entry%%|||*}"
+            G_NAME="${entry#*|||}"
+            echo ">>> Syncing $G_SEASON / $G_NAME ..."
+            node scripts/sync-premier-cricket.mjs --season "$G_SEASON" --grade "$G_NAME"
+            git add data/seasons/ data/index.json
+            if ! git diff --cached --quiet; then
+              git commit -m "Sync NSW Premier Cricket ($G_SEASON — $G_NAME)"
+              git pull --rebase origin main
+              git push origin main
+            fi
+          done <<< "$GRADES"
+
+      - name: Verify data integrity before syncing to Supabase
+        run: npm test
 
       - name: Upsert new Premier Cricket stats & deliveries to Supabase
         if: ${{ !inputs.skip_supabase }}

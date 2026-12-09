@@ -572,6 +572,7 @@ function main() {
         csv: b.lines.length > 1 ? b.lines.join('\n') : '',
         scorecard: fixHeaders(scInn.scorecard || '', b.batTeam, b.bowlTeam),
         playhqText: scInn.playhqText || '',
+        ...(Array.isArray(scInn.highlights) && scInn.highlights.length > 0 ? { highlights: scInn.highlights } : {}),
         matchFormat: 'auto',
         overRule: 'auto',
         dotFormat: 'individual',

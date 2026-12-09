@@ -164,7 +164,9 @@ export function extractTeamData(teamCfg, defaultPlayers, opts = {}) {
       match_date: isoDate,
       date_display: game.match?.date || '',
       result: game.match?.result || '',
-      venue: game.match?.venue || ''
+      venue: game.match?.venue || '',
+      highlights_url: game.matchId ? `https://play.cricket.com.au/match/${game.matchId}?tab=highlights` : null,
+      ...(game.match?.videoUrl ? { video_url: game.match.videoUrl } : {})
     });
 
     const perPlayer = new Map();
@@ -191,6 +193,7 @@ export function extractTeamData(teamCfg, defaultPlayers, opts = {}) {
           not_out: false,
           times_out: 0,
           dismissals_detail: {},
+          dismissal_highlight_id: '',
           bowled: false,
           bowling_type: '',
           overs: '0',
@@ -200,6 +203,7 @@ export function extractTeamData(teamCfg, defaultPlayers, opts = {}) {
           runs_conceded: 0,
           wickets: 0,
           wickets_detail: {},
+          wicket_highlights: [],
           wides: 0,
           no_balls: 0,
           catches: 0,
@@ -344,6 +348,12 @@ export function extractTeamData(teamCfg, defaultPlayers, opts = {}) {
     for (const { rInn, parsed, isOurBatting, isOurBowling } of parsedInningsList) {
       if (isOurBowling) {
         const keeperNames = buildKeeperNameSet(parsed.fielders);
+        const hlByBatter = new Map();
+        for (const hl of (Array.isArray(rInn.highlights) ? rInn.highlights : [])) {
+          if (hl?.batter && hl?.highlightId) {
+            hlByBatter.set(normName(hl.batter), hl);
+          }
+        }
         for (const oppBat of parsed.batters) {
           const wkt = parseBowlerWicket(oppBat.dismissal, keeperNames);
           if (!wkt) continue;
@@ -351,6 +361,14 @@ export function extractTeamData(teamCfg, defaultPlayers, opts = {}) {
           if (!canon) continue;
           const row = getRow(canon);
           row.wickets_detail[wkt.type] = (row.wickets_detail[wkt.type] || 0) + 1;
+          const hl = hlByBatter.get(normName(oppBat.name));
+          if (hl && !row.wicket_highlights.some(x => x.highlight_id === hl.highlightId)) {
+            row.wicket_highlights.push({
+              batter: oppBat.name,
+              highlight_id: hl.highlightId,
+              url: hl.url || (game.matchId ? `https://play.cricket.com.au/match/${game.matchId}?tab=highlights&highlightId=${hl.highlightId}` : '')
+            });
+          }
         }
         if (rInn.playhqText) {
           const textWktsByBowler = new Map();
@@ -368,6 +386,17 @@ export function extractTeamData(teamCfg, defaultPlayers, opts = {}) {
               row.wickets_detail = detail;
             }
           }
+        }
+      }
+
+      // Attach FrogBox dismissal highlightId to our batters when present in scraped scorecard highlights
+      if (isOurBatting && Array.isArray(rInn.highlights) && rInn.highlights.length > 0) {
+        for (const hl of rInn.highlights) {
+          if (!hl?.batter || !hl?.highlightId) continue;
+          const canon = resolveOurExisting(hl.batter);
+          if (!canon) continue;
+          const row = getRow(canon);
+          if (!row.dismissal_highlight_id) row.dismissal_highlight_id = hl.highlightId;
         }
       }
 
@@ -543,9 +572,19 @@ async function supabaseUpsert(baseUrl, serviceKey, table, onConflict, rows, { ba
         return false;
       }
       // Graceful fallback if optional newer columns haven't been migrated in Supabase yet
+      if (table === 'matches' && (txt.includes('highlights_url') || txt.includes('video_url'))) {
+        const stripped = rows.map(({ highlights_url, video_url, ...rest }) => rest);
+        console.warn('[WARN] matches.highlights_url / video_url not in Supabase yet — retrying without them.');
+        return supabaseUpsert(baseUrl, serviceKey, table, onConflict, stripped, { batchSize, optional });
+      }
       if (table === 'matches' && (txt.includes('competition_level') || txt.includes('PGRST204'))) {
         const stripped = rows.map(({ competition_level, ...rest }) => rest);
         console.warn('[WARN] matches.competition_level not in Supabase yet — retrying without it.');
+        return supabaseUpsert(baseUrl, serviceKey, table, onConflict, stripped, { batchSize, optional });
+      }
+      if (table === 'player_match_stats' && (txt.includes('dismissal_highlight_id') || txt.includes('wicket_highlights'))) {
+        const stripped = rows.map(({ dismissal_highlight_id, wicket_highlights, ...rest }) => rest);
+        console.warn('[WARN] player_match_stats.dismissal_highlight_id / wicket_highlights not in Supabase yet — retrying without them.');
         return supabaseUpsert(baseUrl, serviceKey, table, onConflict, stripped, { batchSize, optional });
       }
       if (table === 'player_match_stats' && txt.includes('bowling_type')) {
