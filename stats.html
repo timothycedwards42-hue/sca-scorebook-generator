@@ -1701,12 +1701,22 @@ function aggregateSeason(teamName, seasonName, loadedGames) {
   // Classify Win / Loss / Draw / Tie / No Result across matches
   let wins = 0;
   let losses = 0;
-  let otherResults = 0;
+  let ties = 0;
+  let draws = 0;
+  let noResults = 0;
   matchRows.forEach(mr => {
     const res = String(mr.result || '').trim();
     if (!res) return;
-    if (/\b(abandoned|washout|washed\s+out|no\s+result|cancelled|canceled|bye|draw|drawn|tie|tied)\b/i.test(res)) {
-      otherResults += 1;
+    if (/\b(abandoned|washout|washed\s+out|no\s+result|cancelled|canceled|bye)\b/i.test(res)) {
+      noResults += 1;
+      return;
+    }
+    if (/\b(draw|drawn)\b/i.test(res)) {
+      draws += 1;
+      return;
+    }
+    if (/\b(tie|tied)\b/i.test(res)) {
+      ties += 1;
       return;
     }
     const wonMatch = res.match(/^(.+?)\s+(?:won|defeated|beat)\b/i);
@@ -1759,7 +1769,9 @@ function aggregateSeason(teamName, seasonName, loadedGames) {
       played: matchRows.length,
       wins,
       losses,
-      otherResults,
+      ties,
+      draws,
+      noResults,
       winPct,
       teamRunsFor,
       teamRunsAgainst,
@@ -1939,9 +1951,14 @@ function renderAll(data) {
 
   const s = data.summary;
   const wlVal = (s.wins + s.losses > 0) ? `${s.wins}W – ${s.losses}L` : '—';
+  const extraBits = [];
+  if (s.ties > 0) extraBits.push(`${s.ties}T`);
+  if (s.draws > 0) extraBits.push(`${s.draws}D`);
+  if (s.noResults > 0) extraBits.push(`${s.noResults} NR`);
+  const extraStr = extraBits.join(' · ');
   const wlSub = s.winPct !== null
-    ? `${s.winPct}% win rate${s.otherResults > 0 ? ` · ${s.otherResults} D/T/NR` : ''}`
-    : (s.otherResults > 0 ? `${s.otherResults} D/T/NR` : 'No decided results');
+    ? `${s.winPct}% win rate${extraStr ? ` · ${extraStr}` : ''}`
+    : (extraStr || 'No decided results');
   document.getElementById('kpiGrid').innerHTML = `
     <div class="kpi-card"><div class="kpi-label">Matches</div><div class="kpi-val">${s.played}</div><div class="kpi-sub">${data.season}</div></div>
     <div class="kpi-card"><div class="kpi-label">Win / Loss</div><div class="kpi-val">${wlVal}</div><div class="kpi-sub">${wlSub}</div></div>
