@@ -2159,11 +2159,15 @@ function buildMarkdownReport() {
   return md;
 }
 
+const gameJsonCache = new Map();
+let statsLoadSeq = 0;
+
 async function loadSelectedTeamStats() {
   const s = document.getElementById('selSeason').value;
   const t = document.getElementById('selTeam').value;
   currentSeason = s;
   currentTeam = t;
+  const mySeq = ++statsLoadSeq;
   if (!s || !t) {
     document.getElementById('emptyState').style.display = 'block';
     document.getElementById('contentArea').style.display = 'none';
@@ -2173,24 +2177,31 @@ async function loadSelectedTeamStats() {
   }
 
   const entries = (indexData.games || []).filter(g => g.season === s && g.team === t);
-  const loaded = [];
-  for (const e of entries) {
+  const results = await Promise.all(entries.map(async (e) => {
+    if (gameJsonCache.has(e.path)) return gameJsonCache.get(e.path);
     try {
-      const resp = await fetch(e.path + '?t=' + Date.now());
-      if (resp.ok) loaded.push(await resp.json());
+      const resp = await fetch(e.path);
+      if (!resp.ok) return null;
+      const json = await resp.json();
+      gameJsonCache.set(e.path, json);
+      return json;
     } catch (err) {
       console.error('Failed to load', e.path, err);
+      return null;
     }
-  }
+  }));
+  if (mySeq !== statsLoadSeq) return; // User switched teams while fetching
+  const loaded = results.filter(Boolean);
   const data = aggregateSeason(t, s, loaded);
   renderAll(data);
 }
 
 async function init() {
   try {
-    const resp = await fetch('data/index.json?t=' + Date.now());
+    const resp = await fetch('data/index.json');
     indexData = await resp.json();
   } catch (err) {
+    document.body.classList.remove('embed-loading');
     document.getElementById('emptyState').textContent = 'Could not load data/index.json. Open via localhost (npm start) or GitHub Pages.';
     return;
   }
@@ -2891,16 +2902,21 @@ async function init() {
     return bestScore >= 2 ? best : null;
   };
 
-  if (paramSeason || paramTeam) {
+  const selectTeamByParams = async (pSeason, pTeam) => {
+    const cleanSeason = (pSeason || '').trim();
+    const cleanTeam = (pTeam || '').trim();
+    if (!cleanSeason && !cleanTeam) {
+      document.body.classList.remove('embed-loading');
+      return;
+    }
     let targetSeason = '';
-    if (paramSeason && paramSeason.toLowerCase() !== 'all' && seasons.includes(paramSeason)) {
-      targetSeason = paramSeason;
-    } else if (paramTeam) {
-      // Find the newest season that has a matching team
+    if (cleanSeason && cleanSeason.toLowerCase() !== 'all' && seasons.includes(cleanSeason)) {
+      targetSeason = cleanSeason;
+    } else if (cleanTeam) {
       for (const s of seasons) {
         const sTeams = Array.from(new Set((indexData.games || []).filter(g => g.season === s && g.team).map(g => g.team)))
           .map(v => ({ value: v, label: v }));
-        if (findMatchingTeamItem(paramTeam, sTeams)) {
+        if (findMatchingTeamItem(cleanTeam, sTeams)) {
           targetSeason = s;
           break;
         }
@@ -2911,10 +2927,12 @@ async function init() {
     }
 
     if (targetSeason) {
-      selS.value = targetSeason;
-      selS.dispatchEvent(new Event('change'));
-      if (paramTeam) {
-        const matched = findMatchingTeamItem(paramTeam, teamItems);
+      if (selS.value !== targetSeason) {
+        selS.value = targetSeason;
+        selS.dispatchEvent(new Event('change'));
+      }
+      if (cleanTeam) {
+        const matched = findMatchingTeamItem(cleanTeam, teamItems);
         if (matched) {
           if (embedMode === 'report') {
             const h1 = document.querySelector('header h1');
@@ -2923,11 +2941,16 @@ async function init() {
           await pickTeam(matched);
           document.body.classList.remove('embed-loading');
         } else {
+          selT.value = '';
+          selTSearch.value = '';
+          updateTeamClear();
+          document.getElementById('contentArea').style.display = 'none';
           const es = document.getElementById('emptyState');
           if (es) {
+            es.style.display = 'block';
             es.innerHTML = '';
             const strong = document.createElement('strong');
-            strong.textContent = paramTeam;
+            strong.textContent = cleanTeam;
             es.append('No scorebook season data found yet for ', strong, ` (${targetSeason}). Matches will appear here once synced to the SCA Scorebook library.`);
           }
           document.body.classList.remove('embed-loading');
@@ -2938,9 +2961,21 @@ async function init() {
     } else {
       document.body.classList.remove('embed-loading');
     }
-  } else {
-    document.body.classList.remove('embed-loading');
+  };
+
+  window.addEventListener('message', (event) => {
+    if (event.origin !== window.location.origin) return;
+    const msg = event.data;
+    if (msg && msg.type === 'sca-select-team') {
+      selectTeamByParams(msg.season, msg.team);
+    }
+  });
+
+  if (window.parent && window.parent !== window) {
+    try { window.parent.postMessage({ type: 'sca-stats-ready' }, window.location.origin); } catch {}
   }
+
+  await selectTeamByParams(paramSeason, paramTeam);
 }
 
 init();
