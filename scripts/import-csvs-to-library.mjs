@@ -48,7 +48,7 @@ function applyTeamSuffix(rawTeamName, suffix) {
   else if (sLow === '2nd grade') stripped = base.replace(/\s+(?:2nd|second)(?:\s+grade)?\s*$/i, '').trim();
   else if (sLow === '3rd grade') stripped = base.replace(/\s+(?:3rd|third)(?:\s+grade)?\s*$/i, '').trim();
   else if (sLow === 'pgs') stripped = base.replace(/\s+(?:pgs?|poidevin[\s-]*gray(?:\s+shield)?)\s*$/i, '').trim();
-  else if (sLow === 'green shield') stripped = base.replace(/\s+(?:(?:aw\s*)?green\s*shield|gs|u16)\s*$/i, '').trim();
+  else if (sLow === 'green shield') stripped = base.replace(/\s+(?:(?:aw\s*)?green\s*shield|awg|gs|u16)\s*$/i, '').trim();
   else if (base.toLowerCase().endsWith(sLow)) return base;
   return `${stripped || base} ${suf}`.trim();
 }
