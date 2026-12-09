@@ -859,7 +859,9 @@
   /* Embedded modes when hosted inside Coach Portal */
   body.embed-stats header { display: none; }
   body.embed-stats main { margin: 0 auto; padding: 8px 10px 14px; max-width: none; }
-  body.embed-stats .tab-btn[data-tab="report"] { display: none; }
+  body.embed-stats .tab-btn[data-tab="report"],
+  body.embed-stats .tab-btn[data-tab="players"],
+  body.embed-stats #panel-players { display: none; }
   body.embed-stats .empty-banner { margin: 8px 0; padding: 20px 16px; }
   body.embed-loading #emptyState { display: none !important; }
 
