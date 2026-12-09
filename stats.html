@@ -1509,11 +1509,115 @@ function detectCommonTeamName(fallbackTeamName, loadedGames) {
 
 function aggregateSeason(teamName, seasonName, loadedGames) {
   const effectiveTeam = detectCommonTeamName(teamName, loadedGames);
+
+  // Pre-extract each game's ourBat / ourBowl so we can deduplicate initial names (e.g. "L Adlam")
+  // against full names (e.g. "Lachlan Adlam") within the same team's squad before aggregating.
+  const extractedGames = loadedGames.map((g, idx) => {
+    const r1 = (g.raw && g.raw.innings1) || {};
+    const r2 = (g.raw && g.raw.innings2) || {};
+    const p1 = (g.innings && g.innings[0]) || null;
+    const p2 = (g.innings && g.innings[1]) || null;
+
+    const inn1 = extractInningsStats(r1, p1);
+    const inn2 = extractInningsStats(r2, p2);
+    const hasInnData = (inn) => inn && (inn.batters.length > 0 || inn.bowlers.length > 0 || inn.totalScore > 0);
+
+    const b1 = teamMatchScore(effectiveTeam, inn1.team);
+    const b2 = teamMatchScore(effectiveTeam, inn2.team);
+    const w1 = teamMatchScore(effectiveTeam, inn1.bowlingTeam);
+    const w2 = teamMatchScore(effectiveTeam, inn2.bowlingTeam);
+
+    const batFirstScore = b1 + w2;
+    const bowlFirstScore = b2 + w1;
+
+    let ourBat = null, ourBowl = null;
+    if (!hasInnData(inn2) && hasInnData(inn1) && b1 < 1) {
+      ourBat = null;
+      ourBowl = inn1;
+    } else if (batFirstScore > bowlFirstScore) {
+      ourBat = hasInnData(inn1) ? inn1 : null;
+      ourBowl = hasInnData(inn2) ? inn2 : null;
+    } else if (bowlFirstScore > batFirstScore) {
+      ourBat = hasInnData(inn2) ? inn2 : null;
+      ourBowl = hasInnData(inn1) ? inn1 : null;
+    } else if (g.opponent && teamMatchScore(g.opponent, inn1.team) > teamMatchScore(g.opponent, inn2.team)) {
+      ourBat = hasInnData(inn2) ? inn2 : null;
+      ourBowl = hasInnData(inn1) ? inn1 : null;
+    } else {
+      ourBat = hasInnData(inn1) ? inn1 : null;
+      ourBowl = hasInnData(inn2) ? inn2 : null;
+    }
+    return { g, idx, ourBat, ourBowl };
+  });
+
+  // Pass 1: collect all cleaned squad names to build an unambiguous initial -> full name map
+  const cleanRawName = (name) => {
+    const stripped = String(name || '').replace(/^\d+\s*(?:runs?|b|lb|wd|nb)\s*,\s*/i, '');
+    return cleanPlayerName(stripped);
+  };
+  const parseNameKey = (n) => {
+    const tokens = String(n || '').trim().split(/\s+/).filter(Boolean);
+    if (tokens.length < 2) return null;
+    const first = tokens[0].replace(/[^a-zA-Z]/g, '');
+    const last = tokens.slice(1).join(' ').toLowerCase();
+    if (!first || !last) return null;
+    return { first, initial: first[0].toLowerCase(), isInitial: first.length === 1, last };
+  };
+  const squadRawNames = [];
+  const collectName = (nm) => {
+    const n = cleanRawName(nm);
+    if (n && n !== 'Private Player' && !/^\d+(?:b|lb|wd|nb)$/i.test(n)) squadRawNames.push(n);
+  };
+  extractedGames.forEach(({ ourBat, ourBowl }) => {
+    if (ourBat) (ourBat.batters || []).forEach(b => collectName(b.name));
+    if (ourBowl) {
+      (ourBowl.bowlers || []).forEach(bw => collectName(bw.name));
+      if (ourBowl.fielders && ourBowl.fielders.length > 0) {
+        ourBowl.fielders.forEach(f => collectName(f.name));
+      } else {
+        (ourBowl.batters || []).forEach(b => {
+          if (b.catcher) collectName(b.catcher);
+          if (b.stumper) collectName(b.stumper);
+          (b.runOutFielders || []).forEach(f => collectName(f));
+        });
+      }
+    }
+  });
+
+  const bestCaseByLower = new Map();
+  const fullNamesByInitialLast = new Map();
+  squadRawNames.forEach(n => {
+    const low = n.toLowerCase();
+    const prev = bestCaseByLower.get(low);
+    // Prefer mixed-case over ALL CAPS / all lowercase
+    const isMixed = (s) => s !== s.toUpperCase() && s !== s.toLowerCase();
+    if (!prev || (!isMixed(prev) && isMixed(n))) bestCaseByLower.set(low, n);
+  });
+  bestCaseByLower.forEach(n => {
+    const p = parseNameKey(n);
+    if (p && !p.isInitial) {
+      const k = `${p.initial}|${p.last}`;
+      if (!fullNamesByInitialLast.has(k)) fullNamesByInitialLast.set(k, new Set());
+      fullNamesByInitialLast.get(k).add(n);
+    }
+  });
+
+  const resolveSeasonPlayerName = (name) => {
+    const n = cleanRawName(name);
+    if (!n || n === 'Private Player' || /^\d+(?:b|lb|wd|nb)$/i.test(n)) return '';
+    const cased = bestCaseByLower.get(n.toLowerCase()) || n;
+    const p = parseNameKey(cased);
+    if (p && p.isInitial) {
+      const matches = fullNamesByInitialLast.get(`${p.initial}|${p.last}`);
+      if (matches && matches.size === 1) return Array.from(matches)[0];
+    }
+    return cased;
+  };
+
   const players = {};
   const ensurePlayer = (name) => {
-    const cleaned = String(name || '').replace(/^\d+\s*(?:runs?|b|lb|wd|nb)\s*,\s*/i, '');
-    const n = cleanPlayerName(cleaned);
-    if (!n || n === 'Private Player' || /^\d+(?:b|lb|wd|nb)$/i.test(n)) return null;
+    const n = resolveSeasonPlayerName(name);
+    if (!n) return null;
     if (!players[n]) {
       players[n] = {
         name: n,
@@ -1550,42 +1654,7 @@ function aggregateSeason(teamName, seasonName, loadedGames) {
   let teamRunsFor = 0, teamBallsFor = 0, teamRunsAgainst = 0, teamBallsAgainst = 0, teamWktsTaken = 0;
   let highestTeamScore = -1, highestTeamLabel = '';
 
-  loadedGames.forEach((g, idx) => {
-    const r1 = (g.raw && g.raw.innings1) || {};
-    const r2 = (g.raw && g.raw.innings2) || {};
-    const p1 = (g.innings && g.innings[0]) || null;
-    const p2 = (g.innings && g.innings[1]) || null;
-
-    const inn1 = extractInningsStats(r1, p1);
-    const inn2 = extractInningsStats(r2, p2);
-    const hasInnData = (inn) => inn && (inn.batters.length > 0 || inn.bowlers.length > 0 || inn.totalScore > 0);
-
-    const b1 = teamMatchScore(effectiveTeam, inn1.team);
-    const b2 = teamMatchScore(effectiveTeam, inn2.team);
-    const w1 = teamMatchScore(effectiveTeam, inn1.bowlingTeam);
-    const w2 = teamMatchScore(effectiveTeam, inn2.bowlingTeam);
-
-    const batFirstScore = b1 + w2;
-    const bowlFirstScore = b2 + w1;
-
-    let ourBat = null, ourBowl = null;
-    if (!hasInnData(inn2) && hasInnData(inn1) && b1 < 1) {
-      // 1-innings washout where our team didn't bat (only opponent batted)
-      ourBat = null;
-      ourBowl = inn1;
-    } else if (batFirstScore > bowlFirstScore) {
-      ourBat = hasInnData(inn1) ? inn1 : null;
-      ourBowl = hasInnData(inn2) ? inn2 : null;
-    } else if (bowlFirstScore > batFirstScore) {
-      ourBat = hasInnData(inn2) ? inn2 : null;
-      ourBowl = hasInnData(inn1) ? inn1 : null;
-    } else if (g.opponent && teamMatchScore(g.opponent, inn1.team) > teamMatchScore(g.opponent, inn2.team)) {
-      ourBat = hasInnData(inn2) ? inn2 : null;
-      ourBowl = hasInnData(inn1) ? inn1 : null;
-    } else {
-      ourBat = hasInnData(inn1) ? inn1 : null;
-      ourBowl = hasInnData(inn2) ? inn2 : null;
-    }
+  extractedGames.forEach(({ g, idx, ourBat, ourBowl }) => {
 
     const roundLbl = (g.match && g.match.round) ? `Rd ${g.match.round}` : `G${idx + 1}`;
     const oppName = (ourBowl && ourBowl.team && ourBowl.team !== 'Opponent') ? ourBowl.team : (g.opponent || 'Opponent');
