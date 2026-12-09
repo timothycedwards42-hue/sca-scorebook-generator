@@ -164,6 +164,25 @@
   .btn-secondary { background: rgba(255,255,255,0.15); color: white; border: 1px solid rgba(255,255,255,0.3); }
   .btn-secondary:hover { background: rgba(255,255,255,0.25); }
 
+  .sidebar .btn-secondary {
+    background: #ffffff;
+    color: #1e293b;
+    border: 1px solid #cbd5e1;
+  }
+  .sidebar .btn-secondary:hover {
+    background: #f1f5f9;
+    border-color: #94a3b8;
+  }
+  .sidebar button {
+    height: 31px;
+    padding: 0 10px;
+    font-size: 11.5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+  }
+
   .team-combo {
     position: relative;
     width: 100%;
@@ -594,10 +613,7 @@
       <button id="btnBuildLuluBook" class="lib-action-btn" type="button" style="display:none; width:100%; background:#eff6ff; color:#1d4ed8; border-color:#93c5fd;" title="Generate Lulu-ready A4 Landscape Left-Coil Cover.pdf, Interior.pdf, and Proof-With-Guides.pdf for the selected Season &amp; Team">Build Lulu Coil-Bound Book (PDF)</button>
       <div class="lib-btn-grid">
         <a id="btnOpenLocalEnrich" href="/enrich" target="_blank" class="lib-action-btn lib-action-btn-green" style="display:none;" title="Open the Submit &amp; Enrich page to paste PlayHQ Scorecard and Detailed Ball-by-Ball text into saved games">Add Scorecard / BBB</a>
-        <a id="btnRequestTeamGitHub" href="https://github.com/timothycedwards42-hue/sca-scorebook-generator/issues/new?template=request-team.yml" target="_blank" rel="noopener" class="lib-action-btn lib-action-btn-green" title="Request a new PlayCricket team or season to be added to the online Match Library">Request a Team</a>
-        <button id="btnLoadGameJson" class="lib-action-btn" type="button" title="Open a single saved game .json file from your computer">Open .json File</button>
-        <button id="btnRefreshRepoIndex" class="lib-action-btn" type="button" title="Reload the list of saved games from data/index.json">Refresh List</button>
-        <input type="file" id="gameJsonImportFile" accept=".json,application/json" style="display:none;">
+        <button id="btnRefreshRepoIndex" class="lib-action-btn" type="button" title="Reload the list of saved games from data/index.json">↻ Refresh List</button>
       </div>
     </div>
 
@@ -784,20 +800,20 @@
         <input type="text" id="libTeam" value="" placeholder="Auto from Side 1">
       </div>
     </div>
-    <div style="display:flex; gap:6px; flex-wrap:wrap;">
-      <button id="btnSaveToRepoFolder" class="btn-primary" type="button" style="flex:1; font-size:11px; padding:6px 8px;">Save Changes to Library</button>
-      <button id="btnDownloadGameJson" class="btn-secondary" type="button" style="font-size:11px; padding:6px 8px;">Download .json</button>
+    <div style="display:grid; grid-template-columns:1fr auto; gap:6px;">
+      <button id="btnSaveToRepoFolder" class="btn-primary" type="button">Save Changes to Library</button>
+      <button id="btnDownloadGameJson" class="btn-secondary" type="button">Download .json</button>
     </div>
 
     <h2>Season Scorebook Builder</h2>
     <div class="season-card">
       <button id="btnAddToSeason" class="btn-primary" type="button" style="width:100%">+ Add Current Match to Season</button>
       <div id="seasonMatchList" class="season-list"></div>
-      <div style="display:flex; gap:6px; flex-wrap:wrap;">
-        <button id="btnPrintSeason" class="btn-secondary" type="button" style="flex:1; font-size:11px; padding:5px 8px;">Print / PDF Season</button>
-        <button id="btnExportSeason" class="btn-secondary" type="button" style="font-size:11px; padding:5px 8px;">Export .json</button>
-        <button id="btnImportSeason" class="btn-secondary" type="button" style="font-size:11px; padding:5px 8px;">Import .json</button>
-        <button id="btnClearSeason" class="btn-mini btn-mini-danger" type="button" style="padding:5px 8px;">Clear</button>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+        <button id="btnPrintSeason" class="btn-primary" type="button" style="grid-column:1 / -1;">🖨️ Print / PDF Season Book</button>
+        <button id="btnExportSeason" class="btn-secondary" type="button">Export .json</button>
+        <button id="btnImportSeason" class="btn-secondary" type="button">Import .json</button>
+        <button id="btnClearSeason" class="btn-mini btn-mini-danger" type="button" style="grid-column:1 / -1; height:28px;">Clear Season Book</button>
         <input type="file" id="seasonImportFile" accept=".json,application/json" style="display:none;">
       </div>
     </div>
@@ -4289,24 +4305,6 @@ window.addEventListener('DOMContentLoaded', () => {
   });
   document.getElementById('btnSaveToRepoFolder').addEventListener('click', saveCurrentGameToRepoFolder);
   document.getElementById('btnDownloadGameJson').addEventListener('click', downloadCurrentGameJson);
-  document.getElementById('btnLoadGameJson').addEventListener('click', () => {
-    document.getElementById('gameJsonImportFile').click();
-  });
-  document.getElementById('gameJsonImportFile').addEventListener('change', (e) => {
-    const file = e.target.files && e.target.files[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        try {
-          loadGameArchiveObject(JSON.parse(String(ev.target.result || '{}')));
-        } catch (err) {
-          setStatus(`Invalid game JSON file: ${err.message}`, true);
-        }
-      };
-      reader.readAsText(file);
-    }
-    e.target.value = '';
-  });
   document.getElementById('libFilterSeason').addEventListener('change', () => renderRepoLibrary());
   document.getElementById('libFilterTeam').addEventListener('change', () => renderRepoLibrary());
   document.getElementById('btnLoadTeamToSeason').addEventListener('click', loadFilteredGamesToSeasonBook);
@@ -4644,8 +4642,6 @@ window.addEventListener('DOMContentLoaded', () => {
       if (syncSec) syncSec.style.display = 'block';
       const btnEnrich = document.getElementById('btnOpenLocalEnrich');
       if (btnEnrich) btnEnrich.style.display = 'inline-flex';
-      const btnReqTeam = document.getElementById('btnRequestTeamGitHub');
-      if (btnReqTeam) btnReqTeam.style.display = 'none';
       const btnSavePdf = document.getElementById('btnSavePdfLocal');
       if (btnSavePdf) btnSavePdf.style.display = 'inline-flex';
       const btnLulu = document.getElementById('btnBuildLuluBook');
