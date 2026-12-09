@@ -2085,7 +2085,7 @@ function renderAll(data) {
       ${data.matches.map(m => `<tr>
         <td class="player-name">${m.round}</td><td>${m.date}</td><td style="text-align:left;">${m.opponent}</td>
         <td>${m.ourScore}</td><td>${m.oppScore}</td><td style="text-align:left;">${m.result || '—'}</td>
-        <td><span class="badge ${m.source === 'CSV only' ? 'csv-only' : ''}">${m.source}</span>${m.matchId ? ` <a href="https://play.cricket.com.au/match/${encodeURIComponent(m.matchId)}?tab=highlights" target="_blank" rel="noopener noreferrer" class="badge no-print" style="background:#ede9fe;color:#5b21b6;text-decoration:none;" title="Watch FrogBox highlights on PlayCricket">▶ Video</a>` : ''}</td>
+        <td><span class="badge ${m.source === 'CSV only' ? 'csv-only' : ''}">${m.source}</span></td>
       </tr>`).join('')}
     </tbody>
   `;
