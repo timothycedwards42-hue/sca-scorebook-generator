@@ -855,6 +855,21 @@
       padding: 2px 0;
     }
   }
+
+  /* Embedded modes when hosted inside Coach Portal */
+  body.embed-stats header { display: none; }
+  body.embed-stats main { margin: 0 auto; padding: 10px 12px 16px; max-width: none; }
+  body.embed-stats .tab-btn[data-tab="report"] { display: none; }
+  body.embed-stats .empty-banner { margin: 12px 0; padding: 24px 16px; }
+
+  body.embed-report header { padding: 10px 16px; }
+  body.embed-report header h1 { font-size: 15px; }
+  body.embed-report header .header-controls > #selSeason,
+  body.embed-report header .header-controls > #statsTeamCombo,
+  body.embed-report header .header-controls > .header-divider,
+  body.embed-report header .header-controls > a[href="/"] { display: none; }
+  body.embed-report main { margin: 0 auto; padding: 12px 16px 24px; max-width: none; }
+  body.embed-report .tabs { display: none; }
 </style>
 </head>
 <body>
@@ -2752,6 +2767,92 @@ async function init() {
       .map(p => [p.name, p.matchCount, p.catches, p.runOuts, p.stumpings, p.fieldTotal]);
     downloadCsv(`fielding-${currentSeason}-${currentTeam}.csv`, ['Player','Mat','Catches','Run Outs','Stumpings','Total'], rows);
   });
+
+  // Embedded / URL-parameter auto-selection (used by Coach Portal)
+  const urlParams = new URLSearchParams(window.location.search);
+  const embedMode = (urlParams.get('embed') || '').trim().toLowerCase();
+  const paramSeason = (urlParams.get('season') || '').trim();
+  const paramTeam = (urlParams.get('team') || '').trim();
+
+  const activateTab = (tabName) => {
+    const targetBtn = document.querySelector(`.tab-btn[data-tab="${tabName}"]`);
+    const targetPanel = document.getElementById('panel-' + tabName);
+    if (!targetBtn || !targetPanel) return;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    targetBtn.classList.add('active');
+    targetPanel.classList.add('active');
+    if (tabName === 'report') requestAnimationFrame(autoSizeAllReportTextareas);
+  };
+
+  if (embedMode === 'stats') {
+    document.body.classList.add('embed-stats');
+    activateTab('batting');
+  } else if (embedMode === 'report') {
+    document.body.classList.add('embed-report');
+    activateTab('report');
+  }
+
+  const normalizeTeamKey = (str) => String(str || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const findMatchingTeamItem = (target, items) => {
+    if (!target || !items || !items.length) return null;
+    const tLow = target.toLowerCase();
+    let hit = items.find(it => it.value.toLowerCase() === tLow);
+    if (hit) return hit;
+    const tNorm = normalizeTeamKey(target);
+    hit = items.find(it => normalizeTeamKey(it.value) === tNorm);
+    if (hit) return hit;
+    let best = null;
+    let bestScore = 0;
+    for (const it of items) {
+      const sc = teamMatchScore(target, it.value);
+      if (sc > bestScore) { bestScore = sc; best = it; }
+    }
+    return bestScore >= 2 ? best : null;
+  };
+
+  if (paramSeason || paramTeam) {
+    let targetSeason = '';
+    if (paramSeason && paramSeason.toLowerCase() !== 'all' && seasons.includes(paramSeason)) {
+      targetSeason = paramSeason;
+    } else if (paramTeam) {
+      // Find the newest season that has a matching team
+      for (const s of seasons) {
+        const sTeams = Array.from(new Set((indexData.games || []).filter(g => g.season === s && g.team).map(g => g.team)))
+          .map(v => ({ value: v, label: v }));
+        if (findMatchingTeamItem(paramTeam, sTeams)) {
+          targetSeason = s;
+          break;
+        }
+      }
+      if (!targetSeason && seasons.length > 0) targetSeason = seasons[0];
+    } else if (seasons.length > 0) {
+      targetSeason = seasons[0];
+    }
+
+    if (targetSeason) {
+      selS.value = targetSeason;
+      selS.dispatchEvent(new Event('change'));
+      if (paramTeam) {
+        const matched = findMatchingTeamItem(paramTeam, teamItems);
+        if (matched) {
+          if (embedMode === 'report') {
+            const h1 = document.querySelector('header h1');
+            if (h1) h1.textContent = `${matched.label} (${targetSeason}) — Coach's Report`;
+          }
+          pickTeam(matched);
+        } else {
+          const es = document.getElementById('emptyState');
+          if (es) {
+            es.innerHTML = '';
+            const strong = document.createElement('strong');
+            strong.textContent = paramTeam;
+            es.append('No scorebook season data found yet for ', strong, ` (${targetSeason}). Matches will appear here once synced to the SCA Scorebook library.`);
+          }
+        }
+      }
+    }
+  }
 }
 
 init();
