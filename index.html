@@ -3851,19 +3851,77 @@ async function fetchGameByEntry(entry) {
   return await resp.json();
 }
 
-async function refreshRepoIndex() {
+async function refreshRepoIndex(force = false) {
   try {
-    const resp = await fetch('data/index.json?t=' + Date.now());
+    const resp = await fetch(force ? ('data/index.json?t=' + Date.now()) : 'data/index.json');
     if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
     const parsed = await resp.json();
     if (parsed && Array.isArray(parsed.games)) {
       repoIndex = parsed;
       renderRepoLibrary();
-      return;
+      return true;
     }
   } catch (e) {
     renderRepoLibrary(true);
   }
+  return false;
+}
+
+function selectScorebookTeamByParams(pSeason, pTeam) {
+  const sSelect = document.getElementById('libFilterSeason');
+  const tHidden = document.getElementById('libFilterTeam');
+  const tSearch = document.getElementById('libFilterTeamSearch');
+  const games = (repoIndex && repoIndex.games) || [];
+  if (!sSelect || !tHidden || games.length === 0) return false;
+
+  const cleanSeason = String(pSeason || '').trim();
+  const cleanTeam = String(pTeam || '').trim();
+  if (!cleanSeason && !cleanTeam) return false;
+
+  const seasons = Array.from(new Set(games.map(g => g.season).filter(Boolean))).sort().reverse();
+  const norm = (str) => String(str || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const matchTeamInList = (target, list) => {
+    if (!target || !list.length) return '';
+    const tLow = target.toLowerCase();
+    let hit = list.find(v => v.toLowerCase() === tLow);
+    if (hit) return hit;
+    const tNorm = norm(target);
+    hit = list.find(v => norm(v) === tNorm);
+    if (hit) return hit;
+    hit = list.find(v => norm(v).includes(tNorm) || tNorm.includes(norm(v)));
+    return hit || '';
+  };
+
+  let targetSeason = '';
+  if (cleanSeason && cleanSeason.toLowerCase() !== 'all' && seasons.includes(cleanSeason)) {
+    targetSeason = cleanSeason;
+  } else if (cleanTeam) {
+    for (const s of seasons) {
+      const sTeams = Array.from(new Set(games.filter(g => g.season === s && g.team).map(g => g.team)));
+      if (matchTeamInList(cleanTeam, sTeams)) { targetSeason = s; break; }
+    }
+    if (!targetSeason && seasons.length > 0) targetSeason = seasons[0];
+  } else if (seasons.length > 0) {
+    targetSeason = seasons[0];
+  }
+
+  if (!targetSeason) return false;
+  sSelect.value = targetSeason;
+  renderRepoLibrary();
+
+  if (cleanTeam) {
+    const sTeams = Array.from(new Set(games.filter(g => g.season === targetSeason && g.team).map(g => g.team)));
+    const matchedTeam = matchTeamInList(cleanTeam, sTeams);
+    if (matchedTeam) {
+      tHidden.value = matchedTeam;
+      if (tSearch) tSearch.value = matchedTeam;
+      const clearBtn = document.getElementById('libFilterTeamClear');
+      if (clearBtn) clearBtn.hidden = false;
+      renderRepoLibrary();
+      return true;
+    }
+  }
+  return false;
 }
 
 function createTeamCombobox({ inputEl, clearEl, listEl, hiddenEl, onSelect }) {
@@ -4634,7 +4692,24 @@ window.addEventListener('DOMContentLoaded', () => {
   inningsStore[2].parsed = emptyScorebookModel();
   loadSeasonFromStorage();
   renderSeasonList();
-  refreshRepoIndex();
+  window.addEventListener('message', (event) => {
+    if (event.origin !== window.location.origin) return;
+    const msg = event.data;
+    if (msg && msg.type === 'sca-select-team') {
+      selectScorebookTeamByParams(msg.season, msg.team);
+    }
+  });
+  refreshRepoIndex(false).then((ok) => {
+    if (ok) {
+      const urlP = new URLSearchParams(window.location.search);
+      const pSeason = urlP.get('season') || '';
+      const pTeam = urlP.get('team') || '';
+      if (pSeason || pTeam) selectScorebookTeamByParams(pSeason, pTeam);
+    }
+    if (window.parent && window.parent !== window) {
+      try { window.parent.postMessage({ type: 'sca-book-ready' }, window.location.origin); } catch {}
+    }
+  });
   fetch('/api/health').then(r => {
     if (r.ok) {
       localServerAvailable = true;
