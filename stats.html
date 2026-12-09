@@ -1684,6 +1684,31 @@ function aggregateSeason(teamName, seasonName, loadedGames) {
     });
   });
 
+  // Classify Win / Loss / Draw / Tie / No Result across matches
+  let wins = 0;
+  let losses = 0;
+  let otherResults = 0;
+  matchRows.forEach(mr => {
+    const res = String(mr.result || '').trim();
+    if (!res) return;
+    if (/\b(abandoned|washout|washed\s+out|no\s+result|cancelled|canceled|bye|draw|drawn|tie|tied)\b/i.test(res)) {
+      otherResults += 1;
+      return;
+    }
+    const wonMatch = res.match(/^(.+?)\s+(?:won|defeated|beat)\b/i);
+    if (wonMatch) {
+      const winner = wonMatch[1].trim();
+      const sOur = Math.max(teamMatchScore(effectiveTeam, winner), teamMatchScore(teamName, winner));
+      const sOpp = mr.opponent ? teamMatchScore(mr.opponent, winner) : 0;
+      if (sOur > sOpp && sOur >= 1) wins += 1;
+      else if (sOpp > sOur && sOpp >= 1) losses += 1;
+      else if (sOur >= 1) wins += 1;
+      else losses += 1;
+    }
+  });
+  const decided = wins + losses;
+  const winPct = decided > 0 ? Math.round((wins / decided) * 100) : null;
+
   const playerList = Object.values(players).map(p => {
     const dismissals = p.batOuts;
     const batAvg = dismissals > 0 ? p.batRuns / dismissals : (p.batRuns > 0 ? p.batRuns : 0);
@@ -1718,6 +1743,10 @@ function aggregateSeason(teamName, seasonName, loadedGames) {
     players: playerList,
     summary: {
       played: matchRows.length,
+      wins,
+      losses,
+      otherResults,
+      winPct,
       teamRunsFor,
       teamRunsAgainst,
       teamWktsTaken,
@@ -1895,8 +1924,13 @@ function renderAll(data) {
   document.getElementById('btnPrintReport').disabled = false;
 
   const s = data.summary;
+  const wlVal = (s.wins + s.losses > 0) ? `${s.wins}W – ${s.losses}L` : '—';
+  const wlSub = s.winPct !== null
+    ? `${s.winPct}% win rate${s.otherResults > 0 ? ` · ${s.otherResults} D/T/NR` : ''}`
+    : (s.otherResults > 0 ? `${s.otherResults} D/T/NR` : 'No decided results');
   document.getElementById('kpiGrid').innerHTML = `
     <div class="kpi-card"><div class="kpi-label">Matches</div><div class="kpi-val">${s.played}</div><div class="kpi-sub">${data.season}</div></div>
+    <div class="kpi-card"><div class="kpi-label">Win / Loss</div><div class="kpi-val">${wlVal}</div><div class="kpi-sub">${wlSub}</div></div>
     <div class="kpi-card"><div class="kpi-label">Runs Scored</div><div class="kpi-val">${s.teamRunsFor}</div><div class="kpi-sub">RR ${s.teamRunRate} rpo</div></div>
     <div class="kpi-card"><div class="kpi-label">Wickets Taken</div><div class="kpi-val">${s.teamWktsTaken}</div><div class="kpi-sub">Econ ${s.teamBowlEcon} rpo</div></div>
     <div class="kpi-card"><div class="kpi-label">Highest Total</div><div class="kpi-val" style="font-size:16px; margin-top:4px;">${s.highestTeamLabel}</div></div>
