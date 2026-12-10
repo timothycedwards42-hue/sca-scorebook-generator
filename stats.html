@@ -1584,32 +1584,107 @@ function aggregateSeason(teamName, seasonName, loadedGames) {
     }
   });
 
+  const COACH_NICKNAME_GROUPS = [
+    ['tom', 'tommy', 'thomas'],
+    ['ben', 'benny', 'benji', 'benjy', 'benjamin'],
+    ['ray', 'raymond'],
+    ['sam', 'sammy', 'samuel'],
+    ['will', 'willy', 'bill', 'billy', 'liam', 'william'],
+    ['matt', 'matty', 'matthew'],
+    ['josh', 'joshua'],
+    ['alex', 'alexander', 'alec'],
+    ['nick', 'nicky', 'nicholas', 'nicolas'],
+    ['dan', 'danny', 'daniel'],
+    ['chris', 'christopher'],
+    ['charlie', 'chas', 'charles'],
+    ['harry', 'harrison', 'henry'],
+    ['ollie', 'oli', 'oliver'],
+    ['lachie', 'lochie', 'lachlan'],
+    ['mitch', 'mitchell'],
+    ['zac', 'zack', 'zach', 'zachary'],
+    ['max', 'maxwell', 'maximilian'],
+    ['ed', 'eddie', 'eddy', 'edward'],
+    ['fred', 'freddie', 'freddy', 'frederick'],
+    ['jim', 'jimmy', 'jamie', 'james'],
+    ['joe', 'joey', 'joseph'],
+    ['mike', 'mikey', 'mick', 'michael'],
+    ['pat', 'paddy', 'patrick'],
+    ['rob', 'robbie', 'bob', 'bobby', 'robert'],
+    ['dave', 'davey', 'david'],
+    ['andy', 'drew', 'andrew'],
+    ['steve', 'stevie', 'steven', 'stephen'],
+    ['tim', 'timmy', 'timothy'],
+    ['toby', 'tobias'],
+    ['theo', 'teddy', 'theodore'],
+    ['seb', 'sebastian'],
+    ['cam', 'cameron'],
+    ['finn', 'fin', 'finlay', 'finley'],
+    ['archie', 'archibald'],
+    ['alfie', 'alfred'],
+    ['jake', 'jacob'],
+    ['jack', 'jackson', 'john'],
+    ['gus', 'angus'],
+    ['hugo', 'hugh'],
+    ['nate', 'nathan', 'nathaniel'],
+    ['gabe', 'gabriel'],
+    ['lukas', 'lucas', 'luke'],
+    ['dom', 'dominic'],
+    ['jon', 'jonny', 'jonathan', 'johnathan']
+  ];
+  const areFirstNamesEquivalent = (f1, f2) => {
+    if (!f1 || !f2) return false;
+    if (f1 === f2) return true;
+    if (f1.length === 1 && f2.startsWith(f1)) return true;
+    if (f2.length === 1 && f1.startsWith(f2)) return true;
+    const shorter = f1.length <= f2.length ? f1 : f2;
+    const longer = f1.length <= f2.length ? f2 : f1;
+    if (shorter.length >= 3 && longer.startsWith(shorter)) return true;
+    return COACH_NICKNAME_GROUPS.some(g => g.includes(f1) && g.includes(f2));
+  };
+  const savedAliasMap = new Map();
+  try {
+    const rawAliases = JSON.parse(localStorage.getItem('cpa_player_aliases') || '{}');
+    if (rawAliases && typeof rawAliases === 'object') {
+      Object.entries(rawAliases).forEach(([k, v]) => {
+        if (k && v) savedAliasMap.set(String(k).trim().replace(/\s+/g, ' ').toLowerCase(), String(v).trim());
+      });
+    }
+  } catch {}
+
   const bestCaseByLower = new Map();
-  const fullNamesByInitialLast = new Map();
+  const fullNamesByLast = new Map();
   squadRawNames.forEach(n => {
-    const low = n.toLowerCase();
+    const aliased = savedAliasMap.get(n.toLowerCase()) || n;
+    const low = aliased.toLowerCase();
     const prev = bestCaseByLower.get(low);
-    // Prefer mixed-case over ALL CAPS / all lowercase
     const isMixed = (s) => s !== s.toUpperCase() && s !== s.toLowerCase();
-    if (!prev || (!isMixed(prev) && isMixed(n))) bestCaseByLower.set(low, n);
+    if (!prev || (!isMixed(prev) && isMixed(aliased))) bestCaseByLower.set(low, aliased);
   });
   bestCaseByLower.forEach(n => {
     const p = parseNameKey(n);
     if (p && !p.isInitial) {
-      const k = `${p.initial}|${p.last}`;
-      if (!fullNamesByInitialLast.has(k)) fullNamesByInitialLast.set(k, new Set());
-      fullNamesByInitialLast.get(k).add(n);
+      if (!fullNamesByLast.has(p.last)) fullNamesByLast.set(p.last, []);
+      fullNamesByLast.get(p.last).push({ name: n, firstLow: p.first.toLowerCase() });
     }
   });
 
   const resolveSeasonPlayerName = (name) => {
     const n = cleanRawName(name);
     if (!n || n === 'Private Player' || /^\d+(?:b|lb|wd|nb)$/i.test(n)) return '';
-    const cased = bestCaseByLower.get(n.toLowerCase()) || n;
+    const aliased = savedAliasMap.get(n.toLowerCase()) || n;
+    const cased = bestCaseByLower.get(aliased.toLowerCase()) || aliased;
     const p = parseNameKey(cased);
-    if (p && p.isInitial) {
-      const matches = fullNamesByInitialLast.get(`${p.initial}|${p.last}`);
-      if (matches && matches.size === 1) return Array.from(matches)[0];
+    if (!p) return cased;
+    const fLow = p.first.toLowerCase();
+    const sameLast = fullNamesByLast.get(p.last) || [];
+    const equiv = sameLast.filter(c => areFirstNamesEquivalent(fLow, c.firstLow));
+    if (equiv.length === 1) return equiv[0].name;
+    if (equiv.length > 1) {
+      // Only merge when every matching full name is mutually equivalent (never merge distinct brothers)
+      const allMutual = equiv.every(a => equiv.every(b => areFirstNamesEquivalent(a.firstLow, b.firstLow)));
+      if (allMutual) {
+        return [...equiv].sort((a, b) => b.name.length - a.name.length)[0].name;
+      }
     }
     return cased;
   };
