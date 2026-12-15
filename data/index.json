@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-14T09:10:28.435Z",
+  "updatedAt": "2026-12-15T14:59:55.844Z",
   "games": [
     {
       "id": "2026-27/bankstown-1st-grade/rd01-vs-gordon-1st-grade-03-10-2026",
@@ -1909,6 +1909,24 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-12-06T22:38:04.963Z"
+    },
+    {
+      "id": "2026-27/blacktown-district-u12-1/rd10-vs-north-shore-u12-cawsey-13-12-2026",
+      "path": "data/seasons/2026-27/blacktown-district-u12-1/rd10-vs-north-shore-u12-cawsey-13-12-2026.json",
+      "season": "2026-27",
+      "team": "Blacktown District U12/1",
+      "opponent": "North Shore U12 Cawsey",
+      "grade": "Cawsey Shield",
+      "club": "Blacktown City & District Cricket Association - Rep Teams",
+      "comp": "",
+      "round": "10",
+      "date": "13/12/2026",
+      "result": "North Shore U12 Cawsey won by 3 wickets",
+      "title": "Rd 10: Blacktown District U12/1 vs North Shore U12 Cawsey (13/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-15T14:52:18.591Z"
     },
     {
       "id": "2026-27/blacktown-district-u13-1/rd01-vs-hornsby-ku-ring-gai-hills-district-u13-1-27-09-2026",
