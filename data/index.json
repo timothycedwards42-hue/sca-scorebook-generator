@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-15T15:39:25.287Z",
+  "updatedAt": "2026-12-15T15:46:13.486Z",
   "games": [
     {
       "id": "2026-27/bankstown-1st-grade/rd01-vs-gordon-1st-grade-03-10-2026",
@@ -631,6 +631,24 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-12-08T21:10:29.915Z"
+    },
+    {
+      "id": "2026-27/bankstown-green-shield/rd01-vs-hawkesbury-green-shield-15-12-2026",
+      "path": "data/seasons/2026-27/bankstown-green-shield/rd01-vs-hawkesbury-green-shield-15-12-2026.json",
+      "season": "2026-27",
+      "team": "Bankstown Green Shield",
+      "opponent": "Hawkesbury Green Shield",
+      "grade": "Kingsgrove Sports AW Green Shield (U16)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "15/12/2026",
+      "result": "Hawkesbury AWG won by 8 wickets",
+      "title": "Rd 1: Bankstown AWG vs Hawkesbury AWG (15/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-15T15:46:10.276Z"
     },
     {
       "id": "2026-27/bankstown-pgs/rd01-vs-hawkesbury-pgs-20-09-2026",
@@ -2649,6 +2667,24 @@
       "savedAt": "2026-11-26T20:59:35.993Z"
     },
     {
+      "id": "2026-27/blacktown-green-shield/rd01-vs-eastern-suburbs-green-shield-15-12-2026",
+      "path": "data/seasons/2026-27/blacktown-green-shield/rd01-vs-eastern-suburbs-green-shield-15-12-2026.json",
+      "season": "2026-27",
+      "team": "Blacktown Green Shield",
+      "opponent": "Eastern Suburbs Green Shield",
+      "grade": "Kingsgrove Sports AW Green Shield (U16)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "15/12/2026",
+      "result": "Blacktown AWG won by 8 wickets (DLS Method)",
+      "title": "Rd 1: Eastern Suburbs AWG vs Blacktown AWG (15/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-15T15:46:10.274Z"
+    },
+    {
       "id": "2026-27/blacktown-pgs/rd01-vs-randwick-petersham-pgs-13-12-2026",
       "path": "data/seasons/2026-27/blacktown-pgs/rd01-vs-randwick-petersham-pgs-13-12-2026.json",
       "season": "2026-27",
@@ -4089,6 +4125,24 @@
       "savedAt": "2026-12-08T21:10:29.920Z"
     },
     {
+      "id": "2026-27/campbelltown-camden-green-shield/rd01-vs-mosman-green-shield-15-12-2026",
+      "path": "data/seasons/2026-27/campbelltown-camden-green-shield/rd01-vs-mosman-green-shield-15-12-2026.json",
+      "season": "2026-27",
+      "team": "Campbelltown Camden Green Shield",
+      "opponent": "Mosman Green Shield",
+      "grade": "Kingsgrove Sports AW Green Shield (U16)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "15/12/2026",
+      "result": "Campbelltown Camden AWG won by 68 runs (DLS Method)",
+      "title": "Rd 1: Mosman AWG vs Campbelltown Camden AWG (15/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-15T15:46:10.281Z"
+    },
+    {
       "id": "2026-27/campbelltown-camden-pgs/rd01-vs-unsw-pgs-13-12-2026",
       "path": "data/seasons/2026-27/campbelltown-camden-pgs/rd01-vs-unsw-pgs-13-12-2026.json",
       "season": "2026-27",
@@ -5439,6 +5493,24 @@
       "savedAt": "2026-12-08T21:10:29.923Z"
     },
     {
+      "id": "2026-27/eastern-suburbs-green-shield/rd01-vs-blacktown-green-shield-15-12-2026",
+      "path": "data/seasons/2026-27/eastern-suburbs-green-shield/rd01-vs-blacktown-green-shield-15-12-2026.json",
+      "season": "2026-27",
+      "team": "Eastern Suburbs Green Shield",
+      "opponent": "Blacktown Green Shield",
+      "grade": "Kingsgrove Sports AW Green Shield (U16)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "15/12/2026",
+      "result": "Blacktown AWG won by 8 wickets (DLS Method)",
+      "title": "Rd 1: Eastern Suburbs AWG vs Blacktown AWG (15/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-15T15:46:10.274Z"
+    },
+    {
       "id": "2026-27/eastern-suburbs-pgs/rd01-vs-st-george-pgs-20-09-2026",
       "path": "data/seasons/2026-27/eastern-suburbs-pgs/rd01-vs-st-george-pgs-20-09-2026.json",
       "season": "2026-27",
@@ -6031,6 +6103,24 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-12-08T21:10:29.900Z"
+    },
+    {
+      "id": "2026-27/fairfield-liverpool-green-shield/rd01-vs-uts-north-sydney-green-shield-15-12-2026",
+      "path": "data/seasons/2026-27/fairfield-liverpool-green-shield/rd01-vs-uts-north-sydney-green-shield-15-12-2026.json",
+      "season": "2026-27",
+      "team": "Fairfield-Liverpool Green Shield",
+      "opponent": "UTS North Sydney Green Shield",
+      "grade": "Kingsgrove Sports AW Green Shield (U16)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "15/12/2026",
+      "result": "Fairfield-Liverpool AWG won by 114 runs (DLS Method)",
+      "title": "Rd 1: Fairfield-Liverpool AWG vs UTS North Sydney AWG (15/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-15T15:46:10.284Z"
     },
     {
       "id": "2026-27/fairfield-liverpool-pgs/rd01-vs-opponent-pgs-13-12-2026",
@@ -7653,6 +7743,24 @@
       "savedAt": "2026-12-08T21:10:29.926Z"
     },
     {
+      "id": "2026-27/gordon-green-shield/rd01-vs-western-suburbs-green-shield-15-12-2026",
+      "path": "data/seasons/2026-27/gordon-green-shield/rd01-vs-western-suburbs-green-shield-15-12-2026.json",
+      "season": "2026-27",
+      "team": "Gordon Green Shield",
+      "opponent": "Western Suburbs Green Shield",
+      "grade": "Kingsgrove Sports AW Green Shield (U16)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "15/12/2026",
+      "result": "Gordon AWG won by 27 runs (DLS Method)",
+      "title": "Rd 1: Gordon AWG vs Western Suburbs AWG (15/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-15T15:46:10.264Z"
+    },
+    {
       "id": "2026-27/gordon-pgs/rd01-vs-sydney-university-pgs-13-12-2026",
       "path": "data/seasons/2026-27/gordon-pgs/rd01-vs-sydney-university-pgs-13-12-2026.json",
       "season": "2026-27",
@@ -8299,6 +8407,24 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-12-08T21:10:29.915Z"
+    },
+    {
+      "id": "2026-27/hawkesbury-green-shield/rd01-vs-bankstown-green-shield-15-12-2026",
+      "path": "data/seasons/2026-27/hawkesbury-green-shield/rd01-vs-bankstown-green-shield-15-12-2026.json",
+      "season": "2026-27",
+      "team": "Hawkesbury Green Shield",
+      "opponent": "Bankstown Green Shield",
+      "grade": "Kingsgrove Sports AW Green Shield (U16)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "15/12/2026",
+      "result": "Hawkesbury AWG won by 8 wickets",
+      "title": "Rd 1: Bankstown AWG vs Hawkesbury AWG (15/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-15T15:46:10.276Z"
     },
     {
       "id": "2026-27/hawkesbury-l-o-1st-grade/rd01-vs-opponent-1st-grade-03-10-2026",
@@ -10803,6 +10929,24 @@
       "savedAt": "2026-12-08T21:10:29.928Z"
     },
     {
+      "id": "2026-27/manly-warringah-green-shield/rd01-vs-northern-district-green-shield-15-12-2026",
+      "path": "data/seasons/2026-27/manly-warringah-green-shield/rd01-vs-northern-district-green-shield-15-12-2026.json",
+      "season": "2026-27",
+      "team": "Manly Warringah Green Shield",
+      "opponent": "Northern District Green Shield",
+      "grade": "Kingsgrove Sports AW Green Shield (U16)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "15/12/2026",
+      "result": "Manly Warringah AWG won by 5 wickets (DLS Method)",
+      "title": "Rd 1: Northern District AWG vs Manly Warringah AWG (15/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-15T15:46:10.279Z"
+    },
+    {
       "id": "2026-27/manly-warringah-pgs/rd01-vs-mosman-pgs-20-09-2026",
       "path": "data/seasons/2026-27/manly-warringah-pgs/rd01-vs-mosman-pgs-20-09-2026.json",
       "season": "2026-27",
@@ -12367,6 +12511,24 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-12-08T21:10:29.930Z"
+    },
+    {
+      "id": "2026-27/mosman-green-shield/rd01-vs-campbelltown-camden-green-shield-15-12-2026",
+      "path": "data/seasons/2026-27/mosman-green-shield/rd01-vs-campbelltown-camden-green-shield-15-12-2026.json",
+      "season": "2026-27",
+      "team": "Mosman Green Shield",
+      "opponent": "Campbelltown Camden Green Shield",
+      "grade": "Kingsgrove Sports AW Green Shield (U16)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "15/12/2026",
+      "result": "Campbelltown Camden AWG won by 68 runs (DLS Method)",
+      "title": "Rd 1: Mosman AWG vs Campbelltown Camden AWG (15/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-15T15:46:10.281Z"
     },
     {
       "id": "2026-27/mosman-pgs/rd01-vs-manly-warringah-pgs-20-09-2026",
@@ -14223,6 +14385,24 @@
       "savedAt": "2026-12-08T21:10:29.902Z"
     },
     {
+      "id": "2026-27/northern-district-green-shield/rd01-vs-manly-warringah-green-shield-15-12-2026",
+      "path": "data/seasons/2026-27/northern-district-green-shield/rd01-vs-manly-warringah-green-shield-15-12-2026.json",
+      "season": "2026-27",
+      "team": "Northern District Green Shield",
+      "opponent": "Manly Warringah Green Shield",
+      "grade": "Kingsgrove Sports AW Green Shield (U16)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "15/12/2026",
+      "result": "Manly Warringah AWG won by 5 wickets (DLS Method)",
+      "title": "Rd 1: Northern District AWG vs Manly Warringah AWG (15/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-15T15:46:10.279Z"
+    },
+    {
       "id": "2026-27/northern-district-pgs/rd01-vs-western-suburbs-pgs-20-09-2026",
       "path": "data/seasons/2026-27/northern-district-pgs/rd01-vs-western-suburbs-pgs-20-09-2026.json",
       "season": "2026-27",
@@ -16059,6 +16239,24 @@
       "savedAt": "2026-12-08T21:10:29.933Z"
     },
     {
+      "id": "2026-27/parramatta-green-shield/rd01-vs-st-george-green-shield-15-12-2026",
+      "path": "data/seasons/2026-27/parramatta-green-shield/rd01-vs-st-george-green-shield-15-12-2026.json",
+      "season": "2026-27",
+      "team": "Parramatta Green Shield",
+      "opponent": "St George Green Shield",
+      "grade": "Kingsgrove Sports AW Green Shield (U16)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "15/12/2026",
+      "result": "Parramatta AWG won by 8 wickets",
+      "title": "Rd 1: St George AWG vs Parramatta AWG (15/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-15T15:46:10.272Z"
+    },
+    {
       "id": "2026-27/parramatta-moore-shield-u14/rd01-vs-opponent-27-09-2026",
       "path": "data/seasons/2026-27/parramatta-moore-shield-u14/rd01-vs-opponent-27-09-2026.json",
       "season": "2026-27",
@@ -17553,6 +17751,24 @@
       "savedAt": "2026-12-08T21:10:29.914Z"
     },
     {
+      "id": "2026-27/penrith-green-shield/rd01-vs-sutherland-green-shield-15-12-2026",
+      "path": "data/seasons/2026-27/penrith-green-shield/rd01-vs-sutherland-green-shield-15-12-2026.json",
+      "season": "2026-27",
+      "team": "Penrith Green Shield",
+      "opponent": "Sutherland Green Shield",
+      "grade": "Kingsgrove Sports AW Green Shield (U16)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "15/12/2026",
+      "result": "Sutherland AWG won by 8 wickets",
+      "title": "Rd 1: Penrith AWG vs Sutherland AWG (15/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-15T15:46:10.269Z"
+    },
+    {
       "id": "2026-27/penrith-pgs/rd01-vs-uts-north-sydney-pgs-13-12-2026",
       "path": "data/seasons/2026-27/penrith-pgs/rd01-vs-uts-north-sydney-pgs-13-12-2026.json",
       "season": "2026-27",
@@ -18307,6 +18523,24 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-12-08T21:10:29.933Z"
+    },
+    {
+      "id": "2026-27/randwick-petersham-green-shield/rd01-vs-sydney-university-green-shield-15-12-2026",
+      "path": "data/seasons/2026-27/randwick-petersham-green-shield/rd01-vs-sydney-university-green-shield-15-12-2026.json",
+      "season": "2026-27",
+      "team": "Randwick Petersham Green Shield",
+      "opponent": "Sydney University Green Shield",
+      "grade": "Kingsgrove Sports AW Green Shield (U16)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "15/12/2026",
+      "result": "Sydney University AWG won by 17 runs (DLS Method)",
+      "title": "Rd 1: Randwick Petersham AWG vs Sydney University AWG (15/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-15T15:46:10.291Z"
     },
     {
       "id": "2026-27/randwick-petersham-pgs/rd01-vs-uts-north-sydney-pgs-20-09-2026",
@@ -20595,6 +20829,24 @@
       "savedAt": "2026-12-08T21:10:29.914Z"
     },
     {
+      "id": "2026-27/st-george-green-shield/rd01-vs-parramatta-green-shield-15-12-2026",
+      "path": "data/seasons/2026-27/st-george-green-shield/rd01-vs-parramatta-green-shield-15-12-2026.json",
+      "season": "2026-27",
+      "team": "St George Green Shield",
+      "opponent": "Parramatta Green Shield",
+      "grade": "Kingsgrove Sports AW Green Shield (U16)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "15/12/2026",
+      "result": "Parramatta AWG won by 8 wickets",
+      "title": "Rd 1: St George AWG vs Parramatta AWG (15/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-15T15:46:10.272Z"
+    },
+    {
       "id": "2026-27/st-george-pgs/rd01-vs-eastern-suburbs-pgs-20-09-2026",
       "path": "data/seasons/2026-27/st-george-pgs/rd01-vs-eastern-suburbs-pgs-20-09-2026.json",
       "season": "2026-27",
@@ -21241,6 +21493,24 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-12-08T21:10:29.923Z"
+    },
+    {
+      "id": "2026-27/sutherland-green-shield/rd01-vs-penrith-green-shield-15-12-2026",
+      "path": "data/seasons/2026-27/sutherland-green-shield/rd01-vs-penrith-green-shield-15-12-2026.json",
+      "season": "2026-27",
+      "team": "Sutherland Green Shield",
+      "opponent": "Penrith Green Shield",
+      "grade": "Kingsgrove Sports AW Green Shield (U16)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "15/12/2026",
+      "result": "Sutherland AWG won by 8 wickets",
+      "title": "Rd 1: Penrith AWG vs Sutherland AWG (15/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-15T15:46:10.269Z"
     },
     {
       "id": "2026-27/sutherland-pgs/rd01-vs-sydney-pgs-13-12-2026",
@@ -21891,6 +22161,24 @@
       "savedAt": "2026-12-08T21:10:29.928Z"
     },
     {
+      "id": "2026-27/sydney-green-shield/rd01-vs-unsw-green-shield-15-12-2026",
+      "path": "data/seasons/2026-27/sydney-green-shield/rd01-vs-unsw-green-shield-15-12-2026.json",
+      "season": "2026-27",
+      "team": "Sydney Green Shield",
+      "opponent": "UNSW Green Shield",
+      "grade": "Kingsgrove Sports AW Green Shield (U16)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "15/12/2026",
+      "result": "Sydney AWG won by 9 wickets (DLS Method)",
+      "title": "Rd 1: UNSW AWG vs Sydney AWG (15/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-15T15:46:10.286Z"
+    },
+    {
       "id": "2026-27/sydney-pgs/rd01-vs-sutherland-pgs-13-12-2026",
       "path": "data/seasons/2026-27/sydney-pgs/rd01-vs-sutherland-pgs-13-12-2026.json",
       "season": "2026-27",
@@ -22537,6 +22825,24 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-12-08T21:10:29.926Z"
+    },
+    {
+      "id": "2026-27/sydney-university-green-shield/rd01-vs-randwick-petersham-green-shield-15-12-2026",
+      "path": "data/seasons/2026-27/sydney-university-green-shield/rd01-vs-randwick-petersham-green-shield-15-12-2026.json",
+      "season": "2026-27",
+      "team": "Sydney University Green Shield",
+      "opponent": "Randwick Petersham Green Shield",
+      "grade": "Kingsgrove Sports AW Green Shield (U16)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "15/12/2026",
+      "result": "Sydney University AWG won by 17 runs (DLS Method)",
+      "title": "Rd 1: Randwick Petersham AWG vs Sydney University AWG (15/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-15T15:46:10.291Z"
     },
     {
       "id": "2026-27/sydney-university-pgs/rd01-vs-gordon-pgs-13-12-2026",
@@ -23277,6 +23583,24 @@
       "savedAt": "2026-12-08T21:10:29.930Z"
     },
     {
+      "id": "2026-27/unsw-green-shield/rd01-vs-sydney-green-shield-15-12-2026",
+      "path": "data/seasons/2026-27/unsw-green-shield/rd01-vs-sydney-green-shield-15-12-2026.json",
+      "season": "2026-27",
+      "team": "UNSW Green Shield",
+      "opponent": "Sydney Green Shield",
+      "grade": "Kingsgrove Sports AW Green Shield (U16)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "15/12/2026",
+      "result": "Sydney AWG won by 9 wickets (DLS Method)",
+      "title": "Rd 1: UNSW AWG vs Sydney AWG (15/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-15T15:46:10.286Z"
+    },
+    {
       "id": "2026-27/unsw-pgs/rd01-vs-gordon-pgs-20-09-2026",
       "path": "data/seasons/2026-27/unsw-pgs/rd01-vs-gordon-pgs-20-09-2026.json",
       "season": "2026-27",
@@ -23887,6 +24211,24 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-12-08T21:10:29.917Z"
+    },
+    {
+      "id": "2026-27/uts-north-sydney-green-shield/rd01-vs-fairfield-liverpool-green-shield-15-12-2026",
+      "path": "data/seasons/2026-27/uts-north-sydney-green-shield/rd01-vs-fairfield-liverpool-green-shield-15-12-2026.json",
+      "season": "2026-27",
+      "team": "UTS North Sydney Green Shield",
+      "opponent": "Fairfield-Liverpool Green Shield",
+      "grade": "Kingsgrove Sports AW Green Shield (U16)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "15/12/2026",
+      "result": "Fairfield-Liverpool AWG won by 114 runs (DLS Method)",
+      "title": "Rd 1: Fairfield-Liverpool AWG vs UTS North Sydney AWG (15/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-15T15:46:10.284Z"
     },
     {
       "id": "2026-27/uts-north-sydney-pgs/rd01-vs-penrith-pgs-13-12-2026",
@@ -24607,6 +24949,24 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-12-08T21:10:29.920Z"
+    },
+    {
+      "id": "2026-27/western-suburbs-green-shield/rd01-vs-gordon-green-shield-15-12-2026",
+      "path": "data/seasons/2026-27/western-suburbs-green-shield/rd01-vs-gordon-green-shield-15-12-2026.json",
+      "season": "2026-27",
+      "team": "Western Suburbs Green Shield",
+      "opponent": "Gordon Green Shield",
+      "grade": "Kingsgrove Sports AW Green Shield (U16)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "15/12/2026",
+      "result": "Gordon AWG won by 27 runs (DLS Method)",
+      "title": "Rd 1: Gordon AWG vs Western Suburbs AWG (15/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-15T15:46:10.264Z"
     },
     {
       "id": "2026-27/western-suburbs-pgs/rd01-vs-mosman-pgs-13-12-2026",
