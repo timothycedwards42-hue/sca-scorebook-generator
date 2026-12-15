@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-15T15:36:31.720Z",
+  "updatedAt": "2026-12-15T15:39:25.287Z",
   "games": [
     {
       "id": "2026-27/bankstown-1st-grade/rd01-vs-gordon-1st-grade-03-10-2026",
@@ -649,6 +649,24 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-12-08T21:17:04.544Z"
+    },
+    {
+      "id": "2026-27/bankstown-pgs/rd02-vs-st-george-pgs-13-12-2026",
+      "path": "data/seasons/2026-27/bankstown-pgs/rd02-vs-st-george-pgs-13-12-2026.json",
+      "season": "2026-27",
+      "team": "Bankstown PGs",
+      "opponent": "St George PGs",
+      "grade": "Kingsgrove Sports Poidevin-Gray Shield",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "2",
+      "date": "13/12/2026",
+      "result": "St George won by 5 wickets (DLS Method)",
+      "title": "Rd 2: Bankstown vs St George (13/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-15T15:39:22.016Z"
     },
     {
       "id": "2026-27/bankstown-pgs/rd02-vs-opponent-pgs-27-09-2026",
@@ -2631,6 +2649,24 @@
       "savedAt": "2026-11-26T20:59:35.993Z"
     },
     {
+      "id": "2026-27/blacktown-pgs/rd01-vs-randwick-petersham-pgs-13-12-2026",
+      "path": "data/seasons/2026-27/blacktown-pgs/rd01-vs-randwick-petersham-pgs-13-12-2026.json",
+      "season": "2026-27",
+      "team": "Blacktown PGs",
+      "opponent": "Randwick Petersham PGs",
+      "grade": "Kingsgrove Sports Poidevin-Gray Shield",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "13/12/2026",
+      "result": "Randwick Petersham won by 105 runs",
+      "title": "Rd 1: Randwick Petersham vs Blacktown PGs (13/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-15T15:39:22.005Z"
+    },
+    {
       "id": "2026-27/blacktown-pgs/rd01-vs-penrith-pgs-20-09-2026",
       "path": "data/seasons/2026-27/blacktown-pgs/rd01-vs-penrith-pgs-20-09-2026.json",
       "season": "2026-27",
@@ -4053,6 +4089,24 @@
       "savedAt": "2026-12-08T21:10:29.920Z"
     },
     {
+      "id": "2026-27/campbelltown-camden-pgs/rd01-vs-unsw-pgs-13-12-2026",
+      "path": "data/seasons/2026-27/campbelltown-camden-pgs/rd01-vs-unsw-pgs-13-12-2026.json",
+      "season": "2026-27",
+      "team": "Campbelltown Camden PGs",
+      "opponent": "UNSW PGs",
+      "grade": "Kingsgrove Sports Poidevin-Gray Shield",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "13/12/2026",
+      "result": "Campbelltown Camden won by 2 wickets (DLS Method)",
+      "title": "Rd 1: UNSW vs Campbelltown Camden (13/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-15T15:39:22.020Z"
+    },
+    {
       "id": "2026-27/campbelltown-camden-pgs/rd01-vs-sydney-pgs-20-09-2026",
       "path": "data/seasons/2026-27/campbelltown-camden-pgs/rd01-vs-sydney-pgs-20-09-2026.json",
       "season": "2026-27",
@@ -5403,6 +5457,24 @@
       "savedAt": "2026-12-08T21:17:04.526Z"
     },
     {
+      "id": "2026-27/eastern-suburbs-pgs/rd02-vs-hawkesbury-pgs-13-12-2026",
+      "path": "data/seasons/2026-27/eastern-suburbs-pgs/rd02-vs-hawkesbury-pgs-13-12-2026.json",
+      "season": "2026-27",
+      "team": "Eastern Suburbs PGs",
+      "opponent": "Hawkesbury PGs",
+      "grade": "Kingsgrove Sports Poidevin-Gray Shield",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "2",
+      "date": "13/12/2026",
+      "result": "Eastern Suburbs won by 162 runs",
+      "title": "Rd 2: Eastern Suburbs vs Hawkesbury (13/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-15T15:39:22.008Z"
+    },
+    {
       "id": "2026-27/eastern-suburbs-pgs/rd02-vs-opponent-pgs-27-09-2026",
       "path": "data/seasons/2026-27/eastern-suburbs-pgs/rd02-vs-opponent-pgs-27-09-2026.json",
       "season": "2026-27",
@@ -5959,6 +6031,24 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-12-08T21:10:29.900Z"
+    },
+    {
+      "id": "2026-27/fairfield-liverpool-pgs/rd01-vs-opponent-pgs-13-12-2026",
+      "path": "data/seasons/2026-27/fairfield-liverpool-pgs/rd01-vs-opponent-pgs-13-12-2026.json",
+      "season": "2026-27",
+      "team": "Fairfield-Liverpool PGs",
+      "opponent": "Opponent PGs",
+      "grade": "Kingsgrove Sports Poidevin-Gray Shield",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "13/12/2026",
+      "result": "ABANDONED",
+      "title": "Rd 1: Fairfield-Liverpool PGs vs Opponent (13/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-15T15:39:22.004Z"
     },
     {
       "id": "2026-27/fairfield-liverpool-pgs/rd01-vs-parramatta-pgs-20-09-2026",
@@ -7563,6 +7653,24 @@
       "savedAt": "2026-12-08T21:10:29.926Z"
     },
     {
+      "id": "2026-27/gordon-pgs/rd01-vs-sydney-university-pgs-13-12-2026",
+      "path": "data/seasons/2026-27/gordon-pgs/rd01-vs-sydney-university-pgs-13-12-2026.json",
+      "season": "2026-27",
+      "team": "Gordon PGs",
+      "opponent": "Sydney University PGs",
+      "grade": "Kingsgrove Sports Poidevin-Gray Shield",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "13/12/2026",
+      "result": "Gordon won by 102 runs (DLS Method)",
+      "title": "Rd 1: Gordon vs Sydney University (13/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-15T15:39:22.018Z"
+    },
+    {
       "id": "2026-27/gordon-pgs/rd01-vs-unsw-pgs-20-09-2026",
       "path": "data/seasons/2026-27/gordon-pgs/rd01-vs-unsw-pgs-20-09-2026.json",
       "season": "2026-27",
@@ -8227,6 +8335,24 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-12-08T21:17:04.544Z"
+    },
+    {
+      "id": "2026-27/hawkesbury-pgs/rd02-vs-eastern-suburbs-pgs-13-12-2026",
+      "path": "data/seasons/2026-27/hawkesbury-pgs/rd02-vs-eastern-suburbs-pgs-13-12-2026.json",
+      "season": "2026-27",
+      "team": "Hawkesbury PGs",
+      "opponent": "Eastern Suburbs PGs",
+      "grade": "Kingsgrove Sports Poidevin-Gray Shield",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "2",
+      "date": "13/12/2026",
+      "result": "Eastern Suburbs won by 162 runs",
+      "title": "Rd 2: Eastern Suburbs vs Hawkesbury (13/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-15T15:39:22.008Z"
     },
     {
       "id": "2026-27/hawkesbury-pgs/rd02-vs-opponent-pgs-27-09-2026",
@@ -10695,6 +10821,24 @@
       "savedAt": "2026-12-08T21:17:04.540Z"
     },
     {
+      "id": "2026-27/manly-warringah-pgs/rd02-vs-parramatta-pgs-13-12-2026",
+      "path": "data/seasons/2026-27/manly-warringah-pgs/rd02-vs-parramatta-pgs-13-12-2026.json",
+      "season": "2026-27",
+      "team": "Manly Warringah PGs",
+      "opponent": "Parramatta PGs",
+      "grade": "Kingsgrove Sports Poidevin-Gray Shield",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "2",
+      "date": "13/12/2026",
+      "result": "ABANDONED",
+      "title": "Rd 2: Parramatta vs Manly Warringah (13/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-15T15:39:22.003Z"
+    },
+    {
       "id": "2026-27/manly-warringah-pgs/rd02-vs-opponent-pgs-27-09-2026",
       "path": "data/seasons/2026-27/manly-warringah-pgs/rd02-vs-opponent-pgs-27-09-2026.json",
       "season": "2026-27",
@@ -12241,6 +12385,24 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-12-08T21:17:04.540Z"
+    },
+    {
+      "id": "2026-27/mosman-pgs/rd02-vs-western-suburbs-pgs-13-12-2026",
+      "path": "data/seasons/2026-27/mosman-pgs/rd02-vs-western-suburbs-pgs-13-12-2026.json",
+      "season": "2026-27",
+      "team": "Mosman PGs",
+      "opponent": "Western Suburbs PGs",
+      "grade": "Kingsgrove Sports Poidevin-Gray Shield",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "2",
+      "date": "13/12/2026",
+      "result": "Mosman won by 113 runs (DLS Method)",
+      "title": "Rd 2: Mosman vs Western Suburbs (13/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-15T15:39:22.000Z"
     },
     {
       "id": "2026-27/mosman-pgs/rd02-vs-opponent-pgs-27-09-2026",
@@ -16095,6 +16257,24 @@
       "savedAt": "2026-12-08T21:17:04.536Z"
     },
     {
+      "id": "2026-27/parramatta-pgs/rd02-vs-manly-warringah-pgs-13-12-2026",
+      "path": "data/seasons/2026-27/parramatta-pgs/rd02-vs-manly-warringah-pgs-13-12-2026.json",
+      "season": "2026-27",
+      "team": "Parramatta PGs",
+      "opponent": "Manly Warringah PGs",
+      "grade": "Kingsgrove Sports Poidevin-Gray Shield",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "2",
+      "date": "13/12/2026",
+      "result": "ABANDONED",
+      "title": "Rd 2: Parramatta vs Manly Warringah (13/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-15T15:39:22.003Z"
+    },
+    {
       "id": "2026-27/parramatta-pgs/rd02-vs-opponent-pgs-27-09-2026",
       "path": "data/seasons/2026-27/parramatta-pgs/rd02-vs-opponent-pgs-27-09-2026.json",
       "season": "2026-27",
@@ -17373,6 +17553,24 @@
       "savedAt": "2026-12-08T21:10:29.914Z"
     },
     {
+      "id": "2026-27/penrith-pgs/rd01-vs-uts-north-sydney-pgs-13-12-2026",
+      "path": "data/seasons/2026-27/penrith-pgs/rd01-vs-uts-north-sydney-pgs-13-12-2026.json",
+      "season": "2026-27",
+      "team": "Penrith PGs",
+      "opponent": "UTS North Sydney PGs",
+      "grade": "Kingsgrove Sports Poidevin-Gray Shield",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "13/12/2026",
+      "result": "Penrith PGs won by 25 runs",
+      "title": "Rd 1: Penrith PGs vs UTS North Sydney PGs (13/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-15T15:39:22.013Z"
+    },
+    {
       "id": "2026-27/penrith-pgs/rd01-vs-blacktown-pgs-20-09-2026",
       "path": "data/seasons/2026-27/penrith-pgs/rd01-vs-blacktown-pgs-20-09-2026.json",
       "season": "2026-27",
@@ -18127,6 +18325,24 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-12-08T21:17:04.531Z"
+    },
+    {
+      "id": "2026-27/randwick-petersham-pgs/rd02-vs-blacktown-pgs-13-12-2026",
+      "path": "data/seasons/2026-27/randwick-petersham-pgs/rd02-vs-blacktown-pgs-13-12-2026.json",
+      "season": "2026-27",
+      "team": "Randwick Petersham PGs",
+      "opponent": "Blacktown PGs",
+      "grade": "Kingsgrove Sports Poidevin-Gray Shield",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "2",
+      "date": "13/12/2026",
+      "result": "Randwick Petersham won by 105 runs",
+      "title": "Rd 2: Randwick Petersham vs Blacktown PGs (13/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-15T15:39:22.005Z"
     },
     {
       "id": "2026-27/randwick-petersham-pgs/rd02-vs-opponent-pgs-27-09-2026",
@@ -20397,6 +20613,24 @@
       "savedAt": "2026-12-08T21:17:04.526Z"
     },
     {
+      "id": "2026-27/st-george-pgs/rd02-vs-bankstown-pgs-13-12-2026",
+      "path": "data/seasons/2026-27/st-george-pgs/rd02-vs-bankstown-pgs-13-12-2026.json",
+      "season": "2026-27",
+      "team": "St George PGs",
+      "opponent": "Bankstown PGs",
+      "grade": "Kingsgrove Sports Poidevin-Gray Shield",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "2",
+      "date": "13/12/2026",
+      "result": "St George won by 5 wickets (DLS Method)",
+      "title": "Rd 2: Bankstown vs St George (13/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-15T15:39:22.016Z"
+    },
+    {
       "id": "2026-27/st-george-pgs/rd02-vs-opponent-pgs-27-09-2026",
       "path": "data/seasons/2026-27/st-george-pgs/rd02-vs-opponent-pgs-27-09-2026.json",
       "season": "2026-27",
@@ -21007,6 +21241,24 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-12-08T21:10:29.923Z"
+    },
+    {
+      "id": "2026-27/sutherland-pgs/rd01-vs-sydney-pgs-13-12-2026",
+      "path": "data/seasons/2026-27/sutherland-pgs/rd01-vs-sydney-pgs-13-12-2026.json",
+      "season": "2026-27",
+      "team": "Sutherland PGs",
+      "opponent": "Sydney PGs",
+      "grade": "Kingsgrove Sports Poidevin-Gray Shield",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "13/12/2026",
+      "result": "Sutherland won by 6 wickets",
+      "title": "Rd 1: Sydney vs Sutherland (13/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-15T15:39:22.010Z"
     },
     {
       "id": "2026-27/sutherland-pgs/rd01-vs-sydney-university-pgs-20-09-2026",
@@ -21639,6 +21891,24 @@
       "savedAt": "2026-12-08T21:10:29.928Z"
     },
     {
+      "id": "2026-27/sydney-pgs/rd01-vs-sutherland-pgs-13-12-2026",
+      "path": "data/seasons/2026-27/sydney-pgs/rd01-vs-sutherland-pgs-13-12-2026.json",
+      "season": "2026-27",
+      "team": "Sydney PGs",
+      "opponent": "Sutherland PGs",
+      "grade": "Kingsgrove Sports Poidevin-Gray Shield",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "13/12/2026",
+      "result": "Sutherland won by 6 wickets",
+      "title": "Rd 1: Sydney vs Sutherland (13/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-15T15:39:22.010Z"
+    },
+    {
       "id": "2026-27/sydney-pgs/rd01-vs-campbelltown-camden-pgs-20-09-2026",
       "path": "data/seasons/2026-27/sydney-pgs/rd01-vs-campbelltown-camden-pgs-20-09-2026.json",
       "season": "2026-27",
@@ -22267,6 +22537,24 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-12-08T21:10:29.926Z"
+    },
+    {
+      "id": "2026-27/sydney-university-pgs/rd01-vs-gordon-pgs-13-12-2026",
+      "path": "data/seasons/2026-27/sydney-university-pgs/rd01-vs-gordon-pgs-13-12-2026.json",
+      "season": "2026-27",
+      "team": "Sydney University PGs",
+      "opponent": "Gordon PGs",
+      "grade": "Kingsgrove Sports Poidevin-Gray Shield",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "13/12/2026",
+      "result": "Gordon won by 102 runs (DLS Method)",
+      "title": "Rd 1: Gordon vs Sydney University (13/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-15T15:39:22.018Z"
     },
     {
       "id": "2026-27/sydney-university-pgs/rd01-vs-sutherland-pgs-20-09-2026",
@@ -23007,6 +23295,24 @@
       "savedAt": "2026-12-08T21:17:04.538Z"
     },
     {
+      "id": "2026-27/unsw-pgs/rd02-vs-campbelltown-camden-pgs-13-12-2026",
+      "path": "data/seasons/2026-27/unsw-pgs/rd02-vs-campbelltown-camden-pgs-13-12-2026.json",
+      "season": "2026-27",
+      "team": "UNSW PGs",
+      "opponent": "Campbelltown Camden PGs",
+      "grade": "Kingsgrove Sports Poidevin-Gray Shield",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "2",
+      "date": "13/12/2026",
+      "result": "Campbelltown Camden won by 2 wickets (DLS Method)",
+      "title": "Rd 2: UNSW vs Campbelltown Camden (13/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-15T15:39:22.020Z"
+    },
+    {
       "id": "2026-27/unsw-pgs/rd02-vs-opponent-pgs-27-09-2026",
       "path": "data/seasons/2026-27/unsw-pgs/rd02-vs-opponent-pgs-27-09-2026.json",
       "season": "2026-27",
@@ -23581,6 +23887,24 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-12-08T21:10:29.917Z"
+    },
+    {
+      "id": "2026-27/uts-north-sydney-pgs/rd01-vs-penrith-pgs-13-12-2026",
+      "path": "data/seasons/2026-27/uts-north-sydney-pgs/rd01-vs-penrith-pgs-13-12-2026.json",
+      "season": "2026-27",
+      "team": "UTS North Sydney PGs",
+      "opponent": "Penrith PGs",
+      "grade": "Kingsgrove Sports Poidevin-Gray Shield",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "13/12/2026",
+      "result": "Penrith PGs won by 25 runs",
+      "title": "Rd 1: Penrith PGs vs UTS North Sydney PGs (13/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-15T15:39:22.013Z"
     },
     {
       "id": "2026-27/uts-north-sydney-pgs/rd01-vs-randwick-petersham-pgs-20-09-2026",
@@ -24283,6 +24607,24 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-12-08T21:10:29.920Z"
+    },
+    {
+      "id": "2026-27/western-suburbs-pgs/rd01-vs-mosman-pgs-13-12-2026",
+      "path": "data/seasons/2026-27/western-suburbs-pgs/rd01-vs-mosman-pgs-13-12-2026.json",
+      "season": "2026-27",
+      "team": "Western Suburbs PGs",
+      "opponent": "Mosman PGs",
+      "grade": "Kingsgrove Sports Poidevin-Gray Shield",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "13/12/2026",
+      "result": "Mosman won by 113 runs (DLS Method)",
+      "title": "Rd 1: Mosman vs Western Suburbs (13/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-15T15:39:22.000Z"
     },
     {
       "id": "2026-27/western-suburbs-pgs/rd01-vs-northern-district-pgs-20-09-2026",
