@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-15T14:59:55.844Z",
+  "updatedAt": "2026-12-15T15:22:42.484Z",
   "games": [
     {
       "id": "2026-27/bankstown-1st-grade/rd01-vs-gordon-1st-grade-03-10-2026",
@@ -37,6 +37,24 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-12-08T20:24:29.247Z"
+    },
+    {
+      "id": "2026-27/bankstown-1st-grade/rd01-vs-randwick-petersham-1st-grade-12-12-2026",
+      "path": "data/seasons/2026-27/bankstown-1st-grade/rd01-vs-randwick-petersham-1st-grade-12-12-2026.json",
+      "season": "2026-27",
+      "team": "Bankstown 1st Grade",
+      "opponent": "Randwick Petersham 1st Grade",
+      "grade": "First Grade (Belvidere Cup)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "12/12/2026",
+      "result": "Bankstown 1st won by 7 wickets",
+      "title": "Rd 1: Randwick Petersham 1st vs Bankstown 1st (12/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-15T15:22:39.124Z"
     },
     {
       "id": "2026-27/bankstown-1st-grade/rd01-vs-eastern-suburbs-1st-grade-19-09-2026",
@@ -1117,6 +1135,24 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-12-08T20:24:29.225Z"
+    },
+    {
+      "id": "2026-27/blacktown-1st-grade/rd01-vs-sydney-1st-grade-12-12-2026",
+      "path": "data/seasons/2026-27/blacktown-1st-grade/rd01-vs-sydney-1st-grade-12-12-2026.json",
+      "season": "2026-27",
+      "team": "Blacktown 1st Grade",
+      "opponent": "Sydney 1st Grade",
+      "grade": "First Grade (Belvidere Cup)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "12/12/2026",
+      "result": "Sydney 1st won by 8 wickets",
+      "title": "Rd 1: Blacktown 1st vs Sydney 1st (12/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-15T15:22:39.132Z"
     },
     {
       "id": "2026-27/blacktown-1st-grade/rd02-vs-mosman-1st-grade-10-10-2026",
@@ -3405,6 +3441,24 @@
       "savedAt": "2026-12-08T20:24:29.229Z"
     },
     {
+      "id": "2026-27/campbelltown-camden-1st-grade/rd01-vs-sutherland-1st-grade-12-12-2026",
+      "path": "data/seasons/2026-27/campbelltown-camden-1st-grade/rd01-vs-sutherland-1st-grade-12-12-2026.json",
+      "season": "2026-27",
+      "team": "Campbelltown Camden 1st Grade",
+      "opponent": "Sutherland 1st Grade",
+      "grade": "First Grade (Belvidere Cup)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "12/12/2026",
+      "result": "Sutherland 1st won by 8 wickets",
+      "title": "Rd 1: Campbelltown Camden 1st vs Sutherland 1st (12/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-15T15:22:39.138Z"
+    },
+    {
       "id": "2026-27/campbelltown-camden-1st-grade/rd01-vs-gordon-1st-grade-19-09-2026",
       "path": "data/seasons/2026-27/campbelltown-camden-1st-grade/rd01-vs-gordon-1st-grade-19-09-2026.json",
       "season": "2026-27",
@@ -4665,6 +4719,24 @@
       "savedAt": "2026-12-08T20:24:29.232Z"
     },
     {
+      "id": "2026-27/eastern-suburbs-1st-grade/rd01-vs-manly-warringah-1st-grade-12-12-2026",
+      "path": "data/seasons/2026-27/eastern-suburbs-1st-grade/rd01-vs-manly-warringah-1st-grade-12-12-2026.json",
+      "season": "2026-27",
+      "team": "Eastern Suburbs 1st Grade",
+      "opponent": "Manly Warringah 1st Grade",
+      "grade": "First Grade (Belvidere Cup)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "12/12/2026",
+      "result": "Manly Warringah 1st won by 5 wickets",
+      "title": "Rd 1: Eastern Suburbs 1st vs Manly Warringah 1st (12/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-15T15:22:39.119Z"
+    },
+    {
       "id": "2026-27/eastern-suburbs-1st-grade/rd01-vs-bankstown-1st-grade-19-09-2026",
       "path": "data/seasons/2026-27/eastern-suburbs-1st-grade/rd01-vs-bankstown-1st-grade-19-09-2026.json",
       "season": "2026-27",
@@ -5257,6 +5329,24 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-12-08T20:24:29.232Z"
+    },
+    {
+      "id": "2026-27/fairfield-liverpool-1st-grade/rd01-vs-gordon-1st-grade-12-12-2026",
+      "path": "data/seasons/2026-27/fairfield-liverpool-1st-grade/rd01-vs-gordon-1st-grade-12-12-2026.json",
+      "season": "2026-27",
+      "team": "Fairfield-Liverpool 1st Grade",
+      "opponent": "Gordon 1st Grade",
+      "grade": "First Grade (Belvidere Cup)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "12/12/2026",
+      "result": "Gordon 1st won by 5 wickets",
+      "title": "Rd 1: Fairfield-Liverpool 1st vs Gordon 1st (12/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-15T15:22:39.130Z"
     },
     {
       "id": "2026-27/fairfield-liverpool-1st-grade/rd02-vs-hawkesbury-1st-grade-10-10-2026",
@@ -6753,6 +6843,24 @@
       "savedAt": "2026-12-08T20:24:29.261Z"
     },
     {
+      "id": "2026-27/gordon-1st-grade/rd01-vs-fairfield-liverpool-1st-grade-12-12-2026",
+      "path": "data/seasons/2026-27/gordon-1st-grade/rd01-vs-fairfield-liverpool-1st-grade-12-12-2026.json",
+      "season": "2026-27",
+      "team": "Gordon 1st Grade",
+      "opponent": "Fairfield-Liverpool 1st Grade",
+      "grade": "First Grade (Belvidere Cup)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "12/12/2026",
+      "result": "Gordon 1st won by 5 wickets",
+      "title": "Rd 1: Fairfield-Liverpool 1st vs Gordon 1st (12/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-15T15:22:39.130Z"
+    },
+    {
       "id": "2026-27/gordon-1st-grade/rd01-vs-campbelltown-camden-1st-grade-19-09-2026",
       "path": "data/seasons/2026-27/gordon-1st-grade/rd01-vs-campbelltown-camden-1st-grade-19-09-2026.json",
       "season": "2026-27",
@@ -7309,6 +7417,24 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-12-08T20:24:29.234Z"
+    },
+    {
+      "id": "2026-27/hawkesbury-1st-grade/rd01-vs-mosman-1st-grade-12-12-2026",
+      "path": "data/seasons/2026-27/hawkesbury-1st-grade/rd01-vs-mosman-1st-grade-12-12-2026.json",
+      "season": "2026-27",
+      "team": "Hawkesbury 1st Grade",
+      "opponent": "Mosman 1st Grade",
+      "grade": "First Grade (Belvidere Cup)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "12/12/2026",
+      "result": "Hawkesbury 1st won by 7 wickets",
+      "title": "Rd 1: Mosman 1st vs Hawkesbury 1st (12/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-15T15:22:39.146Z"
     },
     {
       "id": "2026-27/hawkesbury-1st-grade/rd01-vs-unsw-1st-grade-19-09-2026",
@@ -9759,6 +9885,24 @@
       "savedAt": "2026-12-08T20:24:29.218Z"
     },
     {
+      "id": "2026-27/manly-warringah-1st-grade/rd01-vs-eastern-suburbs-1st-grade-12-12-2026",
+      "path": "data/seasons/2026-27/manly-warringah-1st-grade/rd01-vs-eastern-suburbs-1st-grade-12-12-2026.json",
+      "season": "2026-27",
+      "team": "Manly Warringah 1st Grade",
+      "opponent": "Eastern Suburbs 1st Grade",
+      "grade": "First Grade (Belvidere Cup)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "12/12/2026",
+      "result": "Manly Warringah 1st won by 5 wickets",
+      "title": "Rd 1: Eastern Suburbs 1st vs Manly Warringah 1st (12/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-15T15:22:39.119Z"
+    },
+    {
       "id": "2026-27/manly-warringah-1st-grade/rd01-vs-mosman-1st-grade-19-09-2026",
       "path": "data/seasons/2026-27/manly-warringah-1st-grade/rd01-vs-mosman-1st-grade-19-09-2026.json",
       "season": "2026-27",
@@ -11179,6 +11323,24 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-12-08T20:24:29.237Z"
+    },
+    {
+      "id": "2026-27/mosman-1st-grade/rd01-vs-hawkesbury-1st-grade-12-12-2026",
+      "path": "data/seasons/2026-27/mosman-1st-grade/rd01-vs-hawkesbury-1st-grade-12-12-2026.json",
+      "season": "2026-27",
+      "team": "Mosman 1st Grade",
+      "opponent": "Hawkesbury 1st Grade",
+      "grade": "First Grade (Belvidere Cup)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "12/12/2026",
+      "result": "Hawkesbury 1st won by 7 wickets",
+      "title": "Rd 1: Mosman 1st vs Hawkesbury 1st (12/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-15T15:22:39.146Z"
     },
     {
       "id": "2026-27/mosman-1st-grade/rd01-vs-manly-warringah-1st-grade-19-09-2026",
@@ -13071,6 +13233,24 @@
       "savedAt": "2026-12-08T20:24:29.265Z"
     },
     {
+      "id": "2026-27/northern-district-1st-grade/rd01-vs-unsw-1st-grade-12-12-2026",
+      "path": "data/seasons/2026-27/northern-district-1st-grade/rd01-vs-unsw-1st-grade-12-12-2026.json",
+      "season": "2026-27",
+      "team": "Northern District 1st Grade",
+      "opponent": "UNSW 1st Grade",
+      "grade": "First Grade (Belvidere Cup)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "12/12/2026",
+      "result": "Northern District 1st won by 7 wickets",
+      "title": "Rd 1: UNSW 1st vs Northern District 1st (12/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-15T15:22:39.135Z"
+    },
+    {
       "id": "2026-27/northern-district-1st-grade/rd01-vs-blacktown-t20-1st-grade-19-09-2026",
       "path": "data/seasons/2026-27/northern-district-1st-grade/rd01-vs-blacktown-t20-1st-grade-19-09-2026.json",
       "season": "2026-27",
@@ -14799,6 +14979,24 @@
       "savedAt": "2026-12-08T20:24:29.242Z"
     },
     {
+      "id": "2026-27/parramatta-1st-grade/rd01-vs-penrith-1st-grade-12-12-2026",
+      "path": "data/seasons/2026-27/parramatta-1st-grade/rd01-vs-penrith-1st-grade-12-12-2026.json",
+      "season": "2026-27",
+      "team": "Parramatta 1st Grade",
+      "opponent": "Penrith 1st Grade",
+      "grade": "First Grade (Belvidere Cup)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "12/12/2026",
+      "result": "Parramatta First Grade won by 7 wickets",
+      "title": "Rd 1: Penrith 1st vs Parramatta First Grade (12/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-15T15:22:39.143Z"
+    },
+    {
       "id": "2026-27/parramatta-1st-grade/rd01-vs-western-suburbs-1st-grade-19-09-2026",
       "path": "data/seasons/2026-27/parramatta-1st-grade/rd01-vs-western-suburbs-1st-grade-19-09-2026.json",
       "season": "2026-27",
@@ -16293,6 +16491,24 @@
       "savedAt": "2026-12-08T20:24:29.218Z"
     },
     {
+      "id": "2026-27/penrith-1st-grade/rd01-vs-parramatta-1st-grade-12-12-2026",
+      "path": "data/seasons/2026-27/penrith-1st-grade/rd01-vs-parramatta-1st-grade-12-12-2026.json",
+      "season": "2026-27",
+      "team": "Penrith 1st Grade",
+      "opponent": "Parramatta 1st Grade",
+      "grade": "First Grade (Belvidere Cup)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "12/12/2026",
+      "result": "Parramatta First Grade won by 7 wickets",
+      "title": "Rd 1: Penrith 1st vs Parramatta First Grade (12/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-15T15:22:39.143Z"
+    },
+    {
       "id": "2026-27/penrith-1st-grade/rd02-vs-eastern-suburbs-1st-grade-10-10-2026",
       "path": "data/seasons/2026-27/penrith-1st-grade/rd02-vs-eastern-suburbs-1st-grade-10-10-2026.json",
       "season": "2026-27",
@@ -16867,6 +17083,24 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-12-08T20:24:29.237Z"
+    },
+    {
+      "id": "2026-27/randwick-petersham-1st-grade/rd01-vs-bankstown-1st-grade-12-12-2026",
+      "path": "data/seasons/2026-27/randwick-petersham-1st-grade/rd01-vs-bankstown-1st-grade-12-12-2026.json",
+      "season": "2026-27",
+      "team": "Randwick Petersham 1st Grade",
+      "opponent": "Bankstown 1st Grade",
+      "grade": "First Grade (Belvidere Cup)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "12/12/2026",
+      "result": "Bankstown 1st won by 7 wickets",
+      "title": "Rd 1: Randwick Petersham 1st vs Bankstown 1st (12/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-15T15:22:39.124Z"
     },
     {
       "id": "2026-27/randwick-petersham-1st-grade/rd01-vs-fairfield-liverpool-t20-1st-grade-19-09-2026",
@@ -19101,6 +19335,24 @@
       "savedAt": "2026-12-08T20:24:29.234Z"
     },
     {
+      "id": "2026-27/st-george-1st-grade/rd01-vs-sydney-university-1st-grade-12-12-2026",
+      "path": "data/seasons/2026-27/st-george-1st-grade/rd01-vs-sydney-university-1st-grade-12-12-2026.json",
+      "season": "2026-27",
+      "team": "St George 1st Grade",
+      "opponent": "Sydney University 1st Grade",
+      "grade": "First Grade (Belvidere Cup)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "12/12/2026",
+      "result": "St George 1st won by 8 wickets",
+      "title": "Rd 1: Sydney University 1st vs St George 1st (12/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-15T15:22:39.127Z"
+    },
+    {
       "id": "2026-27/st-george-1st-grade/rd01-vs-sydney-1st-grade-19-09-2026",
       "path": "data/seasons/2026-27/st-george-1st-grade/rd01-vs-sydney-1st-grade-19-09-2026.json",
       "season": "2026-27",
@@ -19731,6 +19983,24 @@
       "savedAt": "2026-12-08T20:24:29.239Z"
     },
     {
+      "id": "2026-27/sutherland-1st-grade/rd01-vs-campbelltown-camden-1st-grade-12-12-2026",
+      "path": "data/seasons/2026-27/sutherland-1st-grade/rd01-vs-campbelltown-camden-1st-grade-12-12-2026.json",
+      "season": "2026-27",
+      "team": "Sutherland 1st Grade",
+      "opponent": "Campbelltown Camden 1st Grade",
+      "grade": "First Grade (Belvidere Cup)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "12/12/2026",
+      "result": "Sutherland 1st won by 8 wickets",
+      "title": "Rd 1: Campbelltown Camden 1st vs Sutherland 1st (12/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-15T15:22:39.138Z"
+    },
+    {
       "id": "2026-27/sutherland-1st-grade/rd01-vs-eastern-suburbs-1st-grade-19-09-2026",
       "path": "data/seasons/2026-27/sutherland-1st-grade/rd01-vs-eastern-suburbs-1st-grade-19-09-2026.json",
       "season": "2026-27",
@@ -20287,6 +20557,24 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-12-08T20:24:29.239Z"
+    },
+    {
+      "id": "2026-27/sydney-1st-grade/rd01-vs-blacktown-1st-grade-12-12-2026",
+      "path": "data/seasons/2026-27/sydney-1st-grade/rd01-vs-blacktown-1st-grade-12-12-2026.json",
+      "season": "2026-27",
+      "team": "Sydney 1st Grade",
+      "opponent": "Blacktown 1st Grade",
+      "grade": "First Grade (Belvidere Cup)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "12/12/2026",
+      "result": "Sydney 1st won by 8 wickets",
+      "title": "Rd 1: Blacktown 1st vs Sydney 1st (12/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-15T15:22:39.132Z"
     },
     {
       "id": "2026-27/sydney-1st-grade/rd01-vs-st-george-1st-grade-19-09-2026",
@@ -20863,6 +21151,24 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-12-08T20:24:29.229Z"
+    },
+    {
+      "id": "2026-27/sydney-university-1st-grade/rd01-vs-st-george-1st-grade-12-12-2026",
+      "path": "data/seasons/2026-27/sydney-university-1st-grade/rd01-vs-st-george-1st-grade-12-12-2026.json",
+      "season": "2026-27",
+      "team": "Sydney University 1st Grade",
+      "opponent": "St George 1st Grade",
+      "grade": "First Grade (Belvidere Cup)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "12/12/2026",
+      "result": "St George 1st won by 8 wickets",
+      "title": "Rd 1: Sydney University 1st vs St George 1st (12/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-15T15:22:39.127Z"
     },
     {
       "id": "2026-27/sydney-university-1st-grade/rd01-vs-hawkesbury-1st-grade-19-09-2026",
@@ -21585,6 +21891,24 @@
       "savedAt": "2026-12-08T20:24:29.225Z"
     },
     {
+      "id": "2026-27/unsw-1st-grade/rd01-vs-northern-district-1st-grade-12-12-2026",
+      "path": "data/seasons/2026-27/unsw-1st-grade/rd01-vs-northern-district-1st-grade-12-12-2026.json",
+      "season": "2026-27",
+      "team": "UNSW 1st Grade",
+      "opponent": "Northern District 1st Grade",
+      "grade": "First Grade (Belvidere Cup)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "12/12/2026",
+      "result": "Northern District 1st won by 7 wickets",
+      "title": "Rd 1: UNSW 1st vs Northern District 1st (12/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-15T15:22:39.135Z"
+    },
+    {
       "id": "2026-27/unsw-1st-grade/rd01-vs-hawkesbury-1st-grade-19-09-2026",
       "path": "data/seasons/2026-27/unsw-1st-grade/rd01-vs-hawkesbury-1st-grade-19-09-2026.json",
       "season": "2026-27",
@@ -22141,6 +22465,24 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-12-08T20:24:29.242Z"
+    },
+    {
+      "id": "2026-27/uts-north-sydney-1st-grade/rd01-vs-western-suburbs-1st-grade-12-12-2026",
+      "path": "data/seasons/2026-27/uts-north-sydney-1st-grade/rd01-vs-western-suburbs-1st-grade-12-12-2026.json",
+      "season": "2026-27",
+      "team": "UTS North Sydney 1st Grade",
+      "opponent": "Western Suburbs 1st Grade",
+      "grade": "First Grade (Belvidere Cup)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "12/12/2026",
+      "result": "UTS North Sydney 1st won by 6 wickets",
+      "title": "Rd 1: Western Suburbs 1st vs UTS North Sydney 1st (12/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-15T15:22:39.140Z"
     },
     {
       "id": "2026-27/uts-north-sydney-1st-grade/rd02-vs-campbelltown-camden-1st-grade-10-10-2026",
@@ -22753,6 +23095,24 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-12-08T20:24:29.261Z"
+    },
+    {
+      "id": "2026-27/western-suburbs-1st-grade/rd01-vs-uts-north-sydney-1st-grade-12-12-2026",
+      "path": "data/seasons/2026-27/western-suburbs-1st-grade/rd01-vs-uts-north-sydney-1st-grade-12-12-2026.json",
+      "season": "2026-27",
+      "team": "Western Suburbs 1st Grade",
+      "opponent": "UTS North Sydney 1st Grade",
+      "grade": "First Grade (Belvidere Cup)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "12/12/2026",
+      "result": "UTS North Sydney 1st won by 6 wickets",
+      "title": "Rd 1: Western Suburbs 1st vs UTS North Sydney 1st (12/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-15T15:22:39.140Z"
     },
     {
       "id": "2026-27/western-suburbs-1st-grade/rd01-vs-uts-north-sydney-t20-1st-grade-19-09-2026",
