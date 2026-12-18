@@ -301,18 +301,30 @@ async function scrapeMatchPage(matchPage, matchId) {
   await matchPage.locator('table[aria-label="Batting players"]').first().waitFor({ state: 'visible', timeout: 25000 }).catch(() => {});
   await matchPage.waitForTimeout(1000);
 
-  // Extract match summary info (result / venue) from page header text
+  // Extract match summary info (result / venue / toss / startTime) from page header text
   const headerInfo = await matchPage.evaluate(() => {
     const bodyText = document.body ? document.body.innerText : '';
     const lines = bodyText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
     let result = '';
-    for (const l of lines.slice(0, 35)) {
-      if (/\b(won by|tied|draw|abandoned|no result|washout)\b/i.test(l) && l.length < 120) {
+    let venue = '';
+    let toss = '';
+    let startTime = '';
+    for (const l of lines.slice(0, 45)) {
+      if (!result && /\b(won by|tied|draw|abandoned|no result|washout)\b/i.test(l) && l.length < 120) {
         result = l;
-        break;
+      }
+      if (!toss && /\bwon the toss\b/i.test(l) && l.length < 140) {
+        toss = l.replace(/\s+/g, ' ').trim();
+      }
+      if (!startTime) {
+        const tm = l.match(/\b(\d{1,2}:\d{2}\s*(?:AM|PM))\b/i);
+        if (tm) startTime = tm[1].toUpperCase();
+      }
+      if (!venue && /\b(oval|park|reserve|ground|field|stadium|complex|college|school)\b/i.test(l) && !/won by|toss|round/i.test(l) && l.length < 90) {
+        venue = l;
       }
     }
-    return { result };
+    return { result, venue, toss, startTime };
   });
 
   const extractCurrentScorecard = async () => {
@@ -499,6 +511,9 @@ async function scrapeMatchPage(matchPage, matchId) {
     matchId,
     url: `${baseUrl}?tab=scorecard`,
     result: headerInfo.result || '',
+    venue: headerInfo.venue || '',
+    toss: headerInfo.toss || '',
+    startTime: headerInfo.startTime || '',
     innings
   };
 }

@@ -792,6 +792,18 @@
     </div>
     <div class="field-row">
       <div class="field-group">
+        <label for="metaStartTime">Start Time (Est. Crease Times)</label>
+        <input type="text" id="metaStartTime" value="" placeholder="Auto (8:30 / 10:00)">
+      </div>
+      <div class="field-group" style="justify-content:flex-end;">
+        <label style="display:flex; align-items:center; gap:6px; cursor:pointer; text-transform:none; letter-spacing:0; font-size:0.74rem; color:#e2e8f0; margin-top:14px;">
+          <input type="checkbox" id="metaEstTimes" checked style="width:auto; accent-color:#38bdf8;">
+          Estimate Time In / Out / Mins
+        </label>
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field-group">
         <label for="libSeason">Save Season Folder</label>
         <input type="text" id="libSeason" value="" placeholder="e.g. 2026-27">
       </div>
@@ -1421,6 +1433,8 @@ function saveSharedMeta() {
   sharedMeta.date = document.getElementById('metaDate').value;
   sharedMeta.result = document.getElementById('metaResult').value;
   sharedMeta.scorers = document.getElementById('metaScorers').value;
+  sharedMeta.startTime = document.getElementById('metaStartTime')?.value || '';
+  sharedMeta.estTimes = document.getElementById('metaEstTimes') ? document.getElementById('metaEstTimes').checked : true;
 }
 
 function saveCurrentInputs() {
@@ -2610,14 +2624,14 @@ function formatBatterEvents(events, mode) {
     return events.filter(r => r === 'W' || r > 0).join(' ');
   }
   if (mode === 'individual') {
-    return events.map(r => (r === 'W' ? 'W' : (r > 0 ? String(r) : '.'))).join(' ');
+    return events.map(r => (r === 'W' ? 'W' : (r > 0 ? String(r) : '•'))).join(' ');
   }
   const tokens = [];
   let streak = 0;
   events.forEach(r => {
     if (r === 'W' || r > 0) {
       if (streak > 0) {
-        tokens.push(streak > 1 ? `${streak}d` : '.');
+        tokens.push(streak > 1 ? `${streak}d` : '•');
         streak = 0;
       }
       tokens.push(String(r));
@@ -2626,7 +2640,7 @@ function formatBatterEvents(events, mode) {
     }
   });
   if (streak > 0) {
-    tokens.push(streak > 1 ? `${streak}d` : '.');
+    tokens.push(streak > 1 ? `${streak}d` : '•');
   }
   return tokens.join(' ');
 }
@@ -2812,6 +2826,98 @@ function renderScorebookTo(svg, st, meta) {
   addText(752, 120, 'BOWLER', { size: 6.5, bold: true, anchor: 'middle' });
   addText(812, 120, 'TOTALS', { size: 6.5, bold: true, anchor: 'middle' });
 
+  const parseClockMins = (raw, fallbackMins) => {
+    const s = String(raw || '').trim();
+    if (!s) return fallbackMins;
+    const m = s.match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm)?$/i);
+    if (!m) return fallbackMins;
+    let hh = parseInt(m[1], 10);
+    const mm = parseInt(m[2] || '0', 10);
+    const ap = (m[3] || '').toLowerCase();
+    if (ap === 'pm' && hh < 12) hh += 12;
+    if (ap === 'am' && hh === 12) hh = 0;
+    return hh * 60 + mm;
+  };
+  const fmtClock = (totalMins) => {
+    const m = Math.round(totalMins) % (24 * 60);
+    const h24 = Math.floor(m / 60);
+    const mm = m % 60;
+    const h12 = h24 % 12 === 0 ? 12 : (h24 % 12);
+    return `${h12}:${String(mm).padStart(2, '0')}`;
+  };
+  const normBatName = (s) => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  const estimateInningsTiming = () => {
+    const estEnabled = m.estTimes !== undefined ? Boolean(m.estTimes) : true;
+    if (!estEnabled || !data || !Array.isArray(data.deliveries) || data.deliveries.length === 0) return null;
+    const ov1 = Number(inningsStore[1]?.parsed?.totalOvers || 0);
+    const ov2 = Number(inningsStore[2]?.parsed?.totalOvers || 0);
+    const curOv = Number(data.totalOvers || 0);
+    const maxOv = Math.max(ov1, ov2, curOv);
+    const isT20 = maxOv <= 22;
+    const is40 = maxOv > 22 && maxOv <= 45;
+    // Timing rules: 20-over = 2.5h (70m/inn + 10m break); 40-over = 6h (155m/inn + 40m break + 2x5m drinks); 50-over = 7h (185m/inn + 40m break + 2x5m drinks)
+    const schedOvers = isT20 ? 20 : (is40 ? 40 : 50);
+    const minsPerOver = isT20 ? 3.5 : (is40 ? 3.875 : 3.7);
+    const breakMins = isT20 ? 10 : 40;
+    const drinksBreakMins = isT20 ? 0 : 5;
+    const defaultStart = isT20 ? (8 * 60 + 30) : (10 * 60);
+    const matchStart = parseClockMins(m.startTime, defaultStart);
+    const isInn2 = (st && inningsStore[2] && st === inningsStore[2]);
+    const inn1Dur = ov1 > 0 ? Math.max(15, ov1 * minsPerOver + (ov1 >= schedOvers * 0.5 ? drinksBreakMins : 0)) : (schedOvers * minsPerOver);
+    const innStart = isInn2 ? (matchStart + inn1Dur + breakMins) : matchStart;
+    const delivs = data.deliveries;
+    const totalD = delivs.length;
+    const curDur = Math.max(10, (curOv || (totalD / 6)) * minsPerOver);
+    const hasDrinks = !isT20 && curOv >= schedOvers * 0.5;
+    const drinksAtIdx = hasDrinks ? Math.floor(totalD * 0.5) : -1;
+    const timeAtIdx = (idx) => {
+      const clamped = Math.max(0, Math.min(totalD, idx));
+      const frac = totalD > 0 ? (clamped / totalD) : 0;
+      const extraDrinks = (hasDrinks && clamped >= drinksAtIdx) ? drinksBreakMins : 0;
+      return innStart + frac * curDur + extraDrinks;
+    };
+    const firstIdxByBat = new Map();
+    const lastIdxByBat = new Map();
+    const wicketIdxByBat = new Map();
+    const milestoneMins = {};
+    let runningTotal = 0;
+    delivs.forEach((d, idx) => {
+      const bn = normBatName(d.batter);
+      if (bn) {
+        if (!firstIdxByBat.has(bn)) firstIdxByBat.set(bn, idx);
+        lastIdxByBat.set(bn, idx + 1);
+        if (d.isWicket) wicketIdxByBat.set(bn, idx + 1);
+      }
+      runningTotal += (Number(d.batterRuns || 0) + Number(d.extras || 0));
+      [50, 100, 150, 200, 250, 300, 350, 400, 450, 500, 550].forEach(ms => {
+        if (milestoneMins[ms] === undefined && runningTotal >= ms) {
+          milestoneMins[ms] = Math.max(1, Math.round(timeAtIdx(idx + 1) - innStart));
+        }
+      });
+    });
+    const byBatter = new Map();
+    data.batters.forEach((b, bIdx) => {
+      if (b.isDNB) return;
+      const bn = normBatName(b.name);
+      const howLow = (b.howOut || '').trim().toLowerCase();
+      const isNotOut = howLow === '' || howLow === 'not out';
+      let startI = bIdx < 2 ? 0 : (firstIdxByBat.has(bn) ? firstIdxByBat.get(bn) : 0);
+      let endI = wicketIdxByBat.has(bn)
+        ? wicketIdxByBat.get(bn)
+        : (isNotOut && !howLow.includes('retired') ? totalD : (lastIdxByBat.get(bn) ?? Math.min(totalD, startI + Math.max(1, b.balls || 1))));
+      if (endI < startI) endI = startI + 1;
+      const tIn = timeAtIdx(startI);
+      const tOut = timeAtIdx(endI);
+      byBatter.set(bIdx, {
+        timeIn: fmtClock(tIn),
+        timeOut: fmtClock(tOut),
+        mins: Math.max(1, Math.round(tOut - tIn))
+      });
+    });
+    return { byBatter, milestoneMins, innStart, innEnd: timeAtIdx(totalD) };
+  };
+  const timingEst = estimateInningsTiming();
+
   const batRowH = (368 - 132) / 11;
   for (let i = 0; i < 11; i++) {
     const yTop = 132 + i * batRowH;
@@ -2821,7 +2927,11 @@ function renderScorebookTo(svg, st, meta) {
     addLine(146, yBot, 184, yTop, 0.5);
     addRect(174, yTop, 10, 8, { w: 0.5 });
     addText(179, yTop + 4, i + 1, { size: 5, anchor: 'middle' });
-    addLine(310, yMid + 3, 630, yMid + 3, 0.6, '1.2,1.2');
+    // Soft faint solid guide line instead of heavy dotted line so dot balls pop clearly
+    svg.appendChild(svgEl('line', {
+      x1: 310, y1: yMid + 4, x2: 630, y2: yMid + 4,
+      stroke: '#000', 'stroke-opacity': 0.14, 'stroke-width': 0.45
+    }));
 
     if (i < data.batters.length) {
       const b = data.batters[i];
@@ -2829,9 +2939,14 @@ function renderScorebookTo(svg, st, meta) {
       addText(189, yMid, b.name, { size: nameSize, hand: true });
 
       if (!b.isDNB) {
+        const bTime = timingEst?.byBatter?.get(i);
+        if (bTime) {
+          addText(98, yMid, bTime.timeIn, { size: 7.4, hand: true, anchor: 'middle' });
+          addText(130, yMid, bTime.timeOut, { size: 7.4, hand: true, anchor: 'middle' });
+          addText(157, yTop + 6.5, bTime.mins, { size: 7.2, hand: true, anchor: 'middle' });
+        }
+
         const seqStr = formatBatterEvents(b.events, dotMode);
-        const baseFontSize = 8.2;
-        const howOutSize = b.howOut.length > 13 ? 7.0 : 8.8;
         const maxLineW = 308;
 
         addText(168, yBot - 5.5, b.balls, { size: 7.5, hand: true, anchor: 'middle' });
@@ -2841,18 +2956,23 @@ function renderScorebookTo(svg, st, meta) {
             ? el.getComputedTextLength()
             : str.length * sz * 0.48;
 
+        // Dynamic Runs as Scored sizing: bigger (11.5) when space allows, shrinks cleanly only for long innings
         let lastLineEndX = 312;
         let wrappedToSecondLine = false;
         if (seqStr) {
-          const singleEl = addText(312, yMid - 1, seqStr, { size: baseFontSize, hand: true });
-          const singleW = measureEl(singleEl, seqStr, baseFontSize);
+          const singleEl = addText(312, yMid - 0.5, seqStr, { size: 11.5, hand: true });
+          let singleW = measureEl(singleEl, seqStr, 11.5);
 
           if (singleW <= maxLineW) {
             lastLineEndX = 312 + singleW;
+          } else if (singleW <= maxLineW * 1.18) {
+            const fitSingleSize = Math.max(9.6, 11.5 * (maxLineW / singleW));
+            singleEl.setAttribute('font-size', fitSingleSize.toFixed(2));
+            lastLineEndX = 312 + measureEl(singleEl, seqStr, fitSingleSize);
           } else {
             svg.removeChild(singleEl);
             const parts = seqStr.split(' ');
-            const wrapSize = baseFontSize;
+            const wrapSize = parts.length > 70 ? 7.4 : (parts.length > 45 ? 8.4 : 9.4);
             let line1 = '';
             let splitIdx = 0;
 
@@ -2874,8 +2994,8 @@ function renderScorebookTo(svg, st, meta) {
               const l2El = addText(312, yTop + batRowH * 0.74, line2, { size: wrapSize, hand: true });
               let l2W = measureEl(l2El, line2, wrapSize);
               if (l2W > maxLineW) {
-                const shrunk = Math.max(5.0, wrapSize * (maxLineW / l2W));
-                l2El.setAttribute('font-size', shrunk);
+                const shrunk = Math.max(5.2, wrapSize * (maxLineW / l2W));
+                l2El.setAttribute('font-size', shrunk.toFixed(2));
                 l2W = measureEl(l2El, line2, shrunk);
               }
               lastLineEndX = 312 + l2W;
@@ -2898,7 +3018,16 @@ function renderScorebookTo(svg, st, meta) {
             'stroke-linecap': 'round', 'stroke-linejoin': 'round'
           }));
         }
-        addText(673.5, yMid, b.howOut, { size: howOutSize, hand: true, anchor: 'middle' });
+        const rawHowOut = (b.howOut || '').trim();
+        const prettyHowOut = howOutLow === 'retired not out' ? 'Retired Not Out'
+          : (howOutLow === 'retired out' ? 'Retired Out'
+          : (howOutLow === 'not out' ? 'Not Out' : rawHowOut));
+        const initHowOutSize = prettyHowOut.length > 14 ? 8.4 : 9.4;
+        const howOutEl = addText(673.5, yMid, prettyHowOut, { size: initHowOutSize, bold: true, hand: true, anchor: 'middle' });
+        const howOutW = measureEl(howOutEl, prettyHowOut, initHowOutSize);
+        if (howOutW > 73) {
+          howOutEl.setAttribute('font-size', Math.max(6.8, initHowOutSize * (73 / howOutW)).toFixed(2));
+        }
         if (b.bowlerOut) {
           addText(752, yMid, b.bowlerOut, { size: 8.5, hand: true, anchor: 'middle' });
         }
@@ -2955,11 +3084,21 @@ function renderScorebookTo(svg, st, meta) {
     const yMid = yTop + 5.6;
     addLine(532, yTop + 11.2, 592, yTop + 11.2, 0.4);
     addText(537, yMid, mVal, { size: 4.6, anchor: 'middle' });
+    if (timingEst?.milestoneMins?.[mVal] !== undefined) {
+      addText(552, yMid, timingEst.milestoneMins[mVal], { size: 6.5, hand: true, anchor: 'middle' });
+    }
     addText(567, yMid, mVal + 300, { size: 4.6, anchor: 'middle' });
+    if (timingEst?.milestoneMins?.[mVal + 300] !== undefined) {
+      addText(582, yMid, timingEst.milestoneMins[mVal + 300], { size: 6.5, hand: true, anchor: 'middle' });
+    }
   });
   addText(537, 442, '300', { size: 4.6, anchor: 'middle' });
-  addText(577, 437, 'TOTAL OVERS', { size: 3.8, bold: true, anchor: 'middle' });
-  addText(577, 444.5, data.totalOvers > 0 ? data.totalOvers : '', { size: 8.5, hand: true, anchor: 'middle' });
+  if (timingEst?.milestoneMins?.[300] !== undefined) {
+    addText(552, 442, timingEst.milestoneMins[300], { size: 6.5, hand: true, anchor: 'middle' });
+  }
+  addText(577, 435.5, 'TOTAL', { size: 3.4, bold: true, anchor: 'middle' });
+  addText(577, 439.2, 'OVERS', { size: 3.4, bold: true, anchor: 'middle' });
+  addText(577, 445.5, data.totalOvers > 0 ? data.totalOvers : '', { size: 7.8, hand: true, anchor: 'middle' });
 
   addRect(592, 368, 240, 82, { w: 1.0 });
   addLine(722, 368, 722, 450, 0.8);
@@ -4684,9 +4823,10 @@ window.addEventListener('DOMContentLoaded', () => {
     renderScorebook();
   });
 
-  ['metaComp', 'metaClub', 'metaGrade', 'metaVenue', 'metaToss', 'metaRound', 'metaDate', 'metaResult', 'metaScorers'].forEach(id => {
-    document.getElementById(id).addEventListener('input', () => { saveSharedMeta(); renderScorebook(); });
+  ['metaComp', 'metaClub', 'metaGrade', 'metaVenue', 'metaToss', 'metaRound', 'metaDate', 'metaResult', 'metaScorers', 'metaStartTime'].forEach(id => {
+    document.getElementById(id)?.addEventListener('input', () => { saveSharedMeta(); renderScorebook(); });
   });
+  document.getElementById('metaEstTimes')?.addEventListener('change', () => { saveSharedMeta(); renderScorebook(); });
 
   inningsStore[1].parsed = emptyScorebookModel();
   inningsStore[2].parsed = emptyScorebookModel();
