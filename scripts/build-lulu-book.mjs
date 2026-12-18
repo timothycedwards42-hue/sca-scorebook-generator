@@ -469,27 +469,6 @@ function buildJuniorCoverHtml({ team, season, club, grade, games, showGuides }) 
 
       <!-- Bright Playful Vector Cricket Scene (100% solid print-safe fills, zero transparency) -->
       <svg class="front-scene" viewBox="0 0 1182 852" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <!-- Sunny rays top-right (clear of Season pill) -->
-        <circle cx="945" cy="178" r="96" fill="#38bdf8" />
-        <circle cx="945" cy="178" r="66" fill="#fde047" />
-        <circle cx="945" cy="178" r="45" fill="#fef08a" />
-
-        <!-- Playful soft clouds -->
-        <g fill="#e0f2fe">
-          <ellipse cx="640" cy="150" rx="56" ry="20" />
-          <ellipse cx="674" cy="140" rx="38" ry="18" />
-          <ellipse cx="614" cy="146" rx="30" ry="15" />
-          <ellipse cx="430" cy="210" rx="44" ry="15" />
-          <ellipse cx="456" cy="202" rx="28" ry="13" />
-        </g>
-
-        <!-- Playful golden stars & dots -->
-        <polygon points="780,220 785,232 798,233 788,242 791,255 780,248 769,255 772,242 762,233 775,232" fill="#fef08a" />
-        <polygon points="1085,295 1089,304 1099,305 1091,312 1094,322 1085,316 1076,322 1079,312 1071,305 1081,304" fill="#fde047" />
-        <circle cx="715" cy="288" r="6" fill="#fef08a" />
-        <circle cx="858" cy="186" r="5" fill="#bae6fd" />
-        <circle cx="1055" cy="395" r="7" fill="#fef08a" />
-
         <!-- Lush rolling cricket outfield & bottom turf band -->
         <path d="M0 665 Q300 615 620 650 T1182 620 L1182 852 L0 852 Z" fill="#22c55e" />
         <path d="M0 715 Q380 680 760 708 T1182 690 L1182 852 L0 852 Z" fill="#16a34a" />
