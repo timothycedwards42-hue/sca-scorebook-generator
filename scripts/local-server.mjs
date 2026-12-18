@@ -1109,13 +1109,14 @@ const server = http.createServer(async (req, res) => {
       const body = await readJsonBody(req);
       const season = String(body.season || '').trim();
       const team = String(body.team || '').trim();
+      const theme = String(body.theme || 'auto').trim();
       if (!season || !team) {
         res.writeHead(400, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ ok: false, error: 'Select both a Season and a Team first.' }));
         return;
       }
       const scriptPath = path.join(__dirname, 'build-lulu-book.mjs');
-      const output = execFileSync(process.execPath, [scriptPath, '--season', season, '--team', team], {
+      const output = execFileSync(process.execPath, [scriptPath, '--season', season, '--team', team, '--theme', theme], {
         cwd: repoRoot,
         encoding: 'utf8',
         timeout: 180000

@@ -18,7 +18,7 @@ const __dirname = path.dirname(__filename);
 const repoRoot = path.resolve(__dirname, '..');
 
 function parseArgs(argv) {
-  const args = { season: '', team: '', out: '', subtitle: '', accent: '#1b2a4a' };
+  const args = { season: '', team: '', out: '', subtitle: '', accent: '#1b2a4a', theme: 'auto' };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--season' && argv[i + 1]) args.season = argv[++i];
@@ -26,8 +26,18 @@ function parseArgs(argv) {
     else if (a === '--out' && argv[i + 1]) args.out = argv[++i];
     else if (a === '--subtitle' && argv[i + 1]) args.subtitle = argv[++i];
     else if (a === '--accent' && argv[i + 1]) args.accent = argv[++i];
+    else if (a === '--theme' && argv[i + 1]) args.theme = String(argv[++i]).toLowerCase();
   }
   return args;
+}
+
+function resolveCoverTheme(requested, team, grade) {
+  if (requested === 'junior' || requested === 'heritage') return requested;
+  const hay = `${team || ''} ${grade || ''}`;
+  if (/\b(u\s?[6-9]|u\s?10|u\s?11|under\s?(?:6|7|8|9|10|11)|stage\s*1|blast|master\s*blasters|junior\s*blasters)\b/i.test(hay)) {
+    return 'junior';
+  }
+  return 'heritage';
 }
 
 function slugify(s) {
@@ -92,7 +102,469 @@ function extractTeamSquad(games, teamName) {
   return Array.from(seen.values()).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
 }
 
-function buildCoverHtml({ team, season, club, grade, games, accent, showGuides }) {
+function buildJuniorCoverHtml({ team, season, club, grade, games, showGuides }) {
+  const seasonLabel = formatSeasonLabel(season);
+  const completedCount = games.length;
+  const squad = extractTeamSquad(games, team);
+  const showGrade = Boolean(grade && String(grade).trim().toLowerCase() !== String(team || '').trim().toLowerCase());
+  const topClub = (club && club.trim()) ? club.trim() : 'Junior Cricket Club';
+
+  const rowsHtml = games.map((g, idx) => {
+    const rd = g.match?.round ? `Rd ${g.match.round}` : `Game ${idx + 1}`;
+    const dt = g.match?.date || '';
+    const opp = g.opponent || 'Opponent';
+    const res = g.match?.result || '';
+    return `<tr>
+      <td class="c-rd">${escHtml(rd)}</td>
+      <td class="c-dt">${escHtml(dt)}</td>
+      <td class="c-opp">${escHtml(opp)}</td>
+      <td class="c-res">${escHtml(res)}</td>
+    </tr>`;
+  }).join('\n');
+
+  const pillPalette = [
+    { bg: '#e0f2fe', border: '#7dd3fc', fg: '#0369a1' },
+    { bg: '#dcfce7', border: '#86efac', fg: '#15803d' },
+    { bg: '#fef3c7', border: '#fcd34d', fg: '#b45309' },
+    { bg: '#ede9fe', border: '#c4b5fd', fg: '#6d28d9' },
+    { bg: '#ffe4e6', border: '#fda4af', fg: '#be123c' }
+  ];
+  const squadHtml = squad.length > 0 ? `
+      <div class="squad-box">
+        <div class="squad-header">Our Team Squad · ${squad.length} Player${squad.length === 1 ? '' : 's'}</div>
+        <div class="squad-pills">
+          ${squad.map((name, i) => {
+            const p = pillPalette[i % pillPalette.length];
+            return `<span class="squad-pill" style="background:${p.bg}; border-color:${p.border}; color:${p.fg};">${escHtml(name)}</span>`;
+          }).join('')}
+        </div>
+      </div>` : '';
+
+  const guideOverlayFront = showGuides ? `
+    <div class="guide-bleed"></div>
+    <div class="guide-coil-left"><span>COIL PUNCH ZONE (12.7mm)</span></div>` : '';
+  const guideOverlayBack = showGuides ? `
+    <div class="guide-bleed"></div>
+    <div class="guide-coil-right"><span>COIL PUNCH ZONE (12.7mm)</span></div>` : '';
+
+  return `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  /* Lulu A4 Landscape Coil-Bound 1-page full wrap cover: exact 23.63in x 8.52in (600.2mm x 216.41mm) */
+  @page { size: 23.63in 8.52in; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 23.63in;
+    height: 8.52in;
+    overflow: hidden;
+    font-family: "Avenir Next", "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #0ea5e9;
+  }
+  .cover-spread {
+    display: flex;
+    flex-direction: row;
+    width: 23.63in;
+    height: 8.52in;
+    overflow: hidden;
+  }
+  .cover-half {
+    position: relative;
+    width: 11.815in;
+    height: 8.52in;
+    overflow: hidden;
+  }
+
+  /* BACK COVER (left half; coil along center/RIGHT edge -> 23mm right safe padding) */
+  .back {
+    background: #f5fbff;
+    color: #0f2942;
+    padding: 14mm 23mm 14mm 16mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .back-stripe-green {
+    position: absolute;
+    right: 14mm;
+    top: 0;
+    bottom: 0;
+    width: 2.6mm;
+    background: #16a34a;
+  }
+  .back-stripe-gold {
+    position: absolute;
+    right: 17.2mm;
+    top: 0;
+    bottom: 0;
+    width: 1.2mm;
+    background: #f59e0b;
+  }
+  .back-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-bottom: 0.8mm solid #38bdf8;
+    padding-bottom: 2.8mm;
+    margin-bottom: 4mm;
+  }
+  .back h2 {
+    margin: 0 0 1mm 0;
+    font-size: 16.5pt;
+    font-weight: 800;
+    color: #0369a1;
+    letter-spacing: -0.2px;
+  }
+  .back .sub {
+    margin: 0;
+    font-size: 8.8pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.9px;
+    color: #16a34a;
+  }
+  .back-pill {
+    font-size: 8.5pt;
+    font-weight: 800;
+    padding: 1.4mm 3.8mm;
+    border-radius: 999px;
+    background: #fef3c7;
+    border: 0.4mm solid #f59e0b;
+    color: #b45309;
+    white-space: nowrap;
+  }
+  table.summary {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 8.4pt;
+    border-radius: 2.2mm;
+    overflow: hidden;
+    border: 0.35mm solid #bae6fd;
+  }
+  table.summary th {
+    text-align: left;
+    background: #0284c7;
+    color: #ffffff;
+    border-bottom: 0.7mm solid #f59e0b;
+    padding: 2mm 2.8mm;
+    font-size: 7.5pt;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+  }
+  table.summary td {
+    padding: 1.75mm 2.8mm;
+    border-bottom: 0.25mm solid #dbeafe;
+    background: #ffffff;
+    vertical-align: top;
+  }
+  table.summary tr:nth-child(even) td { background: #f0f9ff; }
+  table.summary tr:last-child td { border-bottom: none; }
+  .c-rd { width: 11%; font-weight: 800; color: #0284c7; white-space: nowrap; }
+  .c-dt { width: 15%; white-space: nowrap; color: #475569; }
+  .c-opp { width: 37%; font-weight: 700; color: #0f2942; }
+  .c-res { width: 37%; color: #1e3a5f; font-weight: 500; }
+
+  .squad-box {
+    margin-top: 4.5mm;
+    background: #ffffff;
+    border: 0.4mm solid #bae6fd;
+    border-left: 1.8mm solid #16a34a;
+    border-radius: 2.5mm;
+    padding: 3mm 4mm;
+  }
+  .squad-header {
+    font-size: 7.8pt;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #15803d;
+    margin-bottom: 2.2mm;
+  }
+  .squad-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.8mm 2.2mm;
+  }
+  .squad-pill {
+    display: inline-block;
+    padding: 1mm 3.2mm;
+    border-radius: 999px;
+    border: 0.35mm solid #7dd3fc;
+    font-size: 8.4pt;
+    font-weight: 700;
+  }
+
+  .back-footer {
+    font-size: 8pt;
+    font-weight: 600;
+    color: #64748b;
+    display: flex;
+    justify-content: space-between;
+    border-top: 0.35mm solid #cbd5e1;
+    padding-top: 2.5mm;
+    margin-top: 3mm;
+  }
+
+  /* FRONT COVER (right half; coil along center/LEFT edge -> 24mm left safe padding) */
+  .front {
+    background: linear-gradient(155deg, #0284c7 0%, #0ea5e9 46%, #38bdf8 78%, #7dd3fc 100%);
+    color: #ffffff;
+    padding: 15mm 16mm 14mm 25mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  /* Bright playful turf hills & sunbeams (solid print-safe vector SVG) */
+  .front-scene {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .front-stripe-gold {
+    position: absolute;
+    left: 14.5mm;
+    top: 0;
+    bottom: 0;
+    width: 2.6mm;
+    background: #fbbf24;
+    z-index: 3;
+  }
+  .front-stripe-green {
+    position: absolute;
+    left: 17.7mm;
+    top: 0;
+    bottom: 0;
+    width: 1.2mm;
+    background: #22c55e;
+    z-index: 3;
+  }
+  .front-top {
+    position: relative;
+    z-index: 4;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .club-pill {
+    font-size: 9pt;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: #0f2942;
+    background: #fef3c7;
+    border: 0.45mm solid #f59e0b;
+    padding: 1.8mm 4.6mm;
+    border-radius: 999px;
+  }
+  .season-pill {
+    font-size: 9.8pt;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    padding: 1.8mm 4.8mm;
+    border-radius: 999px;
+    background: #0f2942;
+    border: 0.45mm solid #fbbf24;
+    color: #fde68a;
+  }
+  .front-center {
+    position: relative;
+    z-index: 4;
+    margin: auto 0;
+    padding: 4mm 0 10mm 0;
+    max-width: 158mm;
+  }
+  .kicker-badge {
+    display: inline-block;
+    font-size: 9.2pt;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #ffffff;
+    background: #16a34a;
+    border: 0.45mm solid #bbf7d0;
+    padding: 1.4mm 4mm;
+    border-radius: 999px;
+    margin-bottom: 4.5mm;
+  }
+  .team-title {
+    font-size: 42pt;
+    font-weight: 900;
+    line-height: 1.04;
+    margin: 0 0 4.5mm 0;
+    color: #ffffff;
+    letter-spacing: -0.6px;
+    text-shadow: 0 1.2mm 0 #0369a1;
+  }
+  .grade-sub {
+    display: inline-block;
+    font-size: 13.5pt;
+    font-weight: 800;
+    color: #0f2942;
+    background: #fde047;
+    padding: 1.6mm 4.5mm;
+    border-radius: 2.2mm;
+    margin: 0 0 3.5mm 0;
+  }
+  .club-sub {
+    font-size: 11.5pt;
+    font-weight: 700;
+    color: #f0f9ff;
+    margin: 0;
+  }
+  .front-bottom {
+    position: relative;
+    z-index: 4;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 3.5mm;
+    font-size: 10pt;
+    font-weight: 700;
+    color: #ecfdf5;
+  }
+  .front-bottom strong { color: #fef08a; font-weight: 900; }
+</style>
+</head>
+<body>
+  <div class="cover-spread">
+    <div class="cover-half back">
+      <div class="back-stripe-green"></div>
+      <div class="back-stripe-gold"></div>
+      <div>
+        <div class="back-header">
+          <div>
+            <h2>${escHtml(team)} — ${escHtml(seasonLabel)} Schedule</h2>
+            <p class="sub">${escHtml(club || (showGrade ? grade : 'Season Match Summary'))}</p>
+          </div>
+          <span class="back-pill">${completedCount} Match${completedCount === 1 ? '' : 'es'}</span>
+        </div>
+        <table class="summary">
+          <thead>
+            <tr><th>Round</th><th>Date</th><th>Opponent</th><th>Result</th></tr>
+          </thead>
+          <tbody>
+            ${rowsHtml}
+          </tbody>
+        </table>
+        ${squadHtml}
+      </div>
+      <div class="back-footer">
+        <span>${escHtml(club || team)}</span>
+        <span>${escHtml(team)} · Season ${escHtml(seasonLabel)}</span>
+      </div>
+      ${guideOverlayBack}
+    </div>
+
+    <div class="cover-half front">
+      <div class="front-stripe-gold"></div>
+      <div class="front-stripe-green"></div>
+
+      <!-- Bright Playful Vector Cricket Scene (100% solid print-safe fills, zero transparency) -->
+      <svg class="front-scene" viewBox="0 0 1182 852" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <!-- Sunny rays top-right (clear of Season pill) -->
+        <circle cx="945" cy="178" r="96" fill="#38bdf8" />
+        <circle cx="945" cy="178" r="66" fill="#fde047" />
+        <circle cx="945" cy="178" r="45" fill="#fef08a" />
+
+        <!-- Playful soft clouds -->
+        <g fill="#e0f2fe">
+          <ellipse cx="640" cy="150" rx="56" ry="20" />
+          <ellipse cx="674" cy="140" rx="38" ry="18" />
+          <ellipse cx="614" cy="146" rx="30" ry="15" />
+          <ellipse cx="430" cy="210" rx="44" ry="15" />
+          <ellipse cx="456" cy="202" rx="28" ry="13" />
+        </g>
+
+        <!-- Playful golden stars & dots -->
+        <polygon points="780,220 785,232 798,233 788,242 791,255 780,248 769,255 772,242 762,233 775,232" fill="#fef08a" />
+        <polygon points="1085,295 1089,304 1099,305 1091,312 1094,322 1085,316 1076,322 1079,312 1071,305 1081,304" fill="#fde047" />
+        <circle cx="715" cy="288" r="6" fill="#fef08a" />
+        <circle cx="858" cy="186" r="5" fill="#bae6fd" />
+        <circle cx="1055" cy="395" r="7" fill="#fef08a" />
+
+        <!-- Lush rolling cricket outfield & bottom turf band -->
+        <path d="M0 665 Q300 615 620 650 T1182 620 L1182 852 L0 852 Z" fill="#22c55e" />
+        <path d="M0 715 Q380 680 760 708 T1182 690 L1182 852 L0 852 Z" fill="#16a34a" />
+        <path d="M0 768 Q450 752 900 766 T1182 758 L1182 852 L0 852 Z" fill="#15803d" />
+
+        <!-- Pitch crease line on turf -->
+        <ellipse cx="915" cy="688" rx="145" ry="26" fill="#4ade80" />
+        <line x1="805" y1="688" x2="1025" y2="688" stroke="#f0fdf4" stroke-width="5" stroke-linecap="round" />
+
+        <!-- Cheerful Wooden Stumps & Flying Bails (Right Side) -->
+        <g transform="translate(865, 430)">
+          <!-- Three stumps -->
+          <rect x="0" y="34" width="18" height="224" rx="8" fill="#f59e0b" stroke="#b45309" stroke-width="3.5" />
+          <rect x="42" y="34" width="18" height="224" rx="8" fill="#fbbf24" stroke="#b45309" stroke-width="3.5" />
+          <rect x="84" y="34" width="18" height="224" rx="8" fill="#f59e0b" stroke="#b45309" stroke-width="3.5" />
+          <!-- Left bail -->
+          <rect x="-4" y="20" width="52" height="13" rx="6" fill="#fef08a" stroke="#b45309" stroke-width="3" />
+          <!-- Right bail popping slightly in celebration -->
+          <rect x="56" y="10" width="52" height="13" rx="6" transform="rotate(-12 82 16)" fill="#fef08a" stroke="#b45309" stroke-width="3" />
+        </g>
+
+        <!-- Willow Cricket Bat leaning cheerfully beside stumps -->
+        <g transform="translate(768, 415) rotate(-18)">
+          <!-- Handle -->
+          <rect x="24" y="0" width="16" height="86" rx="7" fill="#0f2942" stroke="#ffffff" stroke-width="3" />
+          <line x1="25" y1="22" x2="39" y2="22" stroke="#38bdf8" stroke-width="3.5" />
+          <line x1="25" y1="40" x2="39" y2="40" stroke="#fbbf24" stroke-width="3.5" />
+          <line x1="25" y1="58" x2="39" y2="58" stroke="#38bdf8" stroke-width="3.5" />
+          <!-- Blade -->
+          <path d="M12 84 L52 84 L58 258 Q58 274 32 276 Q6 274 6 258 Z" fill="#fef3c7" stroke="#d97706" stroke-width="4" />
+          <!-- Spine & sticker stripe -->
+          <line x1="32" y1="88" x2="32" y2="262" stroke="#f59e0b" stroke-width="3" />
+          <polygon points="10,136 54,122 55,154 9,168" fill="#0284c7" />
+          <polygon points="9,168 55,154 56,170 8,184" fill="#22c55e" />
+        </g>
+
+        <!-- Flying Red Cricket Ball + Golden Motion Arc (clear of team title) -->
+        <path d="M785 372 Q865 268 972 328" fill="none" stroke="#fef08a" stroke-width="6" stroke-dasharray="14 12" stroke-linecap="round" />
+        <g transform="translate(972, 328)">
+          <circle cx="0" cy="0" r="34" fill="#dc2626" stroke="#991b1b" stroke-width="4" />
+          <circle cx="-10" cy="-10" r="9" fill="#f87171" />
+          <path d="M-24 -20 Q0 4 24 20" fill="none" stroke="#fef3c7" stroke-width="4" stroke-dasharray="6 5" stroke-linecap="round" />
+        </g>
+      </svg>
+
+      <div class="front-top">
+        <div class="club-pill">${escHtml(topClub)}</div>
+        <div class="season-pill">Season ${escHtml(seasonLabel)}</div>
+      </div>
+
+      <div class="front-center">
+        <div class="kicker-badge">Season Scorebook</div>
+        <h1 class="team-title">${escHtml(team)}</h1>
+        ${showGrade ? `<div class="grade-sub">${escHtml(grade)}</div>` : ''}
+        ${club ? `<p class="club-sub">${escHtml(club)}</p>` : ''}
+      </div>
+
+      <div class="front-bottom">
+        <div><strong>${completedCount} Match${completedCount === 1 ? '' : 'es'}</strong>${squad.length ? ` · ${squad.length} Players` : ''}</div>
+        <div>Season ${escHtml(seasonLabel)}</div>
+      </div>
+      ${guideOverlayFront}
+    </div>
+  </div>
+</body>
+</html>`;
+}
+
+function buildCoverHtml(opts) {
+  const theme = resolveCoverTheme(opts.theme, opts.team, opts.grade);
+  if (theme === 'junior') return buildJuniorCoverHtml(opts);
+  return buildHeritageCoverHtml(opts);
+}
+
+function buildHeritageCoverHtml({ team, season, club, grade, games, accent, showGuides }) {
   const seasonLabel = formatSeasonLabel(season);
   const completedCount = games.length;
   const squad = extractTeamSquad(games, team);
@@ -854,9 +1326,10 @@ async function main() {
     // 2. Render Cover.pdf, Interior.pdf, and Proof-With-Guides.pdf
     const pdfPage = await browser.newPage({ viewport: { width: 1280, height: 900 } });
 
+    const resolvedTheme = resolveCoverTheme(args.theme, args.team, grade);
     const coverPath = path.join(outDir, 'Cover.pdf');
     await pdfPage.setContent(buildCoverHtml({
-      team: args.team, season: args.season, club, grade, games, accent: args.accent, showGuides: false
+      team: args.team, season: args.season, club, grade, games, accent: args.accent, theme: resolvedTheme, showGuides: false
     }), { waitUntil: 'load' });
     await pdfPage.pdf({ path: coverPath, width: '23.63in', height: '8.52in', printBackground: true });
 
