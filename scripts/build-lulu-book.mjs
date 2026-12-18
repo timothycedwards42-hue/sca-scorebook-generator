@@ -46,9 +46,59 @@ function formatSeasonLabel(s) {
   return String(s || '').replace('-', '/');
 }
 
+function extractTeamSquad(games, teamName) {
+  const teamLow = String(teamName || '').toLowerCase();
+  const teamTokens = teamLow.split(/[^a-z0-9]+/).filter(t => t.length >= 3 && !/^(u\d+|div|grade|boys|girls|shield|gee|cup|xi|1st|2nd|3rd)$/.test(t));
+  const seen = new Map(); // canonical key -> display name
+
+  const addName = (raw) => {
+    const cleaned = String(raw || '')
+      .replace(/^\d+\s*runs?,\s*/i, '')
+      .replace(/\s*\((?:c|wk|vc|sub|fill-?in)\)\s*/gi, ' ')
+      .replace(/[†*+]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (!cleaned || cleaned.length < 2 || /\d|,/.test(cleaned)) return;
+    if (/^(unsure|unknown|fill[\s-]*in|sub|substitute|player\s*\d*|tbc|n\/a|extras?)$/i.test(cleaned)) return;
+    const key = cleaned.toLowerCase();
+    if (!seen.has(key)) seen.set(key, cleaned);
+  };
+
+  const isOurInnings = (innTeam, oppName) => {
+    const it = String(innTeam || '').toLowerCase().trim();
+    const op = String(oppName || '').toLowerCase().trim();
+    if (!it || it === 'opponent') return false;
+    if (it === teamLow) return true;
+    if (op && it === op) return false;
+    if (teamTokens.length > 0 && teamTokens.some(tok => it.includes(tok))) return true;
+    if (op && op.length >= 4 && it.includes(op.slice(0, Math.min(op.length, 8)))) return false;
+    return false;
+  };
+
+  for (const g of (games || [])) {
+    const opp = g.opponent || '';
+    const inningsList = Array.isArray(g.innings) ? g.innings : Object.values(g.innings || {});
+    for (const inn of inningsList) {
+      if (!inn) continue;
+      const ours = isOurInnings(inn.team, opp);
+      if (ours) {
+        (inn.batters || inn.scorecard?.batters || inn.scorecard?.batting || []).forEach(b => addName(b?.name || b));
+      } else if (inn.team && String(inn.team).toLowerCase() !== 'opponent') {
+        (inn.bowlers || inn.scorecard?.bowlers || inn.scorecard?.bowling || []).forEach(b => addName(b?.name || b));
+      }
+    }
+  }
+
+  return Array.from(seen.values()).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+}
+
 function buildCoverHtml({ team, season, club, grade, games, accent, showGuides }) {
   const seasonLabel = formatSeasonLabel(season);
   const completedCount = games.length;
+  const squad = extractTeamSquad(games, team);
+  const showGrade = Boolean(grade && String(grade).trim().toLowerCase() !== String(team || '').trim().toLowerCase());
+  const topAssociation = (club && club.trim()) ? club.trim() : 'Official Season Scorebook';
+
   const rowsHtml = games.map((g, idx) => {
     const rd = g.match?.round ? `Rd ${g.match.round}` : `Game ${idx + 1}`;
     const dt = g.match?.date || '';
@@ -61,6 +111,14 @@ function buildCoverHtml({ team, season, club, grade, games, accent, showGuides }
       <td class="c-res">${escHtml(res)}</td>
     </tr>`;
   }).join('\n');
+
+  const squadHtml = squad.length > 0 ? `
+      <div class="squad-box">
+        <div class="squad-header">Season Squad · ${squad.length} Player${squad.length === 1 ? '' : 's'}</div>
+        <div class="squad-grid">
+          ${squad.map(name => `<span class="squad-name">${escHtml(name)}</span>`).join('')}
+        </div>
+      </div>` : '';
 
   const guideOverlayFront = showGuides ? `
     <div class="guide-bleed"></div>
@@ -84,7 +142,7 @@ function buildCoverHtml({ team, season, club, grade, games, accent, showGuides }
     height: 8.52in;
     overflow: hidden;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    background: ${accent};
+    background: #0e192d;
   }
   .cover-spread {
     display: flex;
@@ -102,9 +160,9 @@ function buildCoverHtml({ team, season, club, grade, games, accent, showGuides }
 
   /* BACK COVER (left half of spread; coil is along center/RIGHT edge -> 22mm right safe padding) */
   .back {
-    background: #f8fafc;
-    color: #0f172a;
-    padding: 15mm 22mm 15mm 16mm;
+    background: #faf8f3;
+    color: #101d34;
+    padding: 15mm 23mm 14mm 16mm;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -114,141 +172,250 @@ function buildCoverHtml({ team, season, club, grade, games, accent, showGuides }
     right: 14mm;
     top: 0;
     bottom: 0;
-    width: 2.5mm;
-    background: ${accent};
+    width: 2.2mm;
+    background: #101d34;
+  }
+  .back-accent-gold {
+    position: absolute;
+    right: 16.8mm;
+    top: 0;
+    bottom: 0;
+    width: 0.65mm;
+    background: #c8963e;
+  }
+  .back-header {
+    border-bottom: 0.6mm solid #c8963e;
+    padding-bottom: 3mm;
+    margin-bottom: 4.5mm;
   }
   .back h2 {
-    margin: 0 0 2mm 0;
-    font-size: 16pt;
-    color: ${accent};
-    letter-spacing: 0.4px;
+    margin: 0 0 1.2mm 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 16.5pt;
+    font-weight: 700;
+    color: #101d34;
+    letter-spacing: 0.2px;
   }
   .back .sub {
-    margin: 0 0 6mm 0;
-    font-size: 9.5pt;
-    color: #475569;
+    margin: 0;
+    font-size: 8.8pt;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: #7c5d27;
   }
   table.summary {
     width: 100%;
     border-collapse: collapse;
-    font-size: 8.8pt;
+    font-size: 8.4pt;
   }
   table.summary th {
     text-align: left;
-    background: #e2e8f0;
-    color: ${accent};
-    border-bottom: 0.5mm solid ${accent};
-    padding: 2.2mm 3mm;
-    font-size: 8pt;
+    background: #101d34;
+    color: #f4d694;
+    border-bottom: 0.6mm solid #c8963e;
+    padding: 2mm 2.8mm;
+    font-size: 7.4pt;
+    font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.6px;
+    letter-spacing: 0.8px;
   }
   table.summary td {
-    padding: 2mm 3mm;
-    border-bottom: 0.25mm solid #cbd5e1;
+    padding: 1.75mm 2.8mm;
+    border-bottom: 0.25mm solid #dfd7c7;
     vertical-align: top;
   }
-  table.summary tr:nth-child(even) td { background: #f1f5f9; }
-  .c-rd { width: 12%; font-weight: 700; color: ${accent}; white-space: nowrap; }
-  .c-dt { width: 15%; white-space: nowrap; color: #475569; }
-  .c-opp { width: 37%; font-weight: 600; }
-  .c-res { width: 36%; color: #334155; }
+  table.summary tr:nth-child(even) td { background: #f3efe6; }
+  .c-rd { width: 11%; font-weight: 700; color: #101d34; white-space: nowrap; }
+  .c-dt { width: 15%; white-space: nowrap; color: #526074; }
+  .c-opp { width: 37%; font-weight: 600; color: #101d34; }
+  .c-res { width: 37%; color: #334155; }
+
+  .squad-box {
+    margin-top: 4.5mm;
+    background: #f3efe6;
+    border: 0.3mm solid #dcd2bf;
+    border-left: 1.4mm solid #c8963e;
+    border-radius: 1.5mm;
+    padding: 3mm 4mm;
+  }
+  .squad-header {
+    font-size: 7.6pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: #7c5d27;
+    margin-bottom: 2mm;
+  }
+  .squad-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.2mm 4mm;
+  }
+  .squad-name {
+    font-size: 8.3pt;
+    font-weight: 600;
+    color: #16243d;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
   .back-footer {
     font-size: 8pt;
     color: #64748b;
     display: flex;
     justify-content: space-between;
-    border-top: 0.3mm solid #cbd5e1;
-    padding-top: 3mm;
+    border-top: 0.3mm solid #d8cfbe;
+    padding-top: 2.6mm;
+    margin-top: 3mm;
   }
 
   /* FRONT COVER (right half of spread; coil is along center/LEFT edge -> 22mm left safe padding) */
   .front {
-    background: linear-gradient(135deg, ${accent} 0%, #0f172a 100%);
-    color: #fff;
-    padding: 16mm 16mm 16mm 22mm;
+    background: linear-gradient(135deg, ${accent} 0%, #0d182b 58%, #09101f 100%);
+    color: #ffffff;
+    padding: 16mm 18mm 16mm 25mm;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
   }
+  /* Heritage coil-edge gold ribbons (safely outside 12.7mm coil punch zone) */
   .accent-bar {
     position: absolute;
-    left: 14mm;
+    left: 14.5mm;
     top: 0;
     bottom: 0;
-    width: 2.5mm;
-    background: #d97706;
+    width: 2.2mm;
+    background: #c8963e;
+  }
+  .accent-bar-thin {
+    position: absolute;
+    left: 17.6mm;
+    top: 0;
+    bottom: 0;
+    width: 0.55mm;
+    background: #6b5530;
+  }
+  /* Subtle heritage inner hairline frame */
+  .front-frame {
+    position: absolute;
+    top: 10mm;
+    right: 11mm;
+    bottom: 10mm;
+    left: 20.5mm;
+    border: 0.35mm solid #2a3c5c;
+    pointer-events: none;
+  }
+  /* Subtle vector cricket oval & stumps watermark on right side (solid print-safe fills, zero opacity) */
+  .front-watermark {
+    position: absolute;
+    right: -12mm;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 126mm;
+    height: 126mm;
+    pointer-events: none;
   }
   .front-top {
+    position: relative;
+    z-index: 2;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    border-bottom: 0.4mm solid #3b4f73;
-    padding-bottom: 5mm;
+    border-bottom: 0.35mm solid #2e4366;
+    padding-bottom: 4.5mm;
   }
   .badge {
-    font-size: 9.5pt;
+    font-size: 9pt;
     font-weight: 700;
     letter-spacing: 2px;
     text-transform: uppercase;
-    color: #fbbf24;
+    color: #e5b863;
   }
   .season-pill {
-    font-size: 11pt;
+    font-size: 9.8pt;
     font-weight: 700;
-    padding: 2mm 5mm;
-    border: 0.4mm solid #d97706;
-    border-radius: 2mm;
-    color: #fef3c7;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 1.8mm 4.8mm;
+    border: 0.4mm solid #c8963e;
+    border-radius: 1.5mm;
+    color: #f7e2b2;
+    background: #13223b;
   }
   .front-center {
+    position: relative;
+    z-index: 2;
     margin: auto 0;
-    padding: 8mm 0;
+    padding: 6mm 0;
+    max-width: 175mm;
+  }
+  .crest-mark {
+    margin-bottom: 5mm;
   }
   .kicker {
-    font-size: 11pt;
-    letter-spacing: 3px;
+    font-size: 10pt;
+    font-weight: 600;
+    letter-spacing: 3.4px;
     text-transform: uppercase;
-    color: #cbd5e1;
-    margin-bottom: 4mm;
+    color: #b7c4d8;
+    margin-bottom: 3.5mm;
+  }
+  .gold-rule {
+    width: 26mm;
+    height: 0.75mm;
+    background: #c8963e;
+    margin-bottom: 5mm;
   }
   .team-title {
-    font-size: 36pt;
-    font-weight: 800;
-    line-height: 1.08;
-    margin: 0 0 5mm 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 40pt;
+    font-weight: 700;
+    line-height: 1.06;
+    margin: 0 0 4.5mm 0;
     color: #ffffff;
+    letter-spacing: -0.3px;
   }
   .grade-sub {
-    font-size: 16pt;
-    font-weight: 500;
-    color: #fbbf24;
-    margin: 0 0 3mm 0;
+    font-size: 14.5pt;
+    font-weight: 600;
+    color: #e5b863;
+    margin: 0 0 2.5mm 0;
+    letter-spacing: 0.4px;
   }
   .club-sub {
     font-size: 11.5pt;
+    font-weight: 500;
     color: #cbd5e1;
     margin: 0;
+    letter-spacing: 0.4px;
   }
   .front-bottom {
+    position: relative;
+    z-index: 2;
     display: flex;
     justify-content: space-between;
-    align-items: flex-end;
-    border-top: 0.4mm solid #3b4f73;
-    padding-top: 5mm;
+    align-items: center;
+    border-top: 0.35mm solid #2e4366;
+    padding-top: 4.5mm;
     font-size: 9.5pt;
-    color: #94a3b8;
+    letter-spacing: 0.6px;
+    color: #9fb0c8;
   }
-  .front-bottom strong { color: #f8fafc; }
+  .front-bottom strong { color: #f8fafc; font-weight: 700; }
 </style>
 </head>
 <body>
   <div class="cover-spread">
     <div class="cover-half back">
       <div class="back-accent"></div>
+      <div class="back-accent-gold"></div>
       <div>
-        <h2>${escHtml(team)} — ${escHtml(seasonLabel)} Season Schedule</h2>
-        <p class="sub">${escHtml(club || grade || 'Season Match Summary')}</p>
+        <div class="back-header">
+          <h2>${escHtml(team)} — ${escHtml(seasonLabel)} Season Schedule</h2>
+          <p class="sub">${escHtml(club || (showGrade ? grade : 'Season Match Summary'))}</p>
+        </div>
         <table class="summary">
           <thead>
             <tr><th>Round</th><th>Date</th><th>Opponent</th><th>Result</th></tr>
@@ -257,29 +424,63 @@ function buildCoverHtml({ team, season, club, grade, games, accent, showGuides }
             ${rowsHtml}
           </tbody>
         </table>
+        ${squadHtml}
       </div>
       <div class="back-footer">
-        <span>Generated by SCA Digital Scorebook</span>
+        <span>${escHtml(club || team)}</span>
         <span>${escHtml(team)} · Season ${escHtml(seasonLabel)}</span>
       </div>
+      ${guideOverlayBack}
     </div>
 
     <div class="cover-half front">
       <div class="accent-bar"></div>
+      <div class="accent-bar-thin"></div>
+      <div class="front-frame"></div>
+
+      <!-- Heritage Cricket Oval & Stumps Vector Watermark (solid print-safe colors) -->
+      <svg class="front-watermark" viewBox="0 0 360 360" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <ellipse cx="195" cy="180" rx="148" ry="126" fill="none" stroke="#1b2c4a" stroke-width="2.2" />
+        <ellipse cx="195" cy="180" rx="136" ry="114" fill="none" stroke="#162540" stroke-width="1.2" />
+        <ellipse cx="195" cy="180" rx="74" ry="60" fill="none" stroke="#1d3050" stroke-width="1.4" stroke-dasharray="6 6" />
+        <!-- Pitch rectangle & creases -->
+        <rect x="184" y="138" width="22" height="84" rx="2" fill="#13223b" stroke="#243a60" stroke-width="1.4" />
+        <line x1="176" y1="150" x2="214" y2="150" stroke="#2a436d" stroke-width="1.4" />
+        <line x1="176" y1="210" x2="214" y2="210" stroke="#2a436d" stroke-width="1.4" />
+        <!-- Minimalist crossed heritage stumps silhouette -->
+        <line x1="191" y1="154" x2="191" y2="206" stroke="#233759" stroke-width="2" />
+        <line x1="195" y1="154" x2="195" y2="206" stroke="#233759" stroke-width="2" />
+        <line x1="199" y1="154" x2="199" y2="206" stroke="#233759" stroke-width="2" />
+      </svg>
+
       <div class="front-top">
-        <div class="badge">Sydney Cricket Association · Official Scorebook</div>
+        <div class="badge">${escHtml(topAssociation)}</div>
         <div class="season-pill">Season ${escHtml(seasonLabel)}</div>
       </div>
+
       <div class="front-center">
-        <div class="kicker">Season Match Record</div>
+        <!-- Gold Stumps & Ball Heritage Crest -->
+        <svg class="crest-mark" width="44" height="36" viewBox="0 0 44 36" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="6" y="7" width="2.6" height="25" rx="1.3" fill="#c8963e" />
+          <rect x="13" y="7" width="2.6" height="25" rx="1.3" fill="#c8963e" />
+          <rect x="20" y="7" width="2.6" height="25" rx="1.3" fill="#c8963e" />
+          <rect x="5" y="4.5" width="9.2" height="2" rx="1" fill="#e5b863" />
+          <rect x="14.6" y="4.5" width="9.2" height="2" rx="1" fill="#e5b863" />
+          <circle cx="33" cy="24" r="7.5" fill="none" stroke="#c8963e" stroke-width="2" />
+          <path d="M27.8 18.8 Q33 24 38.2 29.2" fill="none" stroke="#e5b863" stroke-width="1.2" stroke-dasharray="2 1.8" />
+        </svg>
+        <div class="kicker">Official Season Scorebook</div>
+        <div class="gold-rule"></div>
         <h1 class="team-title">${escHtml(team)}</h1>
-        ${grade ? `<p class="grade-sub">${escHtml(grade)}</p>` : ''}
+        ${showGrade ? `<p class="grade-sub">${escHtml(grade)}</p>` : ''}
         ${club ? `<p class="club-sub">${escHtml(club)}</p>` : ''}
       </div>
+
       <div class="front-bottom">
-        <div><strong>${completedCount} Match${completedCount === 1 ? '' : 'es'}</strong> · Complete Ball-by-Ball &amp; Traditional Scorebook</div>
-        <div>A4 Landscape · Coil Bound</div>
+        <div><strong>${completedCount} Match${completedCount === 1 ? '' : 'es'}</strong>${squad.length ? ` · ${squad.length} Players` : ''}</div>
+        <div>Season ${escHtml(seasonLabel)}</div>
       </div>
+      ${guideOverlayFront}
     </div>
   </div>
 </body>
