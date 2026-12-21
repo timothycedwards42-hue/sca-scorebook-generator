@@ -21,6 +21,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import readline from 'node:readline/promises';
+import { fileURLToPath } from 'node:url';
 import { stdin as input, stdout as output } from 'node:process';
 
 const STATS_URL = 'https://play.cricket.com.au/stats?cat=ballByBall';
@@ -295,7 +296,7 @@ async function downloadSingleMatch(page, matchName, outFile) {
   return matchId;
 }
 
-async function scrapeMatchPage(matchPage, matchId) {
+export async function scrapeMatchPage(matchPage, matchId) {
   const baseUrl = `https://play.cricket.com.au/match/${matchId}`;
   await matchPage.goto(`${baseUrl}?tab=scorecard`, { waitUntil: 'domcontentloaded', timeout: 30000 });
   await matchPage.locator('table[aria-label="Batting players"]').first().waitFor({ state: 'visible', timeout: 25000 }).catch(() => {});
@@ -815,4 +816,6 @@ async function main() {
   }
 }
 
-main();
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main();
+}
