@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-22T02:31:57.250Z",
+  "updatedAt": "2026-12-22T02:34:30.055Z",
   "games": [
     {
       "id": "2026-27/bankstown-1st-grade/rd01-vs-gordon-1st-grade-03-10-2026",
@@ -307,6 +307,24 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-12-15T15:33:33.248Z"
+    },
+    {
+      "id": "2026-27/bankstown-2nd-grade/rd01-vs-campbelltown-camden-2nd-grade-19-12-2026",
+      "path": "data/seasons/2026-27/bankstown-2nd-grade/rd01-vs-campbelltown-camden-2nd-grade-19-12-2026.json",
+      "season": "2026-27",
+      "team": "Bankstown 2nd Grade",
+      "opponent": "Campbelltown Camden 2nd Grade",
+      "grade": "Second Grade (Albert Cup)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "19/12/2026",
+      "result": "Bankstown 2nd won by 122 runs",
+      "title": "Rd 1: Bankstown 2nd vs Campbelltown Camden 2nd (19/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-22T02:34:25.617Z"
     },
     {
       "id": "2026-27/bankstown-2nd-grade/rd01-vs-fairfield-liverpool-2nd-grade-26-09-2026",
@@ -1405,6 +1423,24 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-12-15T15:33:33.258Z"
+    },
+    {
+      "id": "2026-27/blacktown-2nd-grade/rd01-vs-penrith-2nd-grade-19-12-2026",
+      "path": "data/seasons/2026-27/blacktown-2nd-grade/rd01-vs-penrith-2nd-grade-19-12-2026.json",
+      "season": "2026-27",
+      "team": "Blacktown 2nd Grade",
+      "opponent": "Penrith 2nd Grade",
+      "grade": "Second Grade (Albert Cup)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "19/12/2026",
+      "result": "Blacktown 2nd won by 24 runs (DLS Method)",
+      "title": "Rd 1: Blacktown 2nd vs Penrith 2nd (19/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-22T02:34:25.637Z"
     },
     {
       "id": "2026-27/blacktown-2nd-grade/rd01-vs-st-george-2nd-grade-26-09-2026",
@@ -3891,6 +3927,24 @@
       "savedAt": "2026-12-15T15:33:33.277Z"
     },
     {
+      "id": "2026-27/campbelltown-camden-2nd-grade/rd01-vs-bankstown-2nd-grade-19-12-2026",
+      "path": "data/seasons/2026-27/campbelltown-camden-2nd-grade/rd01-vs-bankstown-2nd-grade-19-12-2026.json",
+      "season": "2026-27",
+      "team": "Campbelltown Camden 2nd Grade",
+      "opponent": "Bankstown 2nd Grade",
+      "grade": "Second Grade (Albert Cup)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "19/12/2026",
+      "result": "Bankstown 2nd won by 122 runs",
+      "title": "Rd 1: Bankstown 2nd vs Campbelltown Camden 2nd (19/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-22T02:34:25.617Z"
+    },
+    {
       "id": "2026-27/campbelltown-camden-2nd-grade/rd01-vs-eastern-suburbs-2nd-grade-26-09-2026",
       "path": "data/seasons/2026-27/campbelltown-camden-2nd-grade/rd01-vs-eastern-suburbs-2nd-grade-26-09-2026.json",
       "season": "2026-27",
@@ -5241,6 +5295,24 @@
       "savedAt": "2026-12-15T15:33:33.273Z"
     },
     {
+      "id": "2026-27/eastern-suburbs-2nd-grade/rd01-vs-randwick-petersham-2nd-grade-19-12-2026",
+      "path": "data/seasons/2026-27/eastern-suburbs-2nd-grade/rd01-vs-randwick-petersham-2nd-grade-19-12-2026.json",
+      "season": "2026-27",
+      "team": "Eastern Suburbs 2nd Grade",
+      "opponent": "Randwick Petersham 2nd Grade",
+      "grade": "Second Grade (Albert Cup)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "19/12/2026",
+      "result": "Eastern Suburbs 2nd won by 102 runs (DLS Method)",
+      "title": "Rd 1: Eastern Suburbs 2nd vs Randwick Petersham 2nd (19/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-22T02:34:25.633Z"
+    },
+    {
       "id": "2026-27/eastern-suburbs-2nd-grade/rd01-vs-campbelltown-camden-2nd-grade-26-09-2026",
       "path": "data/seasons/2026-27/eastern-suburbs-2nd-grade/rd01-vs-campbelltown-camden-2nd-grade-26-09-2026.json",
       "season": "2026-27",
@@ -5905,6 +5977,24 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-12-15T15:33:33.268Z"
+    },
+    {
+      "id": "2026-27/fairfield-liverpool-2nd-grade/rd02-vs-st-george-2nd-grade-19-12-2026",
+      "path": "data/seasons/2026-27/fairfield-liverpool-2nd-grade/rd02-vs-st-george-2nd-grade-19-12-2026.json",
+      "season": "2026-27",
+      "team": "Fairfield-Liverpool 2nd Grade",
+      "opponent": "St George 2nd Grade",
+      "grade": "Second Grade (Albert Cup)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "2",
+      "date": "19/12/2026",
+      "result": "St George 2nd won by 6 wickets (DLS Method)",
+      "title": "Rd 2: Fairfield-Liverpool 2nd vs St George 2nd (19/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-22T02:34:25.626Z"
     },
     {
       "id": "2026-27/fairfield-liverpool-2nd-grade/rd03-vs-hawkesbury-2nd-grade-10-10-2026",
@@ -7581,6 +7671,24 @@
       "savedAt": "2026-12-15T15:33:33.268Z"
     },
     {
+      "id": "2026-27/gordon-2nd-grade/rd01-vs-sydney-2nd-grade-19-12-2026",
+      "path": "data/seasons/2026-27/gordon-2nd-grade/rd01-vs-sydney-2nd-grade-19-12-2026.json",
+      "season": "2026-27",
+      "team": "Gordon 2nd Grade",
+      "opponent": "Sydney 2nd Grade",
+      "grade": "Second Grade (Albert Cup)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "19/12/2026",
+      "result": "Gordon 2nd won by 8 runs (DLS Method)",
+      "title": "Rd 1: Gordon 2nd vs Sydney 2nd (19/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-22T02:34:25.614Z"
+    },
+    {
       "id": "2026-27/gordon-2nd-grade/rd01-vs-randwick-petersham-2nd-grade-26-09-2026",
       "path": "data/seasons/2026-27/gordon-2nd-grade/rd01-vs-randwick-petersham-2nd-grade-26-09-2026.json",
       "season": "2026-27",
@@ -8227,6 +8335,24 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-12-15T15:33:33.280Z"
+    },
+    {
+      "id": "2026-27/hawkesbury-2nd-grade/rd01-vs-unsw-2nd-grade-19-12-2026",
+      "path": "data/seasons/2026-27/hawkesbury-2nd-grade/rd01-vs-unsw-2nd-grade-19-12-2026.json",
+      "season": "2026-27",
+      "team": "Hawkesbury 2nd Grade",
+      "opponent": "UNSW 2nd Grade",
+      "grade": "Second Grade (Albert Cup)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "19/12/2026",
+      "result": "Hawkesbury 2nd won by 4 wickets (DLS Method)",
+      "title": "Rd 1: UNSW 2nd vs Hawkesbury 2nd (19/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-22T02:34:25.604Z"
     },
     {
       "id": "2026-27/hawkesbury-2nd-grade/rd01-vs-sydney-university-2nd-grade-26-09-2026",
@@ -10821,6 +10947,24 @@
       "savedAt": "2026-12-15T15:33:33.273Z"
     },
     {
+      "id": "2026-27/manly-warringah-2nd-grade/rd01-vs-western-suburbs-2nd-grade-19-12-2026",
+      "path": "data/seasons/2026-27/manly-warringah-2nd-grade/rd01-vs-western-suburbs-2nd-grade-19-12-2026.json",
+      "season": "2026-27",
+      "team": "Manly Warringah 2nd Grade",
+      "opponent": "Western Suburbs 2nd Grade",
+      "grade": "Second Grade (Albert Cup)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "19/12/2026",
+      "result": "Manly Warringah 2nd won by 8 wickets (DLS Method)",
+      "title": "Rd 1: Western Suburbs 2nd vs Manly Warringah 2nd (19/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-22T02:34:25.624Z"
+    },
+    {
       "id": "2026-27/manly-warringah-2nd-grade/rd01-vs-unsw-2nd-grade-26-09-2026",
       "path": "data/seasons/2026-27/manly-warringah-2nd-grade/rd01-vs-unsw-2nd-grade-26-09-2026.json",
       "season": "2026-27",
@@ -12439,6 +12583,24 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-12-15T15:33:33.280Z"
+    },
+    {
+      "id": "2026-27/mosman-2nd-grade/rd01-vs-sydney-university-2nd-grade-19-12-2026",
+      "path": "data/seasons/2026-27/mosman-2nd-grade/rd01-vs-sydney-university-2nd-grade-19-12-2026.json",
+      "season": "2026-27",
+      "team": "Mosman 2nd Grade",
+      "opponent": "Sydney University 2nd Grade",
+      "grade": "Second Grade (Albert Cup)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "19/12/2026",
+      "result": "Mosman 2nd won by 6 wickets (DLS Method)",
+      "title": "Rd 1: Sydney University 2nd vs Mosman 2nd (19/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-22T02:34:25.621Z"
     },
     {
       "id": "2026-27/mosman-2nd-grade/rd01-vs-northern-district-2nd-grade-26-09-2026",
@@ -14439,6 +14601,24 @@
       "savedAt": "2026-12-15T15:33:33.262Z"
     },
     {
+      "id": "2026-27/northern-district-2nd-grade/rd01-vs-uts-north-sydney-2nd-grade-19-12-2026",
+      "path": "data/seasons/2026-27/northern-district-2nd-grade/rd01-vs-uts-north-sydney-2nd-grade-19-12-2026.json",
+      "season": "2026-27",
+      "team": "Northern District 2nd Grade",
+      "opponent": "UTS North Sydney 2nd Grade",
+      "grade": "Second Grade (Albert Cup)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "19/12/2026",
+      "result": "UTS North Sydney 2nd won by 3 wickets (DLS Method)",
+      "title": "Rd 1: Northern District 2nd vs UTS North Sydney 2nd (19/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-22T02:34:25.630Z"
+    },
+    {
       "id": "2026-27/northern-district-2nd-grade/rd01-vs-mosman-2nd-grade-26-09-2026",
       "path": "data/seasons/2026-27/northern-district-2nd-grade/rd01-vs-mosman-2nd-grade-26-09-2026.json",
       "season": "2026-27",
@@ -16275,6 +16455,24 @@
       "savedAt": "2026-12-15T15:33:33.265Z"
     },
     {
+      "id": "2026-27/parramatta-2nd-grade/rd01-vs-sutherland-2nd-grade-19-12-2026",
+      "path": "data/seasons/2026-27/parramatta-2nd-grade/rd01-vs-sutherland-2nd-grade-19-12-2026.json",
+      "season": "2026-27",
+      "team": "Parramatta 2nd Grade",
+      "opponent": "Sutherland 2nd Grade",
+      "grade": "Second Grade (Albert Cup)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "19/12/2026",
+      "result": "Sutherland 2nd won by 29 runs",
+      "title": "Rd 1: Sutherland 2nd vs Parramatta Second Grade (19/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-22T02:34:25.610Z"
+    },
+    {
       "id": "2026-27/parramatta-2nd-grade/rd01-vs-sydney-2nd-grade-26-09-2026",
       "path": "data/seasons/2026-27/parramatta-2nd-grade/rd01-vs-sydney-2nd-grade-26-09-2026.json",
       "season": "2026-27",
@@ -17841,6 +18039,24 @@
       "savedAt": "2026-12-15T15:33:33.265Z"
     },
     {
+      "id": "2026-27/penrith-2nd-grade/rd01-vs-blacktown-2nd-grade-19-12-2026",
+      "path": "data/seasons/2026-27/penrith-2nd-grade/rd01-vs-blacktown-2nd-grade-19-12-2026.json",
+      "season": "2026-27",
+      "team": "Penrith 2nd Grade",
+      "opponent": "Blacktown 2nd Grade",
+      "grade": "Second Grade (Albert Cup)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "19/12/2026",
+      "result": "Blacktown 2nd won by 24 runs (DLS Method)",
+      "title": "Rd 1: Blacktown 2nd vs Penrith 2nd (19/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-22T02:34:25.637Z"
+    },
+    {
       "id": "2026-27/penrith-2nd-grade/rd01-vs-uts-north-sydney-2nd-grade-26-09-2026",
       "path": "data/seasons/2026-27/penrith-2nd-grade/rd01-vs-uts-north-sydney-2nd-grade-26-09-2026.json",
       "season": "2026-27",
@@ -18631,6 +18847,24 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-12-15T15:33:33.248Z"
+    },
+    {
+      "id": "2026-27/randwick-petersham-2nd-grade/rd01-vs-eastern-suburbs-2nd-grade-19-12-2026",
+      "path": "data/seasons/2026-27/randwick-petersham-2nd-grade/rd01-vs-eastern-suburbs-2nd-grade-19-12-2026.json",
+      "season": "2026-27",
+      "team": "Randwick Petersham 2nd Grade",
+      "opponent": "Eastern Suburbs 2nd Grade",
+      "grade": "Second Grade (Albert Cup)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "19/12/2026",
+      "result": "Eastern Suburbs 2nd won by 102 runs (DLS Method)",
+      "title": "Rd 1: Eastern Suburbs 2nd vs Randwick Petersham 2nd (19/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-22T02:34:25.633Z"
     },
     {
       "id": "2026-27/randwick-petersham-2nd-grade/rd01-vs-gordon-2nd-grade-26-09-2026",
@@ -20973,6 +21207,24 @@
       "savedAt": "2026-12-15T15:33:33.271Z"
     },
     {
+      "id": "2026-27/st-george-2nd-grade/rd01-vs-fairfield-liverpool-2nd-grade-19-12-2026",
+      "path": "data/seasons/2026-27/st-george-2nd-grade/rd01-vs-fairfield-liverpool-2nd-grade-19-12-2026.json",
+      "season": "2026-27",
+      "team": "St George 2nd Grade",
+      "opponent": "Fairfield-Liverpool 2nd Grade",
+      "grade": "Second Grade (Albert Cup)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "19/12/2026",
+      "result": "St George 2nd won by 6 wickets (DLS Method)",
+      "title": "Rd 1: Fairfield-Liverpool 2nd vs St George 2nd (19/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-22T02:34:25.626Z"
+    },
+    {
       "id": "2026-27/st-george-2nd-grade/rd01-vs-blacktown-2nd-grade-26-09-2026",
       "path": "data/seasons/2026-27/st-george-2nd-grade/rd01-vs-blacktown-2nd-grade-26-09-2026.json",
       "season": "2026-27",
@@ -21675,6 +21927,24 @@
       "savedAt": "2026-12-15T15:33:33.277Z"
     },
     {
+      "id": "2026-27/sutherland-2nd-grade/rd01-vs-parramatta-2nd-grade-19-12-2026",
+      "path": "data/seasons/2026-27/sutherland-2nd-grade/rd01-vs-parramatta-2nd-grade-19-12-2026.json",
+      "season": "2026-27",
+      "team": "Sutherland 2nd Grade",
+      "opponent": "Parramatta 2nd Grade",
+      "grade": "Second Grade (Albert Cup)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "19/12/2026",
+      "result": "Sutherland 2nd won by 29 runs",
+      "title": "Rd 1: Sutherland 2nd vs Parramatta Second Grade (19/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-22T02:34:25.610Z"
+    },
+    {
       "id": "2026-27/sutherland-2nd-grade/rd01-vs-western-suburbs-2nd-grade-26-09-2026",
       "path": "data/seasons/2026-27/sutherland-2nd-grade/rd01-vs-western-suburbs-2nd-grade-26-09-2026.json",
       "season": "2026-27",
@@ -22339,6 +22609,24 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-12-15T15:33:33.258Z"
+    },
+    {
+      "id": "2026-27/sydney-2nd-grade/rd01-vs-gordon-2nd-grade-19-12-2026",
+      "path": "data/seasons/2026-27/sydney-2nd-grade/rd01-vs-gordon-2nd-grade-19-12-2026.json",
+      "season": "2026-27",
+      "team": "Sydney 2nd Grade",
+      "opponent": "Gordon 2nd Grade",
+      "grade": "Second Grade (Albert Cup)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "19/12/2026",
+      "result": "Gordon 2nd won by 8 runs (DLS Method)",
+      "title": "Rd 1: Gordon 2nd vs Sydney 2nd (19/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-22T02:34:25.614Z"
     },
     {
       "id": "2026-27/sydney-2nd-grade/rd01-vs-parramatta-2nd-grade-26-09-2026",
@@ -23115,6 +23403,24 @@
       "savedAt": "2026-12-15T15:33:33.271Z"
     },
     {
+      "id": "2026-27/sydney-university-2nd-grade/rd02-vs-mosman-2nd-grade-19-12-2026",
+      "path": "data/seasons/2026-27/sydney-university-2nd-grade/rd02-vs-mosman-2nd-grade-19-12-2026.json",
+      "season": "2026-27",
+      "team": "Sydney University 2nd Grade",
+      "opponent": "Mosman 2nd Grade",
+      "grade": "Second Grade (Albert Cup)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "2",
+      "date": "19/12/2026",
+      "result": "Mosman 2nd won by 6 wickets (DLS Method)",
+      "title": "Rd 2: Sydney University 2nd vs Mosman 2nd (19/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-22T02:34:25.621Z"
+    },
+    {
       "id": "2026-27/sydney-university-2nd-grade/rd03-vs-manly-warringah-2nd-grade-10-10-2026",
       "path": "data/seasons/2026-27/sydney-university-2nd-grade/rd03-vs-manly-warringah-2nd-grade-10-10-2026.json",
       "season": "2026-27",
@@ -23871,6 +24177,24 @@
       "savedAt": "2026-12-15T15:33:33.262Z"
     },
     {
+      "id": "2026-27/unsw-2nd-grade/rd01-vs-hawkesbury-2nd-grade-19-12-2026",
+      "path": "data/seasons/2026-27/unsw-2nd-grade/rd01-vs-hawkesbury-2nd-grade-19-12-2026.json",
+      "season": "2026-27",
+      "team": "UNSW 2nd Grade",
+      "opponent": "Hawkesbury 2nd Grade",
+      "grade": "Second Grade (Albert Cup)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "19/12/2026",
+      "result": "Hawkesbury 2nd won by 4 wickets (DLS Method)",
+      "title": "Rd 1: UNSW 2nd vs Hawkesbury 2nd (19/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-22T02:34:25.604Z"
+    },
+    {
       "id": "2026-27/unsw-2nd-grade/rd01-vs-manly-warringah-2nd-grade-26-09-2026",
       "path": "data/seasons/2026-27/unsw-2nd-grade/rd01-vs-manly-warringah-2nd-grade-26-09-2026.json",
       "season": "2026-27",
@@ -24481,6 +24805,24 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-12-15T15:33:33.260Z"
+    },
+    {
+      "id": "2026-27/uts-north-sydney-2nd-grade/rd02-vs-northern-district-2nd-grade-19-12-2026",
+      "path": "data/seasons/2026-27/uts-north-sydney-2nd-grade/rd02-vs-northern-district-2nd-grade-19-12-2026.json",
+      "season": "2026-27",
+      "team": "UTS North Sydney 2nd Grade",
+      "opponent": "Northern District 2nd Grade",
+      "grade": "Second Grade (Albert Cup)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "2",
+      "date": "19/12/2026",
+      "result": "UTS North Sydney 2nd won by 3 wickets (DLS Method)",
+      "title": "Rd 2: Northern District 2nd vs UTS North Sydney 2nd (19/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-22T02:34:25.630Z"
     },
     {
       "id": "2026-27/uts-north-sydney-2nd-grade/rd03-vs-campbelltown-camden-2nd-grade-10-10-2026",
@@ -25201,6 +25543,24 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-12-15T15:33:33.260Z"
+    },
+    {
+      "id": "2026-27/western-suburbs-2nd-grade/rd01-vs-manly-warringah-2nd-grade-19-12-2026",
+      "path": "data/seasons/2026-27/western-suburbs-2nd-grade/rd01-vs-manly-warringah-2nd-grade-19-12-2026.json",
+      "season": "2026-27",
+      "team": "Western Suburbs 2nd Grade",
+      "opponent": "Manly Warringah 2nd Grade",
+      "grade": "Second Grade (Albert Cup)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "19/12/2026",
+      "result": "Manly Warringah 2nd won by 8 wickets (DLS Method)",
+      "title": "Rd 1: Western Suburbs 2nd vs Manly Warringah 2nd (19/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-22T02:34:25.624Z"
     },
     {
       "id": "2026-27/western-suburbs-2nd-grade/rd01-vs-sutherland-2nd-grade-26-09-2026",
