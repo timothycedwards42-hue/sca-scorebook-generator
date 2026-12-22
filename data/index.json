@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-22T02:34:30.055Z",
+  "updatedAt": "2026-12-22T02:38:08.513Z",
   "games": [
     {
       "id": "2026-27/bankstown-1st-grade/rd01-vs-gordon-1st-grade-03-10-2026",
@@ -505,6 +505,24 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-12-15T15:36:28.396Z"
+    },
+    {
+      "id": "2026-27/bankstown-3rd-grade/rd01-vs-campbelltown-camden-3rd-grade-19-12-2026",
+      "path": "data/seasons/2026-27/bankstown-3rd-grade/rd01-vs-campbelltown-camden-3rd-grade-19-12-2026.json",
+      "season": "2026-27",
+      "team": "Bankstown 3rd Grade",
+      "opponent": "Campbelltown Camden 3rd Grade",
+      "grade": "Third Grade (Mitchell Cup)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "19/12/2026",
+      "result": "Match tied",
+      "title": "Rd 1: Campbelltown Camden 3rd vs Bankstown 3rd (19/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-22T02:38:04.247Z"
     },
     {
       "id": "2026-27/bankstown-3rd-grade/rd01-vs-fairfield-liverpool-3rd-grade-26-09-2026",
@@ -1621,6 +1639,24 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-12-15T15:36:28.389Z"
+    },
+    {
+      "id": "2026-27/blacktown-3rd-grade/rd01-vs-penrith-3rd-grade-19-12-2026",
+      "path": "data/seasons/2026-27/blacktown-3rd-grade/rd01-vs-penrith-3rd-grade-19-12-2026.json",
+      "season": "2026-27",
+      "team": "Blacktown 3rd Grade",
+      "opponent": "Penrith 3rd Grade",
+      "grade": "Third Grade (Mitchell Cup)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "19/12/2026",
+      "result": "Blacktown 3rd won by 5 wickets (DLS Method)",
+      "title": "Rd 1: Penrith 3rd vs Blacktown 3rd (19/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-22T02:38:04.250Z"
     },
     {
       "id": "2026-27/blacktown-3rd-grade/rd01-vs-st-george-3rd-grade-26-09-2026",
@@ -4089,6 +4125,24 @@
       "savedAt": "2026-12-15T15:36:28.406Z"
     },
     {
+      "id": "2026-27/campbelltown-camden-3rd-grade/rd01-vs-bankstown-3rd-grade-19-12-2026",
+      "path": "data/seasons/2026-27/campbelltown-camden-3rd-grade/rd01-vs-bankstown-3rd-grade-19-12-2026.json",
+      "season": "2026-27",
+      "team": "Campbelltown Camden 3rd Grade",
+      "opponent": "Bankstown 3rd Grade",
+      "grade": "Third Grade (Mitchell Cup)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "19/12/2026",
+      "result": "Match tied",
+      "title": "Rd 1: Campbelltown Camden 3rd vs Bankstown 3rd (19/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-22T02:38:04.247Z"
+    },
+    {
       "id": "2026-27/campbelltown-camden-3rd-grade/rd01-vs-eastern-suburbs-3rd-grade-26-09-2026",
       "path": "data/seasons/2026-27/campbelltown-camden-3rd-grade/rd01-vs-eastern-suburbs-3rd-grade-26-09-2026.json",
       "season": "2026-27",
@@ -5493,6 +5547,24 @@
       "savedAt": "2026-12-15T15:36:28.415Z"
     },
     {
+      "id": "2026-27/eastern-suburbs-3rd-grade/rd01-vs-randwick-petersham-3rd-grade-19-12-2026",
+      "path": "data/seasons/2026-27/eastern-suburbs-3rd-grade/rd01-vs-randwick-petersham-3rd-grade-19-12-2026.json",
+      "season": "2026-27",
+      "team": "Eastern Suburbs 3rd Grade",
+      "opponent": "Randwick Petersham 3rd Grade",
+      "grade": "Third Grade (Mitchell Cup)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "19/12/2026",
+      "result": "Randwick Petersham 3rd won by 6 wickets (DLS Method)",
+      "title": "Rd 1: Eastern Suburbs 3rd vs Randwick Petersham 3rd (19/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-22T02:38:04.235Z"
+    },
+    {
       "id": "2026-27/eastern-suburbs-3rd-grade/rd01-vs-campbelltown-camden-3rd-grade-26-09-2026",
       "path": "data/seasons/2026-27/eastern-suburbs-3rd-grade/rd01-vs-campbelltown-camden-3rd-grade-26-09-2026.json",
       "season": "2026-27",
@@ -6139,6 +6211,24 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-12-15T15:36:28.417Z"
+    },
+    {
+      "id": "2026-27/fairfield-liverpool-3rd-grade/rd01-vs-st-george-3rd-grade-19-12-2026",
+      "path": "data/seasons/2026-27/fairfield-liverpool-3rd-grade/rd01-vs-st-george-3rd-grade-19-12-2026.json",
+      "season": "2026-27",
+      "team": "Fairfield-Liverpool 3rd Grade",
+      "opponent": "St George 3rd Grade",
+      "grade": "Third Grade (Mitchell Cup)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "19/12/2026",
+      "result": "St George 3rd won by 57 runs",
+      "title": "Rd 1: St George 3rd vs Fairfield-Liverpool 3rd (19/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-22T02:38:04.244Z"
     },
     {
       "id": "2026-27/fairfield-liverpool-3rd-grade/rd01-vs-bankstown-3rd-grade-26-09-2026",
@@ -7849,6 +7939,24 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-12-15T15:36:28.417Z"
+    },
+    {
+      "id": "2026-27/gordon-3rd-grade/rd01-vs-sydney-3rd-grade-19-12-2026",
+      "path": "data/seasons/2026-27/gordon-3rd-grade/rd01-vs-sydney-3rd-grade-19-12-2026.json",
+      "season": "2026-27",
+      "team": "Gordon 3rd Grade",
+      "opponent": "Sydney 3rd Grade",
+      "grade": "Third Grade (Mitchell Cup)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "19/12/2026",
+      "result": "ABANDONED",
+      "title": "Rd 1: Gordon 3rd vs Sydney 3rd (19/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-22T02:38:04.253Z"
     },
     {
       "id": "2026-27/gordon-3rd-grade/rd01-vs-randwick-petersham-3rd-grade-26-09-2026",
@@ -11161,6 +11269,24 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-12-15T15:36:28.415Z"
+    },
+    {
+      "id": "2026-27/manly-warringah-3rd-grade/rd01-vs-western-suburbs-3rd-grade-19-12-2026",
+      "path": "data/seasons/2026-27/manly-warringah-3rd-grade/rd01-vs-western-suburbs-3rd-grade-19-12-2026.json",
+      "season": "2026-27",
+      "team": "Manly Warringah 3rd Grade",
+      "opponent": "Western Suburbs 3rd Grade",
+      "grade": "Third Grade (Mitchell Cup)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "19/12/2026",
+      "result": "Manly Warringah 3rd won by 11 runs",
+      "title": "Rd 1: Manly Warringah 3rd vs Western Suburbs 3rd (19/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-22T02:38:04.239Z"
     },
     {
       "id": "2026-27/manly-warringah-3rd-grade/rd02-vs-sydney-university-3rd-grade-10-10-2026",
@@ -14817,6 +14943,24 @@
       "savedAt": "2026-12-08T21:10:29.727Z"
     },
     {
+      "id": "2026-27/northern-district-3rd-grade/rd02-vs-opponent-3rd-grade-19-12-2026",
+      "path": "data/seasons/2026-27/northern-district-3rd-grade/rd02-vs-opponent-3rd-grade-19-12-2026.json",
+      "season": "2026-27",
+      "team": "Northern District 3rd Grade",
+      "opponent": "Opponent 3rd Grade",
+      "grade": "Third Grade (Mitchell Cup)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "2",
+      "date": "19/12/2026",
+      "result": "UTS North Sydney 3rd won by 3 wickets (DLS Method)",
+      "title": "Rd 2: Northern District 3rd vs Opponent (19/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-22T02:38:04.241Z"
+    },
+    {
       "id": "2026-27/northern-district-3rd-grade/rd03-vs-parramatta-3rd-grade-10-10-2026",
       "path": "data/seasons/2026-27/northern-district-3rd-grade/rd03-vs-parramatta-3rd-grade-10-10-2026.json",
       "season": "2026-27",
@@ -16653,6 +16797,24 @@
       "savedAt": "2026-12-15T15:36:28.403Z"
     },
     {
+      "id": "2026-27/parramatta-3rd-grade/rd01-vs-sutherland-3rd-grade-19-12-2026",
+      "path": "data/seasons/2026-27/parramatta-3rd-grade/rd01-vs-sutherland-3rd-grade-19-12-2026.json",
+      "season": "2026-27",
+      "team": "Parramatta 3rd Grade",
+      "opponent": "Sutherland 3rd Grade",
+      "grade": "Third Grade (Mitchell Cup)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "19/12/2026",
+      "result": "Parramatta Third Grade won by 7 wickets (DLS Method)",
+      "title": "Rd 1: Sutherland 3rd vs Parramatta Third Grade (19/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-22T02:38:04.227Z"
+    },
+    {
       "id": "2026-27/parramatta-3rd-grade/rd01-vs-sydney-3rd-grade-26-09-2026",
       "path": "data/seasons/2026-27/parramatta-3rd-grade/rd01-vs-sydney-3rd-grade-26-09-2026.json",
       "season": "2026-27",
@@ -18237,6 +18399,24 @@
       "savedAt": "2026-12-15T15:36:28.403Z"
     },
     {
+      "id": "2026-27/penrith-3rd-grade/rd01-vs-blacktown-3rd-grade-19-12-2026",
+      "path": "data/seasons/2026-27/penrith-3rd-grade/rd01-vs-blacktown-3rd-grade-19-12-2026.json",
+      "season": "2026-27",
+      "team": "Penrith 3rd Grade",
+      "opponent": "Blacktown 3rd Grade",
+      "grade": "Third Grade (Mitchell Cup)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "19/12/2026",
+      "result": "Blacktown 3rd won by 5 wickets (DLS Method)",
+      "title": "Rd 1: Penrith 3rd vs Blacktown 3rd (19/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-22T02:38:04.250Z"
+    },
+    {
       "id": "2026-27/penrith-3rd-grade/rd01-vs-uts-north-sydney-3rd-grade-26-09-2026",
       "path": "data/seasons/2026-27/penrith-3rd-grade/rd01-vs-uts-north-sydney-3rd-grade-26-09-2026.json",
       "season": "2026-27",
@@ -19045,6 +19225,24 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-12-15T15:36:28.396Z"
+    },
+    {
+      "id": "2026-27/randwick-petersham-3rd-grade/rd01-vs-eastern-suburbs-3rd-grade-19-12-2026",
+      "path": "data/seasons/2026-27/randwick-petersham-3rd-grade/rd01-vs-eastern-suburbs-3rd-grade-19-12-2026.json",
+      "season": "2026-27",
+      "team": "Randwick Petersham 3rd Grade",
+      "opponent": "Eastern Suburbs 3rd Grade",
+      "grade": "Third Grade (Mitchell Cup)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "19/12/2026",
+      "result": "Randwick Petersham 3rd won by 6 wickets (DLS Method)",
+      "title": "Rd 1: Eastern Suburbs 3rd vs Randwick Petersham 3rd (19/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-22T02:38:04.235Z"
     },
     {
       "id": "2026-27/randwick-petersham-3rd-grade/rd01-vs-gordon-3rd-grade-26-09-2026",
@@ -21405,6 +21603,24 @@
       "savedAt": "2026-12-15T15:36:28.412Z"
     },
     {
+      "id": "2026-27/st-george-3rd-grade/rd01-vs-fairfield-liverpool-3rd-grade-19-12-2026",
+      "path": "data/seasons/2026-27/st-george-3rd-grade/rd01-vs-fairfield-liverpool-3rd-grade-19-12-2026.json",
+      "season": "2026-27",
+      "team": "St George 3rd Grade",
+      "opponent": "Fairfield-Liverpool 3rd Grade",
+      "grade": "Third Grade (Mitchell Cup)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "19/12/2026",
+      "result": "St George 3rd won by 57 runs",
+      "title": "Rd 1: St George 3rd vs Fairfield-Liverpool 3rd (19/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-22T02:38:04.244Z"
+    },
+    {
       "id": "2026-27/st-george-3rd-grade/rd01-vs-blacktown-3rd-grade-26-09-2026",
       "path": "data/seasons/2026-27/st-george-3rd-grade/rd01-vs-blacktown-3rd-grade-26-09-2026.json",
       "season": "2026-27",
@@ -22125,6 +22341,24 @@
       "savedAt": "2026-12-15T15:36:28.406Z"
     },
     {
+      "id": "2026-27/sutherland-3rd-grade/rd01-vs-parramatta-3rd-grade-19-12-2026",
+      "path": "data/seasons/2026-27/sutherland-3rd-grade/rd01-vs-parramatta-3rd-grade-19-12-2026.json",
+      "season": "2026-27",
+      "team": "Sutherland 3rd Grade",
+      "opponent": "Parramatta 3rd Grade",
+      "grade": "Third Grade (Mitchell Cup)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "19/12/2026",
+      "result": "Parramatta Third Grade won by 7 wickets (DLS Method)",
+      "title": "Rd 1: Sutherland 3rd vs Parramatta Third Grade (19/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-22T02:38:04.227Z"
+    },
+    {
       "id": "2026-27/sutherland-3rd-grade/rd01-vs-western-suburbs-3rd-grade-26-09-2026",
       "path": "data/seasons/2026-27/sutherland-3rd-grade/rd01-vs-western-suburbs-3rd-grade-26-09-2026.json",
       "season": "2026-27",
@@ -22807,6 +23041,24 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-12-15T15:36:28.389Z"
+    },
+    {
+      "id": "2026-27/sydney-3rd-grade/rd01-vs-gordon-3rd-grade-19-12-2026",
+      "path": "data/seasons/2026-27/sydney-3rd-grade/rd01-vs-gordon-3rd-grade-19-12-2026.json",
+      "season": "2026-27",
+      "team": "Sydney 3rd Grade",
+      "opponent": "Gordon 3rd Grade",
+      "grade": "Third Grade (Mitchell Cup)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "1",
+      "date": "19/12/2026",
+      "result": "ABANDONED",
+      "title": "Rd 1: Gordon 3rd vs Sydney 3rd (19/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-22T02:38:04.253Z"
     },
     {
       "id": "2026-27/sydney-3rd-grade/rd01-vs-parramatta-3rd-grade-26-09-2026",
@@ -25777,6 +26029,24 @@
       "hasScorecard": true,
       "hasBallByBall": true,
       "savedAt": "2026-12-15T15:36:28.401Z"
+    },
+    {
+      "id": "2026-27/western-suburbs-3rd-grade/rd02-vs-manly-warringah-3rd-grade-19-12-2026",
+      "path": "data/seasons/2026-27/western-suburbs-3rd-grade/rd02-vs-manly-warringah-3rd-grade-19-12-2026.json",
+      "season": "2026-27",
+      "team": "Western Suburbs 3rd Grade",
+      "opponent": "Manly Warringah 3rd Grade",
+      "grade": "Third Grade (Mitchell Cup)",
+      "club": "NSW Premier Cricket",
+      "comp": "NSW Premier Cricket",
+      "round": "2",
+      "date": "19/12/2026",
+      "result": "Manly Warringah 3rd won by 11 runs",
+      "title": "Rd 2: Manly Warringah 3rd vs Western Suburbs 3rd (19/12/2026)",
+      "hasCsv": true,
+      "hasScorecard": true,
+      "hasBallByBall": true,
+      "savedAt": "2026-12-22T02:38:04.239Z"
     },
     {
       "id": "2026-27/western-suburbs-3rd-grade/rd03-vs-gordon-3rd-grade-10-10-2026",
