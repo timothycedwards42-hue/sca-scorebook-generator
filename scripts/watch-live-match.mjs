@@ -162,6 +162,26 @@ async function sbUpsert(baseUrl, serviceKey, table, onConflict, rows) {
   return true;
 }
 
+async function pruneStaleLivePlayerStats(baseUrl, serviceKey, matchKey, teamName, statsRows) {
+  if (!matchKey || !teamName || !Array.isArray(statsRows) || !statsRows.length) return;
+  const origin = getSupabaseOrigin(baseUrl);
+  const listUrl = `${origin}/rest/v1/player_match_stats?select=player_name&match_key=eq.${encodeURIComponent(matchKey)}&team=eq.${encodeURIComponent(teamName)}`;
+  const listRes = await fetch(listUrl, { headers: sbHeaders(serviceKey, 'return=representation') });
+  if (!listRes.ok) return;
+  const existing = await listRes.json().catch(() => []);
+  const validSet = new Set(statsRows.map((r) => String(r.player_name || '').trim()).filter(Boolean));
+  const staleNames = existing
+    .map((r) => String(r.player_name || '').trim())
+    .filter((nm) => nm && !validSet.has(nm));
+  for (const staleName of staleNames) {
+    const delUrl = `${origin}/rest/v1/player_match_stats?match_key=eq.${encodeURIComponent(matchKey)}&team=eq.${encodeURIComponent(teamName)}&player_name=eq.${encodeURIComponent(staleName)}`;
+    const delRes = await fetch(delUrl, { method: 'DELETE', headers: sbHeaders(serviceKey, 'return=minimal') });
+    if (delRes.ok) {
+      console.log(`[${fmtClock()}] Pruned stale player row: ${staleName}`);
+    }
+  }
+}
+
 async function readControlStatus(baseUrl, serviceKey, controlId) {
   try {
     const url = `${getSupabaseOrigin(baseUrl)}/rest/v1/cricket_analyses?select=id,report&id=eq.${encodeURIComponent(controlId)}`;
@@ -444,6 +464,7 @@ async function main() {
             await sbUpsert(supabaseUrl, serviceKey, 'innings', 'match_key,innings_number', inningsRows);
             if (statsRows.length > 0) {
               await sbUpsert(supabaseUrl, serviceKey, 'player_match_stats', 'match_key,team,player_name', statsRows);
+              await pruneStaleLivePlayerStats(supabaseUrl, serviceKey, matchRow.id, matchRow.team, statsRows);
             }
             if (inningsRows.length > 0) {
               pushedSummary = inningsRows
