@@ -1,0 +1,71 @@
+name: Watch Live PlayCricket Match
+
+on:
+  workflow_dispatch:
+    inputs:
+      team_name:
+        description: 'Exact PlayCricket team name (e.g. North Shore U13/1)'
+        required: true
+        type: string
+      match_url:
+        description: 'PlayCricket match URL or match ID'
+        required: true
+        type: string
+      season:
+        description: 'Season folder label'
+        required: false
+        default: '2026-27'
+        type: string
+      interval_sec:
+        description: 'Seconds between polls (min 20)'
+        required: false
+        default: '60'
+        type: string
+      max_minutes:
+        description: 'Safety auto-stop in minutes (default 360 = 6h)'
+        required: false
+        default: '360'
+        type: string
+
+concurrency:
+  group: watch-live-playcricket
+  cancel-in-progress: true
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      TZ: Australia/Sydney
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Playwright Chromium
+        run: |
+          npm ci || npm install
+          npx playwright install chromium --with-deps
+
+      - name: Watch live match and push updates to Supabase
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          TEAM_NAME: ${{ inputs.team_name }}
+          MATCH_URL: ${{ inputs.match_url }}
+          SEASON: ${{ inputs.season }}
+          INTERVAL_SEC: ${{ inputs.interval_sec }}
+          MAX_MINUTES: ${{ inputs.max_minutes }}
+        run: |
+          node scripts/watch-live-match.mjs \
+            --match-id "$MATCH_URL" \
+            --team "$TEAM_NAME" \
+            --season "${SEASON:-2026-27}" \
+            --interval "${INTERVAL_SEC:-60}" \
+            --max-minutes "${MAX_MINUTES:-360}" \
+            --push-supabase
