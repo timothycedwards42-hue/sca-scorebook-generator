@@ -1,0 +1,35 @@
+{
+  "updatedAt": "2026-12-27T22:20:31.577Z",
+  "fixtures": [
+    {
+      "title": "Sat, 30 Jan 2027 - Mosman U10 Boland v NS U10 Mixed Green",
+      "date": "30/01/2027",
+      "isoDate": "2027-01-30",
+      "grade": "Saturday U10 North Stage 1"
+    },
+    {
+      "title": "Sat, 6 Feb 2027 - LDCC S1 Ellis v Mosman U10 Boland",
+      "date": "06/02/2027",
+      "isoDate": "2027-02-06",
+      "grade": "Saturday U10 North Stage 1"
+    },
+    {
+      "title": "Sat, 13 Feb 2027 - LDCC U10 Murphy v Mosman U10 Boland",
+      "date": "13/02/2027",
+      "isoDate": "2027-02-13",
+      "grade": "Saturday U10 North Stage 1"
+    },
+    {
+      "title": "Sat, 20 Feb 2027 - Gordon U10 Thunder v Mosman U10 Boland",
+      "date": "20/02/2027",
+      "isoDate": "2027-02-20",
+      "grade": "Saturday U10 North Stage 1"
+    },
+    {
+      "title": "Sat, 27 Feb 2027 - Mosman U10 Cummins v Mosman U10 Boland",
+      "date": "27/02/2027",
+      "isoDate": "2027-02-27",
+      "grade": "Saturday U10 North Stage 1"
+    }
+  ]
+}
