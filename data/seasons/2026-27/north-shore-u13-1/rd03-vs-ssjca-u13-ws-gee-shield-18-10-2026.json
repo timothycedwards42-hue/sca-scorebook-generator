@@ -10,12 +10,13 @@
     "comp": "NSJCA Rep Teams",
     "club": "North Shore Junior Cricket Association",
     "grade": "North Shore U13/1",
-    "venue": "",
-    "toss": "",
+    "venue": "Princes Park (Primula Oval)",
+    "toss": "North Shore U13 Gee (bowl)",
     "round": "3",
     "date": "18/10/2026",
     "result": "SSJCA U13 WS Gee Shield won by 89 runs",
-    "scorers": "PlayCricket Ball-by-Ball CSV"
+    "scorers": "PlayCricket Ball-by-Ball CSV",
+    "umpires": "Nagendra Swamy, Peter Schouten"
   },
   "innings": [
     {

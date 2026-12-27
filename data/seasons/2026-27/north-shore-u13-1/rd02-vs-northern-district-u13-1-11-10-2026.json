@@ -10,12 +10,13 @@
     "comp": "NSJCA Rep Teams",
     "club": "North Shore Junior Cricket Association",
     "grade": "North Shore U13/1",
-    "venue": "",
-    "toss": "",
+    "venue": "Curtis Oval",
+    "toss": "North Shore U13 Gee (bowl)",
     "round": "2",
     "date": "11/10/2026",
     "result": "North Shore U13 Gee won by 4 wickets",
-    "scorers": "PlayCricket Ball-by-Ball CSV"
+    "scorers": "PlayCricket Ball-by-Ball CSV",
+    "umpires": "Syed Tanzeel Haider, Kahandawala Gunawardhana"
   },
   "innings": [
     {

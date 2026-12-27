@@ -596,6 +596,7 @@ function main() {
         grade: args.grade || args.team,
         venue: (sidecar && sidecar.venue) || '',
         toss: (sidecar && sidecar.toss) || '',
+        umpires: (sidecar && sidecar.umpires) || '',
         startTime: (sidecar && sidecar.startTime) || '',
         round,
         date,

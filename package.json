@@ -13,7 +13,8 @@
     "sync-season": "node scripts/sync-current-season.mjs",
     "sync-supabase": "node scripts/sync-to-supabase.mjs",
     "scorebook": "node scripts/preview-scorebook.mjs",
-    "build-lulu": "node scripts/build-lulu-book.mjs"
+    "build-lulu": "node scripts/build-lulu-book.mjs",
+    "enrich-metadata": "node scripts/enrich-match-metadata.mjs"
   },
   "devDependencies": {
     "playwright": "^1.50.0"

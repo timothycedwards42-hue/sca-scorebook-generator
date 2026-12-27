@@ -296,8 +296,52 @@ async function downloadSingleMatch(page, matchName, outFile) {
   return matchId;
 }
 
+export async function fetchMatchSummaryApi(matchId) {
+  if (!matchId) return { result: '', venue: '', toss: '', umpires: '', gradeId: '', gradeName: '' };
+  const base = `https://grassrootsapiproxy.cricket.com.au/scores/matches/${encodeURIComponent(matchId)}`;
+  let venue = '';
+  let toss = '';
+  let result = '';
+  let umpires = '';
+  let gradeId = '';
+  let gradeName = '';
+
+  try {
+    const res = await fetch(`${base}?responseModifier=includeScorecard&jsconfig=eccn%3Atrue`);
+    if (res.ok) {
+      const data = await res.json();
+      venue = (data.venue?.name || data.venue?.playingSurface?.name || '').trim();
+      result = (data.matchSummary?.resultText || '').trim();
+      gradeId = data.grade?.id || '';
+      gradeName = (data.grade?.name || '').trim();
+      const teams = Array.isArray(data.matchSummary?.teams) ? data.matchSummary.teams : [];
+      const tossWinner = teams.find(t => t && t.wonToss === true);
+      if (tossWinner && tossWinner.displayName) {
+        const decision = tossWinner.battedFirst === true ? 'bat' : (tossWinner.battedFirst === false ? 'bowl' : '');
+        toss = decision ? `${tossWinner.displayName} (${decision})` : tossWinner.displayName;
+      }
+    }
+  } catch {}
+
+  try {
+    const offRes = await fetch(`${base}/officials?jsconfig=eccn%3Atrue`);
+    if (offRes.ok) {
+      const offData = await offRes.json();
+      const list = Array.isArray(offData.officials) ? offData.officials : [];
+      umpires = list
+        .filter(o => o && o.name && (!o.role || /umpire/i.test(o.role)))
+        .map(o => String(o.name).replace(/\s+/g, ' ').trim())
+        .filter(Boolean)
+        .join(', ');
+    }
+  } catch {}
+
+  return { result, venue, toss, umpires, gradeId, gradeName };
+}
+
 export async function scrapeMatchPage(matchPage, matchId) {
   const baseUrl = `https://play.cricket.com.au/match/${matchId}`;
+  const summaryApiPromise = fetchMatchSummaryApi(matchId);
   await matchPage.goto(`${baseUrl}?tab=scorecard`, { waitUntil: 'domcontentloaded', timeout: 30000 });
   await matchPage.locator('table[aria-label="Batting players"]').first().waitFor({ state: 'visible', timeout: 25000 }).catch(() => {});
   await matchPage.waitForTimeout(1000);
@@ -327,6 +371,11 @@ export async function scrapeMatchPage(matchPage, matchId) {
     }
     return { result, venue, toss, startTime };
   });
+  const summaryApi = await summaryApiPromise;
+  headerInfo.result = headerInfo.result || summaryApi.result;
+  headerInfo.venue = summaryApi.venue || headerInfo.venue;
+  headerInfo.toss = summaryApi.toss || headerInfo.toss;
+  headerInfo.umpires = summaryApi.umpires || '';
 
   const extractCurrentScorecard = async () => {
     return await matchPage.evaluate(() => {
@@ -514,6 +563,7 @@ export async function scrapeMatchPage(matchPage, matchId) {
     result: headerInfo.result || '',
     venue: headerInfo.venue || '',
     toss: headerInfo.toss || '',
+    umpires: headerInfo.umpires || '',
     startTime: headerInfo.startTime || '',
     innings
   };

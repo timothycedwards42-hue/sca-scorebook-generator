@@ -10,12 +10,13 @@
     "comp": "NSJCA Rep Teams",
     "club": "North Shore Junior Cricket Association",
     "grade": "North Shore U13/1",
-    "venue": "",
-    "toss": "",
+    "venue": "Princes Park (Primula Oval)",
+    "toss": "U13 Div 1 St George GEE (bat)",
     "round": "5",
     "date": "01/11/2026",
     "result": "North Shore U13 Gee won by 1 run",
-    "scorers": "PlayCricket Ball-by-Ball CSV"
+    "scorers": "PlayCricket Ball-by-Ball CSV",
+    "umpires": "Mithun Antony, William Blazey"
   },
   "innings": [
     {
@@ -8033,5 +8034,6 @@
       "preSplit": true,
       "dismissalCount": 0
     }
-  }
+  },
+  "matchId": "6ff1fa13-8dc2-49ca-9515-3be467c54fba"
 }

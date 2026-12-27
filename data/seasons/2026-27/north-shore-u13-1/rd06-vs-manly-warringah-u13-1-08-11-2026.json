@@ -10,12 +10,13 @@
     "comp": "NSJCA Rep Teams",
     "club": "North Shore Junior Cricket Association",
     "grade": "North Shore U13/1",
-    "venue": "",
-    "toss": "",
+    "venue": "Nolan Reserve",
+    "toss": "North Shore U13 Gee (bowl)",
     "round": "6",
     "date": "08/11/2026",
     "result": "Manly Warringah U13/1 won by 55 runs (Custom Target Score)",
-    "scorers": "PlayCricket Ball-by-Ball CSV"
+    "scorers": "PlayCricket Ball-by-Ball CSV",
+    "umpires": "Stephen Blomfield, Mark Adams"
   },
   "innings": [
     {

@@ -10,12 +10,13 @@
     "comp": "NSJCA Rep Teams",
     "club": "North Shore Junior Cricket Association",
     "grade": "North Shore U13/1",
-    "venue": "",
-    "toss": "",
+    "venue": "Princes Park (Primula Oval)",
+    "toss": "North Shore U13 Gee (bowl)",
     "round": "1",
     "date": "27/09/2026",
     "result": "ABANDONED",
-    "scorers": "PlayCricket Ball-by-Ball CSV"
+    "scorers": "PlayCricket Ball-by-Ball CSV",
+    "umpires": "Mark Adams, Peter Schouten"
   },
   "innings": [
     {

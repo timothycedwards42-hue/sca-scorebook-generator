@@ -2738,41 +2738,72 @@ function renderScorebookTo(svg, st, meta) {
     : 'SYDNEY CRICKET ASSOCIATION SCORE BOOK';
   addText(470, 38, titleText, { size: data.isStage1 ? 13.5 : 15, bold: true, anchor: 'middle' });
 
+  const addHeaderVal = (x, y, rawTxt, maxWidth, baseSize = 9.5, minSize = 6.2) => {
+    const txt = String(rawTxt || '').trim();
+    if (!txt) return;
+    const el = addText(x, y, txt, { size: baseSize, hand: true });
+    if (el && maxWidth > 0 && typeof el.getComputedTextLength === 'function') {
+      let sz = baseSize;
+      while (sz > minSize && el.getComputedTextLength() > maxWidth) {
+        sz = Math.max(minSize, +(sz - 0.4).toFixed(1));
+        el.setAttribute('font-size', sz);
+      }
+    }
+  };
+
+  const formatDisplayGrade = (rawGrade, rawClub) => {
+    const g = String(rawGrade || '').trim();
+    const c = String(rawClub || '').trim();
+    if (!g || !c) return g;
+    // Strip redundant leading club prefix (e.g. "North Shore" from "North Shore U13/1")
+    const stopWords = new Set(['cricket', 'club', 'junior', 'district', 'association', 'rep', 'teams', 'representative', 'nsw', 'premier', 'and', 'city', 'suburbs', 'the']);
+    const clubTokens = c.split(/[^A-Za-z0-9']+/).filter(t => t && !stopWords.has(t.toLowerCase()));
+    if (clubTokens.length > 0) {
+      for (let len = Math.min(clubTokens.length, 3); len >= 1; len--) {
+        const prefix = clubTokens.slice(0, len).join('\\s+');
+        const re = new RegExp(`^${prefix}\\s+(.+)$`, 'i');
+        const match = g.match(re);
+        if (match && match[1].trim()) return match[1].trim();
+      }
+    }
+    return g;
+  };
+
   addText(165, 60, 'COMPETITION', { size: 7.5, bold: true });
-  addText(245, 59, m.comp, { size: 9.5, hand: true });
+  addHeaderVal(245, 59, m.comp, 168, 9.5);
   addLine(240, 64, 415, 64, 0.8, '1.5,1.5');
 
   addText(165, 78, 'MATCH AGAINST', { size: 7.5, bold: true });
-  addText(245, 77, st.against || '', { size: 9.5, hand: true });
+  addHeaderVal(245, 77, m.opponent || st.against || '', 168, 9.5);
   addLine(245, 82, 415, 82, 0.8, '1.5,1.5');
 
   addText(165, 96, 'TOSS WON BY', { size: 7.5, bold: true });
-  addText(245, 95, m.toss, { size: 9.5, hand: true });
+  addHeaderVal(245, 95, m.toss, 168, 9.0);
   addLine(240, 100, 415, 100, 0.8, '1.5,1.5');
 
   addText(425, 60, 'CLUB', { size: 7.5, bold: true });
-  addText(460, 59, m.club, { size: 9, hand: true });
+  addHeaderVal(460, 59, m.club, 198, 9.0);
   addLine(455, 64, 660, 64, 0.8, '1.5,1.5');
 
   addText(425, 78, 'PLAYED AT', { size: 7.5, bold: true });
-  addText(482, 77, m.venue, { size: 9, hand: true });
+  addHeaderVal(482, 77, m.venue, 176, 9.0);
   addLine(480, 82, 660, 82, 0.8, '1.5,1.5');
 
   const displayTeam = ((st.team === 'Team 1' || st.team === 'Team 2') && !st.csv && !st.scorecard) ? '' : (st.team || st.label);
   addText(425, 96, 'INNINGS OF', { size: 7.5, bold: true });
-  addText(492, 95, displayTeam, { size: 9.5, hand: true });
+  addHeaderVal(492, 95, displayTeam, 166, 9.5);
   addLine(488, 100, 660, 100, 0.8, '1.5,1.5');
 
   addText(670, 60, 'GRADE', { size: 7.5, bold: true });
-  addText(715, 59, m.grade, { size: 9.5, hand: true });
+  addHeaderVal(715, 59, formatDisplayGrade(m.grade, m.club), 108, 9.5);
   addLine(710, 64, 825, 64, 0.8, '1.5,1.5');
 
   addText(670, 78, 'ROUND No', { size: 7.5, bold: true });
-  addText(730, 77, m.round, { size: 9.5, hand: true });
+  addHeaderVal(730, 77, m.round, 92, 9.5);
   addLine(725, 82, 825, 82, 0.8, '1.5,1.5');
 
   addText(670, 96, 'DATE', { size: 7.5, bold: true });
-  addText(715, 95, m.date, { size: 9.5, hand: true });
+  addHeaderVal(715, 95, m.date, 108, 9.5);
   addLine(705, 100, 825, 100, 0.8, '1.5,1.5');
 
   addRect(832, 20, 148, 485, { w: 1.2 });
@@ -3226,6 +3257,7 @@ function renderScorebookTo(svg, st, meta) {
   addLine(445, 502, 445, 525, 0.7);
   addText(449, 510, 'UMPIRES', { size: 5.5, bold: true });
   addText(449, 517, 'NAMES', { size: 5.5, bold: true });
+  if (m.umpires) addFittedBoxText(482, 513.5, m.umpires, 119, 8.0, 5.2);
   addLine(605, 502, 605, 525, 0.7);
   addText(609, 510, 'UMPIRES', { size: 5.5, bold: true });
   addText(609, 517, 'SIGNATURES', { size: 5.5, bold: true });
@@ -3857,8 +3889,10 @@ function loadGameArchiveObject(gameObj) {
   if (!gameObj || typeof gameObj !== 'object') return;
   const meta = gameObj.match || gameObj.sharedMeta || {};
   Object.assign(sharedMeta, {
-    comp: '', club: '', grade: '', venue: '', toss: '', round: '', date: '', result: '', scorers: ''
-  }, meta);
+    comp: '', club: '', grade: '', venue: '', toss: '', umpires: '', opponent: '', round: '', date: '', result: '', scorers: ''
+  }, meta, {
+    opponent: gameObj.opponent || meta.opponent || ''
+  });
   ['comp', 'club', 'grade', 'venue', 'toss', 'round', 'date', 'result', 'scorers'].forEach(k => {
     const el = document.getElementById('meta' + k.charAt(0).toUpperCase() + k.slice(1));
     if (el) el.value = sharedMeta[k] || '';

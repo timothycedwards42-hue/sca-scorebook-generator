@@ -10,12 +10,13 @@
     "comp": "NSJCA Rep Teams",
     "club": "North Shore Junior Cricket Association",
     "grade": "North Shore U13/1",
-    "venue": "",
-    "toss": "",
+    "venue": "Princes Park (Primula Oval)",
+    "toss": "Parramatta U13 Div 1 (bowl)",
     "round": "4",
     "date": "25/10/2026",
     "result": "Parramatta U13 Div 1 won by 8 wickets",
-    "scorers": "PlayCricket Ball-by-Ball CSV"
+    "scorers": "PlayCricket Ball-by-Ball CSV",
+    "umpires": "Darren Waterson, David Barwise"
   },
   "innings": [
     {
