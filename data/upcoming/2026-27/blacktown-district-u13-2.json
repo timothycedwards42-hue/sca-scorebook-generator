@@ -1,0 +1,23 @@
+{
+  "updatedAt": "2026-12-27T23:35:27.865Z",
+  "fixtures": [
+    {
+      "title": "Sun, 24 Jan 2027 - North Shore U13/2 v Blacktown District U13/2",
+      "date": "24/01/2027",
+      "isoDate": "2027-01-24",
+      "grade": "Creek Shield"
+    },
+    {
+      "title": "Sun, 31 Jan 2027 - NWS Hurricanes U13 Boys v Blacktown District U13/2",
+      "date": "31/01/2027",
+      "isoDate": "2027-01-31",
+      "grade": "Creek Shield"
+    },
+    {
+      "title": "Sun, 7 Feb 2027 - Blacktown District U13/2 v Hornsby Ku-ring-gai & Hills District U13/2",
+      "date": "07/02/2027",
+      "isoDate": "2027-02-07",
+      "grade": "Creek Shield"
+    }
+  ]
+}

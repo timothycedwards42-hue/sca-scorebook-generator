@@ -1,0 +1,17 @@
+{
+  "updatedAt": "2026-12-27T23:40:49.538Z",
+  "fixtures": [
+    {
+      "title": "Sun, 24 Jan 2027 - North Shore U13/2 v Blacktown District U13/2",
+      "date": "24/01/2027",
+      "isoDate": "2027-01-24",
+      "grade": "North Shore U13/2"
+    },
+    {
+      "title": "Sun, 7 Feb 2027 - North Shore U13/2 v Inner West Harbour U13- 2",
+      "date": "07/02/2027",
+      "isoDate": "2027-02-07",
+      "grade": "North Shore U13/2"
+    }
+  ]
+}
