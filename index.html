@@ -1575,6 +1575,11 @@ function getSurname(fullName) {
 function parsePlayHQGranular(text) {
   const lines = String(text || '').split(/\r?\n/).map(l => l.trim()).filter(l => l && !l.startsWith('Over '));
   const results = {};
+  const pushEntry = (ball, toLine, desc) => {
+    if (!results[ball]) results[ball] = [];
+    // PlayHQ Ball-by-Ball is reverse-chronological; unshift so results[ball] is chronological
+    results[ball].unshift({ toLine: String(toLine || '').toLowerCase(), desc: String(desc || '').toLowerCase() });
+  };
   let i = 0;
   while (i < lines.length) {
     if (/^\d+\.\d+$/.test(lines[i])) {
@@ -1600,7 +1605,7 @@ function parsePlayHQGranular(text) {
             descParts.push(lines[j]);
             j++;
           }
-          results[ball] = descParts.join(' ').toLowerCase();
+          pushEntry(ball, toLine.slice(0, colonIdx), descParts.join(' '));
           i = j;
           continue;
         }
@@ -1610,7 +1615,7 @@ function parsePlayHQGranular(text) {
           descParts.push(lines[j]);
           j++;
         }
-        results[ball] = descParts.join(' ').toLowerCase();
+        pushEntry(ball, toLine, descParts.join(' '));
         i = j;
         continue;
       }
@@ -1974,12 +1979,14 @@ function normalizeDelivery(ballStr, scoreStr, bowler, batter, csvEvent, granular
   const ev = rawEv.toLowerCase();
   const desc = (granularDesc || '').toLowerCase();
 
-  const mDescRun = desc.match(/\bmade\s+(\d+)\s*runs?\b/);
-  if (mDescRun) {
-    batterRuns = parseInt(mDescRun[1], 10);
-  } else if (!ev.includes('no run')) {
-    const mRun = ev.match(/(\d+)\s*runs?/);
-    if (mRun) batterRuns = parseInt(mRun[1], 10);
+  if (ev) {
+    if (!ev.includes('no run')) {
+      const mRun = ev.match(/(\d+)\s*runs?/);
+      if (mRun) batterRuns = parseInt(mRun[1], 10);
+    }
+  } else {
+    const mDescRun = desc.match(/\bmade\s+(\d+)\s*runs?\b/);
+    if (mDescRun) batterRuns = parseInt(mDescRun[1], 10);
   }
 
   if (/\b\d*\s*wd\b|\bwide\b/.test(ev)) {
@@ -2008,11 +2015,9 @@ function normalizeDelivery(ballStr, scoreStr, bowler, batter, csvEvent, granular
 
   const evNoNotOut = ev.replace(/\bnot\s+out\b/g, '');
   const descNoNotOut = desc.replace(/\bnot\s+out\b/g, '');
-  if (
-    ev.includes('dismissed') ||
-    /\bout\b/.test(evNoNotOut) ||
-    /\bwas\s+(run[\s-]out|caught|bowled|stumped|lbw|dismissed)\b|\b(run[\s-]out|hit\s+wicket|dismissed)\b/.test(descNoNotOut)
-  ) {
+  const csvHasWicket = ev.includes('dismissed') || /\bout\b/.test(evNoNotOut);
+  const descHasWicket = /\bwas\s+(run[\s-]out|caught|bowled|stumped|lbw|dismissed)\b|\b(run[\s-]out|hit\s+wicket|dismissed)\b/.test(descNoNotOut);
+  if (csvHasWicket || (!ev && descHasWicket)) {
     isWicket = true;
     if (dismissedBatter !== batter || ev.includes('run out') || ev.includes('run-out') || descNoNotOut.includes('run out') || descNoNotOut.includes('run-out')) wicketKind = 'run out';
     else if (descNoNotOut.includes('stumped')) wicketKind = 'stumped';
@@ -2124,7 +2129,16 @@ function compileInningsModel(sideNum) {
       const c = csvRows[i];
       const fullBowler = resolveBowler(c.bowler);
       const fullBatter = resolveBatter(c.batter);
-      const granularDesc = granularMap[c.ball] || '';
+      let granularDesc = '';
+      const bucket = granularMap[c.ball];
+      if (Array.isArray(bucket) && bucket.length > 0) {
+        const batSurname = getSurname(fullBatter).toLowerCase();
+        const matchIdx = batSurname
+          ? bucket.findIndex(item => item.toLine.includes(batSurname))
+          : 0;
+        const chosen = bucket.splice(matchIdx >= 0 ? matchIdx : 0, 1)[0];
+        granularDesc = chosen ? chosen.desc : '';
+      }
       rawDeliveries.push(normalizeDelivery(c.ball, c.score, fullBowler, fullBatter, c.event, granularDesc, resolveBatter));
     }
     const deliveries = [];
