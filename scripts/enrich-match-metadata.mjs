@@ -3,6 +3,9 @@
  * Enrich saved match JSONs in data/seasons/ with Venue, Toss, Umpires, and missing matchIds
  * directly from PlayCricket's Match Summary & Officials JSON API (no browser needed).
  *
+ * Also exports `enrichGameEntries()` so `preview-scorebook.mjs` and `build-lulu-book.mjs`
+ * automatically backfill missing metadata before rendering any scorebook or scorecard.
+ *
  * Usage:
  *   node scripts/enrich-match-metadata.mjs --season "2026-27" --team "North Shore U13/1"
  *   node scripts/enrich-match-metadata.mjs --season "2026-27" --team "North Shore" --force
@@ -83,6 +86,145 @@ function findMatchingGradeFixture(gradeMatches, gameDoc) {
   return bestScore >= 10 ? best : null;
 }
 
+function needsEnrichment(doc) {
+  const m = doc?.match || {};
+  return !doc?.matchId || !m.venue || !m.toss || !m.umpires;
+}
+
+/**
+ * Enrich a list of index entries (each with `.path`) in place on disk.
+ * Skips network calls completely if every game already has matchId, venue, toss, and umpires (unless `force: true`).
+ *
+ * @param {Array<{path: string}>} entries - Target games to enrich
+ * @param {object} [opts]
+ * @param {boolean} [opts.force=false]
+ * @param {boolean} [opts.dryRun=false]
+ * @param {boolean} [opts.rebuildIndex=true]
+ * @param {boolean} [opts.quiet=false]
+ * @param {Array<{path: string}>} [opts.siblingEntries=[]] - Optional same-team games used to discover gradeId if target lacks matchId
+ * @returns {Promise<{ updatedCount: number, totalCount: number }>}
+ */
+export async function enrichGameEntries(entries, opts = {}) {
+  const {
+    force = false,
+    dryRun = false,
+    rebuildIndex = true,
+    quiet = false,
+    siblingEntries = []
+  } = opts;
+
+  const loaded = entries.map(entry => {
+    const absPath = path.isAbsolute(entry.path) ? entry.path : path.join(repoRoot, entry.path);
+    const doc = JSON.parse(fs.readFileSync(absPath, 'utf8'));
+    return { entry, absPath, doc };
+  });
+
+  const targets = force ? loaded : loaded.filter(item => needsEnrichment(item.doc));
+  if (targets.length === 0) {
+    return { updatedCount: 0, totalCount: loaded.length };
+  }
+
+  if (!quiet) {
+    console.log(`Backfilling match summary metadata (venue/toss/umpires) for ${targets.length} match(es)...`);
+  }
+
+  const discoveredGradeIds = new Set();
+  const summaryCache = new Map();
+
+  for (const item of targets) {
+    const matchId = item.doc.matchId || '';
+    if (!matchId) continue;
+    const info = await fetchMatchSummaryApi(matchId);
+    summaryCache.set(matchId, info);
+    if (info.gradeId) discoveredGradeIds.add(info.gradeId);
+  }
+
+  // If any target is missing matchId, try to discover gradeId from other loaded/sibling games
+  if (targets.some(item => !item.doc.matchId)) {
+    if (discoveredGradeIds.size === 0) {
+      const candidates = [...loaded.map(l => l.entry), ...siblingEntries];
+      for (const cand of candidates) {
+        const absPath = path.isAbsolute(cand.path) ? cand.path : path.join(repoRoot, cand.path);
+        if (!fs.existsSync(absPath)) continue;
+        const cDoc = JSON.parse(fs.readFileSync(absPath, 'utf8'));
+        if (!cDoc.matchId) continue;
+        const info = summaryCache.get(cDoc.matchId) || await fetchMatchSummaryApi(cDoc.matchId);
+        summaryCache.set(cDoc.matchId, info);
+        if (info.gradeId) {
+          discoveredGradeIds.add(info.gradeId);
+          break;
+        }
+      }
+    }
+
+    if (discoveredGradeIds.size > 0) {
+      let gradeMatches = [];
+      for (const gid of discoveredGradeIds) {
+        gradeMatches = gradeMatches.concat(await fetchGradeMatches(gid));
+      }
+      for (const item of targets) {
+        if (item.doc.matchId) continue;
+        const fx = findMatchingGradeFixture(gradeMatches, item.doc);
+        if (fx && fx.id) {
+          item.doc.matchId = fx.id;
+          if (!quiet) console.log(`  Recovered matchId for Rd ${item.doc.match?.round || '?'} vs ${item.doc.opponent}: ${fx.id}`);
+          const info = await fetchMatchSummaryApi(fx.id);
+          summaryCache.set(fx.id, info);
+        }
+      }
+    }
+  }
+
+  let updatedCount = 0;
+  for (const item of targets) {
+    const { doc, absPath } = item;
+    const info = doc.matchId ? summaryCache.get(doc.matchId) : null;
+    if (!info) {
+      if (!quiet) console.log(`  [skip] Rd ${doc.match?.round || '?'} vs ${doc.opponent}: no matchId found`);
+      continue;
+    }
+
+    doc.match = doc.match || {};
+    let changed = false;
+
+    if (info.venue && (force || !doc.match.venue)) {
+      if (doc.match.venue !== info.venue) { doc.match.venue = info.venue; changed = true; }
+    }
+    if (info.toss && (force || !doc.match.toss)) {
+      if (doc.match.toss !== info.toss) { doc.match.toss = info.toss; changed = true; }
+    }
+    if (info.umpires && (force || !doc.match.umpires)) {
+      if (doc.match.umpires !== info.umpires) { doc.match.umpires = info.umpires; changed = true; }
+    }
+    if (info.result && !doc.match.result) {
+      doc.match.result = info.result;
+      changed = true;
+    }
+
+    if (changed) {
+      updatedCount++;
+      if (!quiet) {
+        console.log(
+          `  [updated] Rd ${doc.match.round || '?'} vs ${doc.opponent} -> venue="${doc.match.venue || ''}" | toss="${doc.match.toss || ''}" | umpires="${doc.match.umpires || ''}"`
+        );
+      }
+      if (!dryRun) {
+        fs.writeFileSync(absPath, JSON.stringify(doc, null, 2) + '\n', 'utf8');
+      }
+    } else if (!quiet) {
+      console.log(
+        `  [ok]      Rd ${doc.match.round || '?'} vs ${doc.opponent} -> venue="${doc.match.venue || ''}" | toss="${doc.match.toss || ''}"`
+      );
+    }
+  }
+
+  if (updatedCount > 0 && !dryRun && rebuildIndex) {
+    execFileSync(process.execPath, [path.join(__dirname, 'rebuild-index.mjs')], { stdio: quiet ? 'ignore' : 'inherit', cwd: repoRoot });
+  }
+
+  return { updatedCount, totalCount: loaded.length };
+}
+
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   if (!args.season || !args.team) {
@@ -105,94 +247,17 @@ async function main() {
     process.exit(1);
   }
 
-  console.log(`Enriching ${matching.length} match(es) for "${args.team}" (${args.season})...`);
-
-  const loaded = matching.map(entry => {
-    const absPath = path.join(repoRoot, entry.path);
-    const doc = JSON.parse(fs.readFileSync(absPath, 'utf8'));
-    return { entry, absPath, doc };
+  const { updatedCount, totalCount } = await enrichGameEntries(matching, {
+    force: args.force,
+    dryRun: args.dryRun,
+    rebuildIndex: true
   });
-
-  // First pass: fetch summary API for games that already have a matchId, and discover gradeId(s)
-  const discoveredGradeIds = new Set();
-  const summaryCache = new Map();
-
-  for (const item of loaded) {
-    const matchId = item.doc.matchId || '';
-    if (!matchId) continue;
-    const info = await fetchMatchSummaryApi(matchId);
-    summaryCache.set(matchId, info);
-    if (info.gradeId) discoveredGradeIds.add(info.gradeId);
-  }
-
-  // Second pass: for any game missing matchId, recover it from the discovered grade's fixture list
-  let gradeMatches = [];
-  if (loaded.some(item => !item.doc.matchId) && discoveredGradeIds.size > 0) {
-    for (const gid of discoveredGradeIds) {
-      const gm = await fetchGradeMatches(gid);
-      gradeMatches = gradeMatches.concat(gm);
-    }
-    for (const item of loaded) {
-      if (item.doc.matchId) continue;
-      const fx = findMatchingGradeFixture(gradeMatches, item.doc);
-      if (fx && fx.id) {
-        item.doc.matchId = fx.id;
-        console.log(`  Recovered matchId for Rd ${item.doc.match?.round || '?'} vs ${item.doc.opponent}: ${fx.id}`);
-        const info = await fetchMatchSummaryApi(fx.id);
-        summaryCache.set(fx.id, info);
-      }
-    }
-  }
-
-  // Apply updates and save
-  let updatedCount = 0;
-  for (const item of loaded) {
-    const { doc, absPath } = item;
-    const info = doc.matchId ? summaryCache.get(doc.matchId) : null;
-    if (!info) {
-      console.log(`  [skip] Rd ${doc.match?.round || '?'} vs ${doc.opponent}: no matchId found`);
-      continue;
-    }
-
-    doc.match = doc.match || {};
-    let changed = false;
-
-    if (info.venue && (args.force || !doc.match.venue)) {
-      if (doc.match.venue !== info.venue) { doc.match.venue = info.venue; changed = true; }
-    }
-    if (info.toss && (args.force || !doc.match.toss)) {
-      if (doc.match.toss !== info.toss) { doc.match.toss = info.toss; changed = true; }
-    }
-    if (info.umpires && (args.force || !doc.match.umpires)) {
-      if (doc.match.umpires !== info.umpires) { doc.match.umpires = info.umpires; changed = true; }
-    }
-    if (info.result && !doc.match.result) {
-      doc.match.result = info.result;
-      changed = true;
-    }
-
-    if (changed) {
-      updatedCount++;
-      console.log(
-        `  [updated] Rd ${doc.match.round || '?'} vs ${doc.opponent} -> venue="${doc.match.venue || ''}" | toss="${doc.match.toss || ''}" | umpires="${doc.match.umpires || ''}"`
-      );
-      if (!args.dryRun) {
-        fs.writeFileSync(absPath, JSON.stringify(doc, null, 2) + '\n', 'utf8');
-      }
-    } else {
-      console.log(
-        `  [ok]      Rd ${doc.match.round || '?'} vs ${doc.opponent} -> venue="${doc.match.venue || ''}" | toss="${doc.match.toss || ''}"`
-      );
-    }
-  }
-
-  if (updatedCount > 0 && !args.dryRun) {
-    execFileSync(process.execPath, [path.join(__dirname, 'rebuild-index.mjs')], { stdio: 'inherit', cwd: repoRoot });
-  }
-  console.log(`\nDone! Updated ${updatedCount} of ${loaded.length} match file(s).`);
+  console.log(`\nDone! Updated ${updatedCount} of ${totalCount} match file(s).`);
 }
 
-main().catch(err => {
-  console.error('Error:', err.message);
-  process.exit(1);
-});
+if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
+  main().catch(err => {
+    console.error('Error:', err.message);
+    process.exit(1);
+  });
+}

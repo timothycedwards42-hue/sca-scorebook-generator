@@ -158,6 +158,7 @@ export function extractTeamData(teamCfg, defaultPlayers, opts = {}) {
       season: teamCfg.librarySeason,
       team: teamCfg.libraryTeam,
       opponent: game.opponent || 'Opponent',
+      club: game.match?.club || teamCfg.org || '',
       grade,
       competition_level: compLevel,
       round: Number.isNaN(roundNum) ? null : roundNum,
@@ -165,6 +166,8 @@ export function extractTeamData(teamCfg, defaultPlayers, opts = {}) {
       date_display: game.match?.date || '',
       result: game.match?.result || '',
       venue: game.match?.venue || '',
+      toss: game.match?.toss || '',
+      umpires: game.match?.umpires || '',
       highlights_url: game.matchId ? `https://play.cricket.com.au/match/${game.matchId}?tab=highlights` : null,
       ...(game.match?.videoUrl ? { video_url: game.match.videoUrl } : {})
     });
@@ -572,6 +575,11 @@ async function supabaseUpsert(baseUrl, serviceKey, table, onConflict, rows, { ba
         return false;
       }
       // Graceful fallback if optional newer columns haven't been migrated in Supabase yet
+      if (table === 'matches' && (txt.includes('club') || txt.includes('toss') || txt.includes('umpires'))) {
+        const stripped = rows.map(({ club, toss, umpires, ...rest }) => rest);
+        console.warn('[WARN] matches.club / toss / umpires not in Supabase yet — retrying without them.');
+        return supabaseUpsert(baseUrl, serviceKey, table, onConflict, stripped, { batchSize, optional });
+      }
       if (table === 'matches' && (txt.includes('highlights_url') || txt.includes('video_url'))) {
         const stripped = rows.map(({ highlights_url, video_url, ...rest }) => rest);
         console.warn('[WARN] matches.highlights_url / video_url not in Supabase yet — retrying without them.');

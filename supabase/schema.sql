@@ -8,6 +8,7 @@ create table if not exists public.matches (
   season text not null,
   team text not null,
   opponent text not null,
+  club text,
   grade text,
   competition_level text,
   round integer,
@@ -15,6 +16,8 @@ create table if not exists public.matches (
   date_display text,
   result text,
   venue text,
+  toss text,
+  umpires text,
   highlights_url text,
   video_url text,
   updated_at timestamptz not null default now()
@@ -83,8 +86,11 @@ create index if not exists idx_player_match_stats_season_team
 
 -- Safe migrations for existing installations
 alter table public.matches
+  add column if not exists club text,
   add column if not exists grade text,
   add column if not exists competition_level text,
+  add column if not exists toss text,
+  add column if not exists umpires text,
   add column if not exists highlights_url text,
   add column if not exists video_url text;
 

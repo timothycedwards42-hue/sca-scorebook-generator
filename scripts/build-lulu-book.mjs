@@ -12,13 +12,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { enrichGameEntries } from './enrich-match-metadata.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const repoRoot = path.resolve(__dirname, '..');
 
 function parseArgs(argv) {
-  const args = { season: '', team: '', out: '', subtitle: '', accent: '#1b2a4a', theme: 'auto' };
+  const args = { season: '', team: '', out: '', subtitle: '', accent: '#1b2a4a', theme: 'auto', noEnrich: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--season' && argv[i + 1]) args.season = argv[++i];
@@ -27,6 +28,7 @@ function parseArgs(argv) {
     else if (a === '--subtitle' && argv[i + 1]) args.subtitle = argv[++i];
     else if (a === '--accent' && argv[i + 1]) args.accent = argv[++i];
     else if (a === '--theme' && argv[i + 1]) args.theme = String(argv[++i]).toLowerCase();
+    else if (a === '--no-enrich') args.noEnrich = true;
   }
   return args;
 }
@@ -1193,6 +1195,14 @@ async function main() {
   if (matching.length === 0) {
     console.error(`No games found in data/index.json for season="${args.season}" team="${args.team}".`);
     process.exit(1);
+  }
+
+  if (!args.noEnrich) {
+    try {
+      await enrichGameEntries(matching, { rebuildIndex: true });
+    } catch (err) {
+      console.warn(`[WARN] Auto-backfill skipped: ${err.message}`);
+    }
   }
 
   const games = matching.map(g => JSON.parse(fs.readFileSync(path.join(repoRoot, g.path), 'utf8')));

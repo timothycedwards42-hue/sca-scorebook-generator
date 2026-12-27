@@ -31,6 +31,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { enrichGameEntries } from './enrich-match-metadata.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -49,6 +50,7 @@ function parseArgs(argv) {
     pdf: false,
     pngs: false,
     lulu: false,
+    noEnrich: false,
     accent: '#1b2a4a',
     help: false
   };
@@ -59,6 +61,7 @@ function parseArgs(argv) {
     else if (a === '--pdf') args.pdf = true;
     else if (a === '--pngs') args.pngs = true;
     else if (a === '--lulu') args.lulu = true;
+    else if (a === '--no-enrich') args.noEnrich = true;
     else if (a === '--help' || a === '-h') args.help = true;
     else if (a === '--season' && argv[i + 1]) args.season = argv[++i];
     else if (a === '--team' && argv[i + 1]) args.team = argv[++i];
@@ -954,8 +957,23 @@ async function main() {
     ];
     if (args.out) luluArgs.push('--out', args.out);
     if (args.accent) luluArgs.push('--accent', args.accent);
+    if (args.noEnrich) luluArgs.push('--no-enrich');
     execFileSync(process.execPath, luluArgs, { stdio: 'inherit', cwd: repoRoot });
     return;
+  }
+
+  if (!args.noEnrich) {
+    const siblingEntries = allGames.filter(g =>
+      g.season === resolvedSeason && g.team === resolvedTeam
+    );
+    try {
+      await enrichGameEntries(selectedEntries, {
+        rebuildIndex: true,
+        siblingEntries
+      });
+    } catch (err) {
+      console.warn(`[WARN] Auto-backfill skipped: ${err.message}`);
+    }
   }
 
   const mode = hasSingleGameFilter ? 'game' : 'season';
