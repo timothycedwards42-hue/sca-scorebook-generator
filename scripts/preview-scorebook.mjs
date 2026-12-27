@@ -47,6 +47,7 @@ function parseArgs(argv) {
     game: '',
     out: '',
     pdf: false,
+    pngs: false,
     lulu: false,
     accent: '#1b2a4a',
     help: false
@@ -56,6 +57,7 @@ function parseArgs(argv) {
     const a = argv[i];
     if (a === '--list' || a === '-l') args.list = true;
     else if (a === '--pdf') args.pdf = true;
+    else if (a === '--pngs') args.pngs = true;
     else if (a === '--lulu') args.lulu = true;
     else if (a === '--help' || a === '-h') args.help = true;
     else if (a === '--season' && argv[i + 1]) args.season = argv[++i];
@@ -805,6 +807,34 @@ async function writePdfFromHtml(htmlPath, pdfPath) {
   }
 }
 
+async function writePngPagesFromHtml(htmlPath, outDir, prefix) {
+  fs.mkdirSync(outDir, { recursive: true });
+  const browser = await launchChromium();
+  try {
+    const page = await browser.newPage({ viewport: { width: 1400, height: 1000 }, deviceScaleFactor: 1.5 });
+    await page.goto(`file://${path.resolve(htmlPath)}`, { waitUntil: 'load' });
+    // Switch to scroll mode so every .sheet is visible for screenshotting
+    await page.evaluate(() => {
+      document.body.classList.remove('mode-flip');
+      document.body.classList.add('mode-scroll');
+    });
+    const sheets = page.locator('.sheet');
+    const count = await sheets.count();
+    const written = [];
+    for (let i = 0; i < count; i++) {
+      const sheet = sheets.nth(i);
+      const caption = await sheet.locator('.sheet-foot span').first().innerText().catch(() => `Page ${i + 1}`);
+      const pngPath = path.join(outDir, `${prefix}-p${String(i + 1).padStart(2, '0')}.png`);
+      await sheet.screenshot({ path: pngPath });
+      written.push({ page: i + 1, caption, path: pngPath });
+    }
+    await page.close();
+    return written;
+  } finally {
+    await browser.close();
+  }
+}
+
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   if (args.help) {
@@ -986,6 +1016,14 @@ async function main() {
     const pdfPath = outHtmlPath.replace(/\.html$/i, '.pdf');
     await writePdfFromHtml(outHtmlPath, pdfPath);
     console.log(`PDF written:          ${pdfPath}`);
+  }
+
+  if (args.pngs) {
+    const prefix = path.basename(outHtmlPath, '.html');
+    const outDir = path.dirname(outHtmlPath);
+    const pages = await writePngPagesFromHtml(outHtmlPath, outDir, prefix);
+    console.log(`PNG pages written:    ${pages.length} file(s) in ${outDir}`);
+    pages.forEach(p => console.log(`  [p${String(p.page).padStart(2, '0')}] ${p.caption} -> ${p.path}`));
   }
 }
 

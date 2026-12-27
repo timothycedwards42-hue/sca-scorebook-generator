@@ -7,6 +7,6 @@
 ## Scorebook Previews & Single-Game Scorecards
 - Use `scripts/preview-scorebook.mjs` (`npm run scorebook -- ...`) instead of starting the legacy local GUI (`local-server.mjs`):
   - List seasons/teams/games: `npm run scorebook -- --list [--season "<season>"] [--team "<search>"]`
-  - Season scorebook preview: `npm run scorebook -- --season "<season>" --team "<team>" [--pdf] [--lulu] [--out <path>]`
-  - Single-game scorecard: `npm run scorebook -- --season "<season>" --team "<team>" --round <N> [--opponent "<name>"] [--date "<date>"] [--pdf] [--out <path>]`
-- When generating previews in chat, pass `--out <artifact-dir>/<name>.html` so the self-contained interactive HTML preview can be linked/presented directly to the user.
+  - Season scorebook preview: `npm run scorebook -- --season "<season>" --team "<team>" [--pdf] [--pngs] [--lulu] [--out <path>]`
+  - Single-game scorecard: `npm run scorebook -- --season "<season>" --team "<team>" --round <N> [--opponent "<name>"] [--date "<date>"] [--pdf] [--pngs] [--out <path>]`
+- When generating previews in chat, pass `--pngs --pdf --out <artifact-dir>/<name>.html` and create a `UserFacing: true` Markdown artifact with a `carousel` of the rendered page PNGs so the user can visually flip through every page directly in the UI.
