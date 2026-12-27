@@ -739,13 +739,13 @@ async function supabasePruneTeamStaleData(baseUrl, serviceKey, season, team, val
 
 function getChangedTeamKeysSince(gitRef) {
   try {
-    const out = execFileSync('git', ['diff', '--name-only', gitRef, 'HEAD', '--', 'data/seasons/'], {
+    const out = execFileSync('git', ['diff', '--name-only', gitRef, 'HEAD', '--', 'data/seasons/', 'data/upcoming/'], {
       cwd: repoRoot,
       encoding: 'utf8'
     });
     const keys = new Set();
     for (const line of out.split(/\r?\n/)) {
-      const m = line.trim().match(/^data\/seasons\/([^/]+)\/([^/]+)\//);
+      const m = line.trim().match(/^data\/(?:seasons|upcoming)\/([^/]+)\/([^/.]+)/);
       if (m) keys.add(`${m[1]}::${m[2]}`);
     }
     return keys;
@@ -761,6 +761,7 @@ async function main() {
   const skipDeliveries = argv.includes('--skip-deliveries');
   const seasonFilter = getArg(argv, '--season', syncAll ? '' : '2026-27');
   const changedSince = getArg(argv, '--changed-since', '');
+  const teamFilter = getArg(argv, '--team-filter', '').toLowerCase();
 
   const supabaseUrl = (process.env.SUPABASE_URL || '').trim();
   const serviceKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
@@ -775,6 +776,10 @@ async function main() {
     seasonFilter,
     trackedConfig: cfg
   });
+
+  if (teamFilter) {
+    teams = teams.filter(t => String(t.libraryTeam || '').toLowerCase().includes(teamFilter));
+  }
 
   if (changedSince) {
     const changedKeys = getChangedTeamKeysSince(changedSince);

@@ -26,13 +26,18 @@ function main() {
   const dryRun = argv.includes('--dry-run');
   const librarySeason = getArg(argv, '--season', '2026-27');
   const playcricketSeason = getArg(argv, '--playcricket-season', 'Summer 2026/27');
+  const teamFilter = getArg(argv, '--team-filter', '').toLowerCase();
 
-  const teams = discoverLibraryTeams(repoRoot, {
+  let teams = discoverLibraryTeams(repoRoot, {
     seasonFilter: librarySeason,
     playcricketSeason
   }).filter(t => Boolean(t.org) && !/^nsw\s*premier\s*cricket$/i.test(t.org));
 
-  console.log(`Discovered ${teams.length} team(s) in ${librarySeason} for weekly sync.`);
+  if (teamFilter) {
+    teams = teams.filter(t => String(t.libraryTeam || '').toLowerCase().includes(teamFilter));
+  }
+
+  console.log(`Discovered ${teams.length} team(s) in ${librarySeason} for weekly sync${teamFilter ? ` (filter="${teamFilter}")` : ''}.`);
 
   if (dryRun) {
     teams.forEach((t, i) => {

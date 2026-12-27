@@ -608,7 +608,8 @@ async function main() {
   const context = await browser.newContext({
     acceptDownloads: true,
     viewport: { width: 1280, height: 1000 },
-    timezoneId: 'Australia/Sydney'
+    timezoneId: 'Australia/Sydney',
+    userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
   });
   const page = await context.newPage();
   const matchPage = await context.newPage();
@@ -647,12 +648,15 @@ async function main() {
       await page.waitForTimeout(1000);
     } else {
       console.log(`Opening ${STATS_URL} ...`);
-      await page.goto(STATS_URL, { waitUntil: 'domcontentloaded', timeout: 30000 });
+      const navRes = await page.goto(STATS_URL, { waitUntil: 'domcontentloaded', timeout: 30000 });
+      const navStatus = navRes ? navRes.status() : 0;
 
       // Confirm Ball by Ball is active; select it if needed
       const orgInput = page.locator('#stats-org-search');
       const orgReady = await orgInput.waitFor({ state: 'visible', timeout: 12000 }).then(() => true).catch(() => false);
       if (!orgReady) {
+        const title = await page.title().catch(() => '');
+        console.warn(`[DIAG] #stats-org-search not visible after 12s (HTTP ${navStatus}, title="${title}", url="${page.url()}")`);
         await selectCustomDropdown(page, 'Category', 'Ball by Ball');
       }
 

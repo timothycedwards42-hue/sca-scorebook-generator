@@ -10,10 +10,16 @@ on:
     paths:
       - 'data/tracked-teams.json'
       - 'data/seasons/**'
+      - 'data/upcoming/**'
       - 'scripts/sync-to-supabase.mjs'
       - 'scripts/lib/**'
   workflow_dispatch:
     inputs:
+      team_filter:
+        description: 'Optional team name substring (e.g. Mosman) for a fast targeted sync'
+        required: false
+        default: ''
+        type: string
       skip_playcricket_download:
         description: 'Skip PlayCricket download and only push existing repo data to Supabase'
         required: false
@@ -40,7 +46,7 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 75
     env:
       TZ: Australia/Sydney
 
@@ -63,7 +69,14 @@ jobs:
 
       - name: Download & import latest matches for all current-season teams
         if: github.event_name != 'push' && inputs.skip_playcricket_download != true
-        run: node scripts/sync-current-season.mjs --season 2026-27 --playcricket-season "Summer 2026/27"
+        env:
+          TEAM_FILTER: ${{ inputs.team_filter }}
+        run: |
+          if [ -n "$TEAM_FILTER" ]; then
+            node scripts/sync-current-season.mjs --season 2026-27 --playcricket-season "Summer 2026/27" --team-filter "$TEAM_FILTER"
+          else
+            node scripts/sync-current-season.mjs --season 2026-27 --playcricket-season "Summer 2026/27"
+          fi
 
       - name: Verify data integrity before committing or syncing
         run: npm test
@@ -89,8 +102,11 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           SYNC_ALL: ${{ inputs.sync_all_library }}
           SEASON_FILTER: ${{ inputs.season_filter }}
+          TEAM_FILTER: ${{ inputs.team_filter }}
         run: |
-          if [ "$SYNC_ALL" = "true" ]; then
+          if [ -n "$TEAM_FILTER" ]; then
+            node scripts/sync-to-supabase.mjs --team-filter "$TEAM_FILTER"
+          elif [ "$SYNC_ALL" = "true" ]; then
             if [ -n "$SEASON_FILTER" ]; then
               node scripts/sync-to-supabase.mjs --all --season "$SEASON_FILTER"
             else
