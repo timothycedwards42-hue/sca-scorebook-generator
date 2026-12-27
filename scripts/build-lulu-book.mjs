@@ -1208,7 +1208,25 @@ async function main() {
   console.log(`Building Lulu A4 Landscape Left-Coil Book for "${args.team}" (${args.season}) — ${games.length} match(es)...`);
 
   const playwright = await import('playwright');
-  const browser = await playwright.chromium.launch({ headless: true });
+  let browser;
+  try {
+    browser = await playwright.chromium.launch({ headless: true });
+  } catch (err) {
+    const chromePath = [
+      process.env.CHROME_PATH,
+      '/usr/bin/google-chrome',
+      '/usr/bin/google-chrome-stable',
+      '/usr/bin/chromium',
+      '/usr/bin/chromium-browser',
+      '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+    ].find(p => p && fs.existsSync(p));
+    if (!chromePath) throw err;
+    browser = await playwright.chromium.launch({
+      headless: true,
+      executablePath: chromePath,
+      args: ['--no-sandbox', '--disable-setuid-sandbox']
+    });
+  }
 
   try {
     // 1. Render all match scorebook SVGs using index.html's exact rendering engine

@@ -11,7 +11,9 @@
     "import-csvs": "node scripts/import-csvs-to-library.mjs",
     "rebuild-index": "node scripts/rebuild-index.mjs",
     "sync-season": "node scripts/sync-current-season.mjs",
-    "sync-supabase": "node scripts/sync-to-supabase.mjs"
+    "sync-supabase": "node scripts/sync-to-supabase.mjs",
+    "scorebook": "node scripts/preview-scorebook.mjs",
+    "build-lulu": "node scripts/build-lulu-book.mjs"
   },
   "devDependencies": {
     "playwright": "^1.50.0"
