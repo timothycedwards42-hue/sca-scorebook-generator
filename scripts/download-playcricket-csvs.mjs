@@ -758,6 +758,7 @@ async function main() {
       }
     }
 
+    const upcomingFixtures = [];
     const todayEndMs = Date.now() + 24 * 60 * 60 * 1000;
     const maxToProcess = args.limit > 0 ? Math.min(matches.length, args.limit) : matches.length;
     for (let i = 0; i < maxToProcess; i++) {
@@ -774,7 +775,13 @@ async function main() {
         const dd = md[1].padStart(2, '0');
         const matchMs = Date.parse(`${md[3]}-${mm}-${dd}T00:00:00+11:00`);
         if (!Number.isNaN(matchMs) && matchMs > todayEndMs) {
-          console.log(`[${i + 1}/${matches.length}] [NOTICE] Future fixture (${dd}/${mm}/${md[3]}) — skipped: ${matchName}`);
+          upcomingFixtures.push({
+            title: matchName,
+            date: `${dd}/${mm}/${md[3]}`,
+            isoDate: `${md[3]}-${mm}-${dd}`,
+            grade: chosenThird || args.grade || ''
+          });
+          console.log(`[${i + 1}/${matches.length}] [NOTICE] Future fixture (${dd}/${mm}/${md[3]}) — recorded as upcoming: ${matchName}`);
           skipped++;
           continue;
         }
@@ -844,6 +851,28 @@ async function main() {
 
       if (i < matches.length - 1) {
         await page.waitForTimeout(args.delay);
+      }
+    }
+
+    if (args.skipLibraryDir) {
+      try {
+        const libResolved = path.resolve(args.skipLibraryDir);
+        const teamSlug = path.basename(libResolved);
+        const seasonSlug = path.basename(path.dirname(libResolved));
+        const seasonsParent = path.dirname(path.dirname(libResolved));
+        const upcomingDir = path.join(path.dirname(seasonsParent), 'upcoming', seasonSlug);
+        fs.mkdirSync(upcomingDir, { recursive: true });
+        const upcomingPath = path.join(upcomingDir, `${teamSlug}.json`);
+        fs.writeFileSync(
+          upcomingPath,
+          JSON.stringify({ updatedAt: new Date().toISOString(), fixtures: upcomingFixtures }, null, 2) + '\n',
+          'utf8'
+        );
+        if (upcomingFixtures.length > 0) {
+          console.log(`[UPCOMING] Saved ${upcomingFixtures.length} upcoming fixture(s) to ${upcomingPath}`);
+        }
+      } catch (err) {
+        console.warn(`[WARN] Could not save upcoming fixtures: ${err.message}`);
       }
     }
 

@@ -171,6 +171,63 @@ export function extractTeamData(teamCfg, defaultPlayers, opts = {}) {
       highlights_url: game.matchId ? `https://play.cricket.com.au/match/${game.matchId}?tab=highlights` : null,
       ...(game.match?.videoUrl ? { video_url: game.match.videoUrl } : {})
     });
+  }
+
+  // Also include upcoming future-dated PlayCricket fixtures (if recorded by download-playcricket-csvs)
+  const upcomingPath = path.join(repoRoot, 'data', 'upcoming', seasonSlug, `${teamSlug}.json`);
+  if (fs.existsSync(upcomingPath)) {
+    try {
+      const upRaw = JSON.parse(fs.readFileSync(upcomingPath, 'utf8'));
+      const upList = Array.isArray(upRaw?.fixtures) ? upRaw.fixtures : (Array.isArray(upRaw) ? upRaw : []);
+      const todayIso = new Date(Date.now() + 11 * 60 * 60 * 1000).toISOString().slice(0, 10);
+      const existingDates = new Set(matches.map(m => String(m.match_date || '').slice(0, 10)));
+      const teamLower = String(teamCfg.libraryTeam || '').toLowerCase();
+      for (const fx of upList) {
+        const fxIso = String(fx?.isoDate || '').slice(0, 10);
+        if (!fxIso || fxIso < todayIso || existingDates.has(fxIso)) continue;
+        const body = String(fx?.title || '').replace(/^[^-]+-\s*/, '');
+        const sides = body.split(/\s+v(?:s\.?)?\s+/i).map(s => s.trim()).filter(Boolean);
+        let opp = 'Opponent';
+        if (sides.length >= 2) {
+          opp = sides[0].toLowerCase().includes(teamLower) || teamLower.includes(sides[0].toLowerCase())
+            ? sides[1]
+            : sides[0];
+        } else if (body) {
+          opp = body;
+        }
+        const fxGrade = fx.grade || teamCfg.grade || teamCfg.libraryTeam;
+        matches.push({
+          id: `${seasonSlug}/${teamSlug}/upcoming-${fxIso}-${slugify(opp)}`,
+          match_id: fx.matchId || null,
+          season: teamCfg.librarySeason,
+          team: teamCfg.libraryTeam,
+          opponent: opp,
+          grade: fxGrade,
+          competition_level: inferCompetitionLevel({
+            club: teamCfg.org || '',
+            comp: '',
+            grade: fxGrade,
+            team: teamCfg.libraryTeam
+          }),
+          round: fx.round ? parseInt(fx.round, 10) || null : null,
+          match_date: fxIso,
+          date_display: fx.date || fxIso,
+          result: '',
+          venue: fx.venue || '',
+          highlights_url: null
+        });
+      }
+    } catch (err) {
+      console.warn(`[WARN] Could not read upcoming fixtures ${upcomingPath}: ${err.message}`);
+    }
+  }
+
+  // Extract per-player stats & deliveries for completed games
+  for (const f of files) {
+    const game = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
+    const matchKey = game.id || `${seasonSlug}/${teamSlug}/${f.replace(/\.json$/, '')}`;
+    const roundNum = parseInt(game.match?.round, 10);
+    const isoDate = toIsoDate(game.match?.date);
 
     const perPlayer = new Map();
     const getRow = (canonicalName) => {
