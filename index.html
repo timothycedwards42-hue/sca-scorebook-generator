@@ -3267,7 +3267,8 @@ function renderScorebookTo(svg, st, meta) {
   addLine(295, 502, 295, 525, 0.7);
   addText(299, 510, 'SCORERS', { size: 5.5, bold: true });
   addText(299, 517, 'NAMES', { size: 5.5, bold: true });
-  addFittedBoxText(330, 513.5, m.scorers, 111, 8.0, 5.2);
+  const displayScorers = (!m.scorers || /^playcricket\b/i.test(String(m.scorers).trim())) ? 'Electronic' : m.scorers;
+  addFittedBoxText(330, 513.5, displayScorers, 111, 8.0, 5.2);
   addLine(445, 502, 445, 525, 0.7);
   addText(449, 510, 'UMPIRES', { size: 5.5, bold: true });
   addText(449, 517, 'NAMES', { size: 5.5, bold: true });

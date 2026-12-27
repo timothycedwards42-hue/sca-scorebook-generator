@@ -601,7 +601,7 @@ function main() {
         round,
         date,
         result: (sidecar && sidecar.result) || '',
-        scorers: sidecar ? 'PlayCricket Auto-Sync' : 'PlayCricket Ball-by-Ball CSV'
+        scorers: 'Electronic'
       },
       innings: innBuckets.map((b, idx) => summarizeSideFromRows(idx + 1, b.batTeam, b.bowlTeam, b.rows)),
       raw: rawInningsObj
