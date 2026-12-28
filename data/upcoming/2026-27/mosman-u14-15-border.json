@@ -1,29 +1,33 @@
 {
-  "updatedAt": "2026-12-27T23:39:59.452Z",
+  "updatedAt": "2026-12-28T01:38:39.763Z",
   "fixtures": [
     {
       "title": "Sat, 6 Feb 2027 - Mosman U14/15 Border v NS U15 Mixed Thomas",
       "date": "06/02/2027",
       "isoDate": "2027-02-06",
-      "grade": "Saturday 3.30pm U15 S3 20 Over"
+      "grade": "Saturday 3.30pm U15 S3 20 Over",
+      "matchId": "97b1d414-002f-44e9-853f-9547c137ad52"
     },
     {
       "title": "Sat, 13 Feb 2027 - U14/15 MIXED CLUBS v Mosman U14/15 Border",
       "date": "13/02/2027",
       "isoDate": "2027-02-13",
-      "grade": "Saturday 3.30pm U15 S3 20 Over"
+      "grade": "Saturday 3.30pm U15 S3 20 Over",
+      "matchId": "cc08d375-3d76-4b3a-91b6-838701baeb49"
     },
     {
       "title": "Sat, 20 Feb 2027 - LDCC U14/15 Inglis v Mosman U14/15 Border",
       "date": "20/02/2027",
       "isoDate": "2027-02-20",
-      "grade": "Saturday 3.30pm U15 S3 20 Over"
+      "grade": "Saturday 3.30pm U15 S3 20 Over",
+      "matchId": "a032d9e1-2173-43c3-bfd5-6c0743087562"
     },
     {
       "title": "Sat, 27 Feb 2027 - Mosman U14/15 Border v NS U15 Mixed Avendano",
       "date": "27/02/2027",
       "isoDate": "2027-02-27",
-      "grade": "Saturday 3.30pm U15 S3 20 Over"
+      "grade": "Saturday 3.30pm U15 S3 20 Over",
+      "matchId": "e95d582b-5aaf-4107-bba7-ff3954f21717"
     }
   ]
 }
