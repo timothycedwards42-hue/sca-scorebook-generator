@@ -202,6 +202,7 @@ export function extractTeamData(teamCfg, defaultPlayers, opts = {}) {
           season: teamCfg.librarySeason,
           team: teamCfg.libraryTeam,
           opponent: opp,
+          club: teamCfg.org || '',
           grade: fxGrade,
           competition_level: inferCompetitionLevel({
             club: teamCfg.org || '',
@@ -214,6 +215,8 @@ export function extractTeamData(teamCfg, defaultPlayers, opts = {}) {
           date_display: fx.date || fxIso,
           result: '',
           venue: fx.venue || '',
+          toss: '',
+          umpires: '',
           highlights_url: null
         });
       }
