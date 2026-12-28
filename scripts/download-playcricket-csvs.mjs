@@ -254,6 +254,31 @@ async function listMatchesInDropdown(page) {
   return texts.filter(t => !/^select match$/i.test(t));
 }
 
+async function resolveMatchIdInDropdown(page, matchName) {
+  let prevId = '';
+  try { prevId = new URL(page.url()).searchParams.get('matchId') || ''; } catch {}
+  const trigger = page.getByRole('button', { name: 'Match', exact: true });
+  await waitForEnabled(trigger, 10000);
+  await trigger.click();
+  const scope = await getDropdownScope(page, trigger);
+  const { opts, texts } = await readOpenOptions(scope);
+  const idx = texts.indexOf(matchName);
+  if (idx === -1) {
+    await page.keyboard.press('Escape').catch(() => {});
+    return '';
+  }
+  await opts.nth(idx).click();
+  const start = Date.now();
+  while (Date.now() - start < 2500) {
+    try {
+      const cur = new URL(page.url()).searchParams.get('matchId') || '';
+      if (cur && cur !== prevId) return cur;
+    } catch {}
+    await new Promise(r => setTimeout(r, 120));
+  }
+  try { return new URL(page.url()).searchParams.get('matchId') || ''; } catch { return ''; }
+}
+
 async function downloadSingleMatch(page, matchName, outFile) {
   const trigger = page.getByRole('button', { name: 'Match', exact: true });
   await waitForEnabled(trigger, 15000);
@@ -779,13 +804,18 @@ async function main() {
         const dd = md[1].padStart(2, '0');
         const matchMs = Date.parse(`${md[3]}-${mm}-${dd}T00:00:00+11:00`);
         if (!Number.isNaN(matchMs) && matchMs > todayEndMs) {
+          let upMatchId = '';
+          try {
+            upMatchId = await resolveMatchIdInDropdown(page, matchName);
+          } catch {}
           upcomingFixtures.push({
             title: matchName,
             date: `${dd}/${mm}/${md[3]}`,
             isoDate: `${md[3]}-${mm}-${dd}`,
-            grade: chosenThird || args.grade || ''
+            grade: chosenThird || args.grade || '',
+            ...(upMatchId ? { matchId: upMatchId } : {})
           });
-          console.log(`[${i + 1}/${matches.length}] [NOTICE] Future fixture (${dd}/${mm}/${md[3]}) — recorded as upcoming: ${matchName}`);
+          console.log(`[${i + 1}/${matches.length}] [NOTICE] Future fixture (${dd}/${mm}/${md[3]}${upMatchId ? `, matchId=${upMatchId}` : ''}) — recorded as upcoming: ${matchName}`);
           skipped++;
           continue;
         }
