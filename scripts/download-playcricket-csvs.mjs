@@ -268,15 +268,26 @@ async function resolveMatchIdInDropdown(page, matchName) {
     return '';
   }
   await opts.nth(idx).click();
-  const start = Date.now();
-  while (Date.now() - start < 2500) {
-    try {
-      const cur = new URL(page.url()).searchParams.get('matchId') || '';
-      if (cur && cur !== prevId) return cur;
-    } catch {}
-    await new Promise(r => setTimeout(r, 120));
+  const waitForNewId = async (ms) => {
+    const start = Date.now();
+    while (Date.now() - start < ms) {
+      try {
+        const cur = new URL(page.url()).searchParams.get('matchId') || '';
+        if (cur && cur !== prevId) return cur;
+      } catch {}
+      await new Promise(r => setTimeout(r, 120));
+    }
+    return '';
+  };
+  let found = await waitForNewId(1000);
+  if (!found) {
+    const genBtn = page.getByRole('button', { name: /generate report/i });
+    if (await genBtn.isVisible().catch(() => false) && await genBtn.isEnabled().catch(() => false)) {
+      await genBtn.click().catch(() => {});
+      found = await waitForNewId(2500);
+    }
   }
-  try { return new URL(page.url()).searchParams.get('matchId') || ''; } catch { return ''; }
+  return found;
 }
 
 async function downloadSingleMatch(page, matchName, outFile) {
