@@ -1,23 +1,26 @@
 {
-  "updatedAt": "2026-12-27T23:42:53.772Z",
+  "updatedAt": "2026-12-29T02:48:16.157Z",
   "fixtures": [
     {
-      "title": "Sun, 24 Jan 2027 - Parramatta U13 Div 2 v NWS Hurricanes U13 Boys",
+      "title": "Sun, 24 Jan 2027 - NWS Hurricanes U13 Boys v Parramatta U13 Div 2",
       "date": "24/01/2027",
       "isoDate": "2027-01-24",
-      "grade": "Parramatta U13 - 2 Creak Shield"
+      "grade": "Parramatta U13 - 2 Creak Shield",
+      "matchId": "3cc8cd85-e8ed-4d10-bbd6-322ccd058ac5"
     },
     {
       "title": "Sun, 31 Jan 2027 - Fairfield-Liverpool U13 DIV 2 v Parramatta U13 Div 2",
       "date": "31/01/2027",
       "isoDate": "2027-01-31",
-      "grade": "Parramatta U13 - 2 Creak Shield"
+      "grade": "Parramatta U13 - 2 Creak Shield",
+      "matchId": "f40cf1d0-f0f5-4c1e-a9e4-9a65127bad8f"
     },
     {
       "title": "Sun, 7 Feb 2027 - Parramatta U13 Div 2 v Manly Warringah U13/2",
       "date": "07/02/2027",
       "isoDate": "2027-02-07",
-      "grade": "Parramatta U13 - 2 Creak Shield"
+      "grade": "Parramatta U13 - 2 Creak Shield",
+      "matchId": "50e83b99-de19-49cf-9115-7f3a99b22da5"
     }
   ]
 }

@@ -1,23 +1,26 @@
 {
-  "updatedAt": "2026-12-27T23:38:30.740Z",
+  "updatedAt": "2026-12-29T02:43:04.582Z",
   "fixtures": [
     {
       "title": "Sun, 24 Jan 2027 - Hornsby Ku-ring-gai & Hills District U13/2 v U13.2 Nepean DCA",
       "date": "24/01/2027",
       "isoDate": "2027-01-24",
-      "grade": "Hornsby Ku-ring-gai & Hills District U13/2"
+      "grade": "Hornsby Ku-ring-gai & Hills District U13/2",
+      "matchId": "8e042be8-248f-43f7-83d1-5f0aebe70b4a"
     },
     {
       "title": "Sun, 31 Jan 2027 - Hornsby Ku-ring-gai & Hills District U13/2 v Inner West Harbour U13- 2",
       "date": "31/01/2027",
       "isoDate": "2027-01-31",
-      "grade": "Hornsby Ku-ring-gai & Hills District U13/2"
+      "grade": "Hornsby Ku-ring-gai & Hills District U13/2",
+      "matchId": "f3f5f091-e160-40c8-8595-43f1566e15f8"
     },
     {
       "title": "Sun, 7 Feb 2027 - Blacktown District U13/2 v Hornsby Ku-ring-gai & Hills District U13/2",
       "date": "07/02/2027",
       "isoDate": "2027-02-07",
-      "grade": "Hornsby Ku-ring-gai & Hills District U13/2"
+      "grade": "Hornsby Ku-ring-gai & Hills District U13/2",
+      "matchId": "e7733edf-89fa-4b6e-8629-d1e6511b4b6e"
     }
   ]
 }

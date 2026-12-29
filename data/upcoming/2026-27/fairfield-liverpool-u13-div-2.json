@@ -1,17 +1,19 @@
 {
-  "updatedAt": "2026-12-27T23:37:10.844Z",
+  "updatedAt": "2026-12-29T02:41:49.257Z",
   "fixtures": [
     {
       "title": "Sun, 24 Jan 2027 - Fairfield-Liverpool U13 DIV 2 v Northern District U13/2",
       "date": "24/01/2027",
       "isoDate": "2027-01-24",
-      "grade": "Fairfield-Liverpool U13 DIV 2"
+      "grade": "Fairfield-Liverpool U13 DIV 2",
+      "matchId": "f2180a7c-26c2-4db6-936a-2269f3db8d67"
     },
     {
-      "title": "Sun, 31 Jan 2027 - Fairfield-Liverpool U13 DIV 2 v Parramatta U13 Div 2",
+      "title": "Sun, 31 Jan 2027 - Parramatta U13 Div 2 v Fairfield-Liverpool U13 DIV 2",
       "date": "31/01/2027",
       "isoDate": "2027-01-31",
-      "grade": "Fairfield-Liverpool U13 DIV 2"
+      "grade": "Fairfield-Liverpool U13 DIV 2",
+      "matchId": "f40cf1d0-f0f5-4c1e-a9e4-9a65127bad8f"
     }
   ]
 }
