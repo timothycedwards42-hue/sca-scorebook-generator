@@ -213,10 +213,14 @@ function verifyLibraryAndExtraction() {
   assert.ok(romanRows.some(r => r.dismissal_type === 'bowled'), 'Roman Edwards bowled dismissal_type missing');
   const rayaanRows = ns13Data.stats.filter(r => r.player_name === 'Rayaan Bhandari');
   const harveyRows = ns13Data.stats.filter(r => r.player_name === 'Harvey Atkinson');
+  const jockRows = ns13Data.stats.filter(r => r.player_name === 'Jock Pearson');
   assert.ok(rayaanRows.length > 0 && rayaanRows.every(r => r.bowling_type === 'spin'), 'Rayaan Bhandari should be classified as spin in all games');
   assert.ok(harveyRows.length > 0 && harveyRows.every(r => r.bowling_type === 'pace'), 'Harvey Atkinson should be classified as pace in all games');
+  assert.ok(jockRows.some(r => r.bowled) && jockRows.filter(r => r.bowled).every(r => r.bowling_type === 'pace'), 'Jock Pearson should be classified as pace (no >4 over spell in last 6 games)');
+  assert.ok(jockRows.every(r => r.bowling_type !== 'spin'), 'Jock Pearson must not be classified as spin');
   assert.ok(ns13Data.deliveries.some(d => d.bowler_name === 'Rayaan Bhandari' && d.bowler_type === 'spin'), 'Rayaan deliveries should be marked spin');
   assert.ok(ns13Data.deliveries.some(d => d.bowler_name === 'Harvey Atkinson' && d.bowler_type === 'pace'), 'Harvey deliveries should be marked pace');
+  assert.ok(ns13Data.deliveries.some(d => d.bowler_name === 'Jock Pearson' && d.bowler_type === 'pace'), 'Jock Pearson deliveries should be marked pace');
 
   const fullPct = checkedDeliveries > 0 ? ((fullNameDeliveries * 100) / checkedDeliveries).toFixed(1) : '0.0';
   console.log(

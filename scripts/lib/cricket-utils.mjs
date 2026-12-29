@@ -201,17 +201,33 @@ export function getPaceMaxSpellForMatch(game, teamSlug = '') {
  * Scan all non-T20, non-Stage-1 games in data/seasons/ and return:
  *   - spinners: Set of normalized bowler names who exceeded the fast-bowler max spell length
  *               (>5 overs in U14/U15 50-over games; >4 overs in U13 & under 40-over games)
+ *               within their last `recentGames` (default 6) eligible games played
  *   - eligibleBowlers: Set of normalized bowler names who have bowled in at least one
  *               eligible (non-T20, non-Stage-1) game
  * Bowlers who ONLY play T20 or Stage 1 cricket are in neither set and get '' (unclassified).
  */
-export function buildGlobalBowlerSets(repoRoot, { trackedConfig = null } = {}) {
+export function buildGlobalBowlerSets(repoRoot, { trackedConfig = null, recentGames = 6 } = {}) {
   const cfg = trackedConfig || loadTrackedConfig(repoRoot);
   const aliasResolve = buildPlayerMatcher(cfg.players || [], true);
   const spinners = new Set();
   const eligibleBowlers = new Set();
+  // nk -> Map(matchUid -> { dateIso, formatCap, exceeded })
+  const historyByPlayer = new Map();
   const seasonsRoot = path.join(repoRoot, 'data', 'seasons');
   if (!fs.existsSync(seasonsRoot)) return { spinners, eligibleBowlers };
+
+  const recordAppearance = (nk, matchUid, dateIso, formatCap, exceeded) => {
+    if (!nk) return;
+    if (!historyByPlayer.has(nk)) historyByPlayer.set(nk, new Map());
+    const byMatch = historyByPlayer.get(nk);
+    const prev = byMatch.get(matchUid);
+    if (!prev) {
+      byMatch.set(matchUid, { dateIso, formatCap, exceeded: Boolean(exceeded) });
+    } else {
+      if (dateIso > prev.dateIso) prev.dateIso = dateIso;
+      if (exceeded) prev.exceeded = true;
+    }
+  };
 
   for (const season of fs.readdirSync(seasonsRoot).filter(s => !s.startsWith('.'))) {
     const sDir = path.join(seasonsRoot, season);
@@ -224,15 +240,34 @@ export function buildGlobalBowlerSets(repoRoot, { trackedConfig = null } = {}) {
           const g = JSON.parse(fs.readFileSync(path.join(tDir, f), 'utf8'));
           const paceMaxSpell = getPaceMaxSpellForMatch(g, teamSlug);
           if (paceMaxSpell === null) continue;
+          const dateIso = toIsoDate(g.match?.date) || `${season}-00-00`;
+          const matchUid = String(g.matchId || `${season}/${teamSlug}/${f}`).trim();
+
           const scNames = new Set();
+          const playedInMatch = new Set();
           for (const r of getRawInningsList(g)) {
             if (r?.scorecard) {
               const p = parseScorecardText(r.scorecard);
-              for (const b of p.batters) scNames.add(aliasResolve(b.name));
+              for (const b of p.batters) {
+                const resolved = aliasResolve(b.name);
+                scNames.add(resolved);
+                const nk = normName(resolved);
+                if (nk) playedInMatch.add(nk);
+              }
               for (const bw of p.bowlers) {
                 const resolved = aliasResolve(bw.name);
                 scNames.add(resolved);
-                eligibleBowlers.add(normName(resolved));
+                const nk = normName(resolved);
+                if (nk) {
+                  eligibleBowlers.add(nk);
+                  playedInMatch.add(nk);
+                }
+              }
+              for (const fl of (p.fielders || [])) {
+                const resolved = aliasResolve(fl.name);
+                scNames.add(resolved);
+                const nk = normName(resolved);
+                if (nk) playedInMatch.add(nk);
               }
             }
           }
@@ -250,20 +285,48 @@ export function buildGlobalBowlerSets(repoRoot, { trackedConfig = null } = {}) {
             if (scNames.has(c)) return c;
             return sMap.get(normName(c)) || c;
           };
+
+          const exceededInMatch = new Set();
           for (const inn of (g.innings || [])) {
+            for (const d of (inn.deliveries || [])) {
+              if (d.batter) {
+                const nk = normName(resolveName(d.batter));
+                if (nk) playedInMatch.add(nk);
+              }
+            }
             const spells = computeMaxSpellsInInnings(inn.deliveries, resolveName);
             for (const [bowler, maxOv] of spells.entries()) {
               const nk = normName(bowler);
-              if (nk) eligibleBowlers.add(nk);
+              if (nk) {
+                eligibleBowlers.add(nk);
+                playedInMatch.add(nk);
+              }
               if (maxOv > paceMaxSpell) {
-                spinners.add(nk);
+                exceededInMatch.add(nk);
               }
             }
+          }
+
+          for (const nk of playedInMatch) {
+            recordAppearance(nk, matchUid, dateIso, paceMaxSpell, exceededInMatch.has(nk));
           }
         } catch {}
       }
     }
   }
+
+  // Classify as 'spin' only if the bowler exceeded the pace max spell in their last N eligible games played
+  const windowSize = Math.max(1, Number(recentGames) || 6);
+  for (const [nk, byMatch] of historyByPlayer.entries()) {
+    if (!eligibleBowlers.has(nk)) continue;
+    const ordered = Array.from(byMatch.values())
+      .sort((a, b) => String(b.dateIso || '').localeCompare(String(a.dateIso || '')));
+    const recent = ordered.slice(0, windowSize);
+    if (recent.some(m => m.exceeded)) {
+      spinners.add(nk);
+    }
+  }
+
   return { spinners, eligibleBowlers };
 }
 
